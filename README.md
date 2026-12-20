@@ -48,9 +48,17 @@ vi-lib/
 
 ## usage
 
-add `vi-lib`'s parent directory to your include paths (`-I...`) and include either `<vi-lib/vi-lib.h>` or individual module headers (e.g., `<vi-lib/containers/array.h>`).
+0. easiest way to start is to clone (or copy) this repository into your project source tree, e.g. `src/vi-lib` or `src/third_party/vi-lib`
+1. add `vi-lib`'s parent directory to your include paths (`-I...`)
+2. define `VI_LIB_IMPLEMENTATION` in **exactly one** `.c` translation unit before including `<vi-lib/vi-lib.h>`
+3. include either `<vi-lib/vi-lib.h>` or individual module headers (e.g., `<vi-lib/containers/array.h>`) in any other source file
+4. enjoy the beauty & simplicity
+4. ???
+5. profit
 
-define `VI_LIB_IMPLEMENTATION` in **exactly one** `.c` translation unit before including `<vi-lib/vi-lib.h>`:
+## example
+
+the example below allocates parallel `items` and `flags` buffers in a single `fixed_arena_calloc` call, searches the enabled entries over a `span` via `alg_find_if`, returns the matched item and its index in an `optional`, and formats the result using `string_view` and `string_builder`:
 
 ```c
 #define VI_LIB_IMPLEMENTATION
