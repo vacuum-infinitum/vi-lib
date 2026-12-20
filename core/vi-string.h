@@ -4,16 +4,16 @@
 #include "vi-types.h"
 #include "vi-compiler.h"
 
-#include <stdio.h>
 #include <string.h>
+#include <stdio.h>  /* vsnprintf, snprintf */
 
-static vi_always_inline size_t
+static __always_inline size_t
 vi_str_len(char const *str)
 {
   return strlen(str);
 }
 
-static vi_always_inline size_t
+static __always_inline size_t
 vi_str_size(char const *str)
 {
   return vi_str_len(str) + /* null */ 1;
@@ -22,11 +22,10 @@ vi_str_size(char const *str)
 void *
 vi_mem_dup(void const *src, size_t size);
 
-static vi_always_inline char *
+static __always_inline char *
 vi_str_dup(char const *str)
 {
-  char *ret;
-  return str ? (char *)(vi_mem_dup(ret, vi_str_size(str))) : vi_null(char);
+  return str ? (char *)(vi_mem_dup(str, vi_str_size(str))) : vi_null(char);
 }
 
 /* This is a modified version of `strcat()`, that returns a pointer to
@@ -38,33 +37,29 @@ vi_str_cat(char *dst, ...);
 #define vi_str_cat_safe(dst, ...) \
   vi_str_cat((dst), __VA_ARGS__, NULL)
 
-static vi_always_inline ssize_t
+__extern_always_inline ssize_t
 vi_fmt_vlen(char const *fmt, va_list ap)
-{
-  return vsnprintf(NULL, 0, fmt, ap);
-}
+  __format_printf(1, 0);
 
-static vi_always_inline ssize_t
+__extern_always_inline ssize_t
 vi_fmt_vsize(char const *fmt, va_list ap)
-{
-  return vi_fmt_vlen(fmt, ap) + /* null */ 1;
-}
+  __format_printf(1, 0);
 
 ssize_t
 vi_fmt_len(char const *fmt, ...)
-  vi_pformat(1, 2);
+  __format_printf(1, 2);
 
 ssize_t
 vi_fmt_size(char const *fmt, ...)
-  vi_pformat(1, 2);
+  __format_printf(1, 2);
 
 char *
 vi_str_vfmt(char const *fmt, va_list ap)
-  vi_pformat(1, 0);
+  __format_printf(1, 0);
 
 char *
 vi_str_fmt(char const *fmt, ...)
-  vi_pformat(1, 2);
+  __format_printf(1, 2);
 
 /* This is a modified version of `strstr()`, that on failure
    returns a pointer to null byte of the haystack instead of NULL. */
@@ -78,13 +73,13 @@ vi_str_str(char const *haystack, char const *needle);
        (sub0) = *(subN) ? ((subN) + delim_len) : NULL,               \
        (sub0) ? (subN = vi_str_str(sub0, delim)) : NULL)
 
-static vi_always_inline bool
+static __always_inline bool
 vi_str_eq(char const *l, char const *r)
 {
   return !strcmp(l, r);
 }
 
-static vi_always_inline bool
+static __always_inline bool
 vi_str_eq_bound(char const *l, char const *r, size_t size)
 {
   return !strncmp(l, r, size);
@@ -138,6 +133,18 @@ vi_str_cat(char *dst, ...)
   va_end(ap);
 
   return ret;
+}
+
+ssize_t
+vi_fmt_vlen(char const *fmt, va_list ap)
+{
+  return vsnprintf(NULL, 0, fmt, ap);
+}
+
+ssize_t
+vi_fmt_vsize(char const *fmt, va_list ap)
+{
+  return vi_fmt_vlen(fmt, ap) + /* null */ 1;
 }
 
 ssize_t
@@ -216,6 +223,6 @@ vi_str_str(char const *trg, char const *key)
   return trg;
 }
 
-#endif//VI_LIB_IMPLEMENTATION
+#endif /* defined(VI_LIB_IMPLEMENTATION) || defined(VI_STRING_IMPLEMENTATION) */
 
 #endif//__VI_STRING_H

@@ -1,24 +1,104 @@
 #ifndef __VI_COMPILER_ATTRIBUTES_H
 #define __VI_COMPILER_ATTRIBUTES_H
 
-#define vi_aligned(x)        __attribute__((__aligned__(x)))
-#define vi_aligned_largest   __attribute__((__aligned__))
+#ifndef __alias
+#define __alias(symbol)                 __attribute__((__alias__(symbol)))
+#endif
 
-#define vi_always_inline     inline __attribute__((__always_inline__))
-#define vi_noinline          __attribute__((__noinline__))
+#ifndef __aligned
+#define __aligned(x)                    __attribute__((__aligned__(x)))
+#endif
 
-#define vi_cleanup(func)     __attribute__((__cleanup__(func)))
+#ifndef __aligned_largest
+#define __aligned_largest               __attribute__((__aligned__))
+#endif
 
-#define vi_attr_const        __attribute__((__const__))
+#ifndef __cleanup
+#define __cleanup(func)                 __attribute__((__cleanup__(func)))
+#endif
 
-#define vi_pformat(a, b)     __attribute__((__format__(printf, a, b)))
-#define vi_sformat(a, b)     __attribute__((__format__(scanf, a, b)))
+#ifndef __always_inline
+#define __always_inline                 inline __attribute__((__always_inline__))
+#endif
 
-#define vi_packed            __attribute__((__packed__))
+#ifndef __noinline
+#define __noinline                      __attribute__((__noinline__))
+#endif
 
-#define vi_section(section)  __attribute__((__section__(section)))
+#ifndef __gnu_inline
+#define __gnu_inline                    __attribute__((__gnu_inline__))
+#endif
 
-#define vi_unused            __attribute__((__unused__))
-#define vi_used              __attribute__((__used__))
+#ifndef __const
+#define __const                         __attribute__((__const__))
+#endif
+
+#ifndef __pure
+#define __pure                          __attribute__((__pure__))
+#endif
+
+#ifndef __noreturn
+#define __noreturn                      __attribute__((__noreturn__))
+#endif
+
+#ifndef __format_printf
+#define __format_printf(a, b)           __attribute__((__format__(printf, a, b)))
+#endif
+
+#ifndef __format_scanf
+#define __format_scanf(a, b)            __attribute__((__format__(scanf, a, b)))
+#endif
+
+#ifndef __packed
+#define __packed                        __attribute__((__packed__))
+#endif
+
+#ifndef __section
+#define __section(section)              __attribute__((__section__(section)))
+#endif
+
+#ifndef __unused
+#define __unused                        __attribute__((__unused__))
+#endif
+
+#ifndef __used
+#define __used                          __attribute__((__used__))
+#endif
+
+#ifndef __weak
+#define __weak                          __attribute__((__weak__))
+#endif
+
+#ifndef fallthrough
+# if __has_attribute(__fallthrough__)
+#  define fallthrough                   __attribute__((__fallthrough__))
+# else
+#  define fallthrough                   do {} while(0) /* fallthrough */
+# endif
+#endif
+
+#ifndef __nonstring
+# if __has_attribute(__nonstring__)
+#  define __nonstring                   __attribute__((__nonstring__))
+# else
+#  define __nonstring
+# endif
+#endif
+
+#ifndef __compiletime_error
+# if __has_attribute(__error__)
+#  define __compiletime_error(msg)      __attribute__((__error__(msg)))
+# else
+#  define __compiletime_error(msg)
+# endif
+#endif
+
+#ifndef __artificial
+# if __has_attribute(__artificial__)
+#  define __artificial                  __attribute__((__artificial__))
+# else
+#  define __artificial
+# endif
+#endif
 
 #endif//__VI_COMPILER_ATTRIBUTES_H

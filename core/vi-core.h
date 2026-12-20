@@ -10,16 +10,28 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <assert.h>
+#include <string.h>
 
-#define vi_zero(x, s)   memset((x), 0, (s))
+#include <stdio.h>
+#include <errno.h>
 
-#define vi_ptr_zero(x)  vi_zero(x, sizeof(0[x]))
-#define vi_ptr_free(x)  (vi_likely(x) ? free((x), (x) = NULL) : (x))
+static int
+__always_inline __const __artificial
+__vi_discard(int x, ...)
+{
+  return x;
+}
+#define vi_discard(...) __vi_discard(0, __VA_ARGS__)
 
-#define vi_val_zero(x)  vi_ptr_zero(&(x))
+#define vi_zero(x, s)     memset((x), 0, (s))
 
-#define vi_arr_size(x)  (sizeof(x) / sizeof(0[x]))
-#define vi_arr_zero(x)  vi_zero(x, vi_arr_size(x))
+#define vi_ptr_zero(x)    vi_zero(x, sizeof(0[x]))
+#define vi_ptr_free(x)    (likely(x) ? free((x), (x) = NULL) : (x))
+
+#define vi_val_zero(x)    vi_ptr_zero(&(x))
+
+#define vi_arr_size(x)    (sizeof(x) / sizeof(0[x]))
+#define vi_arr_zero(x)    vi_zero(x, vi_arr_size(x))
 
 #define vi_fd_invalid     -1
 #define vi_fd_is_valid(x) ((x) > vi_fd_invalid)

@@ -19,12 +19,12 @@
 #ifdef container_of
   #define vi_container_of(ptr, type, member) container_of(ptr, type, member)
 #else
-  #define vi_container_of(ptr, type, member) ({                     \
-    void *__mptr = (void *)(ptr);                                   \
-    static_assert(vi_same_type(*(ptr), vi_member(type, member)) ||  \
-                  vi_same_type(*(ptr), void),                       \
-                  "pointer type mismatch in vi_container_of()");    \
-    ((type *)(__mptr - vi_offset_of(type, member)));                \
+  #define vi_container_of(ptr, type, member) ({                   \
+    void *__mptr = (void *)(ptr);                                 \
+    static_assert(__same_type(*(ptr), vi_member(type, member)) || \
+                  __same_type(*(ptr), void),                      \
+                  "pointer type mismatch in vi_container_of()");  \
+    ((type *)(__mptr - vi_offset_of(type, member)));              \
   })
 #endif
 
