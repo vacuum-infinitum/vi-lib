@@ -42,56 +42,85 @@ md_ctx_init(md_ctx *ctx, md_transform_fn transform)
 }
 
 static inline void
-md_ctx_push(md_ctx *ctx, u8 const *data, usize size)
+md_ctx_push(md_ctx *ctx, void const *data, usize const size)
 {
-  u32 const used = ctx->count & 0x3f;
-  u32 const free = size_of(ctx->block) - used;
+  u8          *block;
+  usize const  block_size = size_of(ctx->block);
+  usize        block_used;
+  usize        block_free;
+  u8    const *bytes;
+  usize        bytes_size;
 
-  ctx->count += size;
+  assert(ctx);
+  assert(data || size == 0);
 
-  if (free > size) {
-    memcpy(&as_bytes(ctx->block)[size_of(ctx->block) - free],
-           data, size);
+  if (unlikely(size == 0))
+    return;
+
+  block      = as_bytes(ctx->block);
+  block_used = ctx->count & 0x3f;
+  block_free = block_size - block_used;
+  bytes      = data;
+  bytes_size = size;
+
+  ctx->count += bytes_size;
+  if (block_free > bytes_size) {
+    memcpy(block + block_size - block_free, bytes, bytes_size);
     return;
   }
 
-  memcpy(&as_bytes(ctx->block)[size_of(ctx->block) - free],
-         data, free);
+  memcpy(block + block_size - block_free, bytes, block_free);
   ctx->transform(ctx->state, ctx->block);
 
-  data += free;
-  size -= free;
-  while (size >= size_of(ctx->block)) {
-    memcpy(ctx->block, data, size_of(ctx->block));
+  bytes      += block_free;
+  bytes_size -= block_free;
+  while (bytes_size >= block_size) {
+    memcpy(block, bytes, block_size);
     ctx->transform(ctx->state, ctx->block);
-    data += size_of(ctx->block);
-    size -= size_of(ctx->block);
+
+    bytes      += block_size;
+    bytes_size -= block_size;
   }
 
-  memcpy(ctx->block, data, size);
+  if (bytes_size > 0)
+    memcpy(block, bytes, bytes_size);
 }
 
 static inline void
 md_ctx_fini(md_ctx *ctx, u8 digest[static MD_DIGEST_SIZE])
 {
-  u32 const  used = ctx->count & 0x3f;
-  u32        free = size_of(ctx->block) - (used + 1);
-  u8        *padd = &as_bytes(ctx->block)[used];
+  usize const  state_size = size_of(ctx->state);
+  usize const  count_size = size_of(ctx->count);
+  u8          *block;
+  usize const  block_size = size_of(ctx->block);
+  usize        block_used;
+  usize        block_free;
+  u8          *pad;
 
-  *padd++ = 0x80;
-  if (free < size_of(ctx->count)) {
-    memset(padd, 0x00, free);
+  assert(ctx);
+  assert(digest);
+
+  block      = as_bytes(ctx->block);
+  block_used = ctx->count & 0x3f;
+  block_free = block_size - (block_used + 1);
+  pad        = block + block_used;
+
+  *pad++ = 0x80;
+  if (block_free < count_size) {
+    if (block_free > 0)
+      memset(pad, 0x00, block_free);
+
     ctx->transform(ctx->state, ctx->block);
-    padd = as_bytes(ctx->block);
-    free = size_of(ctx->block);
+    pad        = block;
+    block_free = block_size;
   }
-  memset(padd, 0x00, free - size_of(ctx->count));
+  memset(pad, 0x00, block_free - count_size);
 
   ctx->block[14] = as_u32(ctx->count <<  3);
   ctx->block[15] = as_u32(ctx->count >> 29);
   ctx->transform(ctx->state, ctx->block);
 
-  memcpy(digest, ctx->state, size_of(ctx->state));
+  memcpy(digest, ctx->state, state_size);
   memzero(ctx);
 }
 

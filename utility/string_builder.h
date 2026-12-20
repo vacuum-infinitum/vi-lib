@@ -34,7 +34,7 @@ __sb_append_data(struct string_builder * restrict sb,
                  void const * restrict data, usize size, usize count);
 
 #define sb_append_data(sb, data, count) \
-  __sb_append_data((sb), (data), object_size_at(data), count)
+  __sb_append_data((sb), (data), element_size_of(data), count)
 
 __nodiscard i32
 sb_vappend(struct string_builder * restrict sb,

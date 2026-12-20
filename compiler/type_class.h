@@ -19,7 +19,7 @@
     based on ./gcc/typeclass.h from https://gcc.gnu.org/git/gcc.git
     Commented out values are not returned for standard/GNU C types. */
 typedef enum {
-  type_class_none      = -1,
+  type_class_none      = -1, /* Unclassified types (e.g., C23 `nullptr_t` on Clang, which maps to 5 on GCC) */
   type_class_void      =  0,
   type_class_integer   =  1,
 //type_class_char      =  2, /* Pascal/Ada char; C `char` uses `type_class_integer` */
@@ -121,7 +121,13 @@ declare_static_test(type_class)
   __sa_type_class(_ttc_bitint17_t,        type_class_bitint);
 #endif
 #if (__STDC_VERSION__ >= 202311L)
-  __sa_type_class(nullptr_t,              type_class_pointer);
+  __sa_type_class(nullptr_t,
+# if COMPILER_CLANG
+    type_class_none
+# elif COMPILER_GCC
+    type_class_pointer
+# endif
+  );
 #endif
 #undef __sa_type_class
 
@@ -162,7 +168,13 @@ declare_static_test(type_class)
   __sa_type_class_of(_bitint17,         type_class_bitint);
 #endif
 #if (__STDC_VERSION__ >= 202311L)
-  __sa_type_class_of(nullptr,         type_class_pointer);
+  __sa_type_class_of(nullptr,
+# if COMPILER_CLANG
+    type_class_none
+# elif COMPILER_GCC
+    type_class_pointer
+# endif
+  );
 #endif
 #undef __sa_type_class_of
 }

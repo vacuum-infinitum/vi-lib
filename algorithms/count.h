@@ -8,7 +8,7 @@
 
 #define __alg_count_if(i, e, cond) \
 ({                                 \
-  isize __c = 0;                   \
+  usize __c = 0;                   \
   __alg_assert_range(i, e);        \
   __alg_diag_push();               \
   for (; i != e; ++i)              \

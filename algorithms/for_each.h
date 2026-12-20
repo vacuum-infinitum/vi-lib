@@ -26,7 +26,7 @@
 #define __alg_once_for_each_n(x_i, b, __n, n, expr) \
 ({                                                  \
   __auto  x_i = (b);                                \
-  isize   __n = (n);                                \
+  usize   __n = as_usize(n);                        \
   __auto  __e = x_i + __n;                          \
   __alg_for_each(x_i, __e, expr);                   \
 })

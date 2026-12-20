@@ -56,10 +56,10 @@ __nodiscard char const *
 strstrnul(char const *haystack, char const *needle);
 
 __nodiscard i32
-strtoumax_in_range(umax *dst, char const *str, i32 base, umax min, umax max);
+strtoumax_in_range(umax *dst, char const *str, i32 base, umax lo, umax hi);
 
 __nodiscard i32
-strtoimax_in_range(imax *dst, char const *str, i32 base, imax min, imax max);
+strtoimax_in_range(imax *dst, char const *str, i32 base, imax lo, imax hi);
 
 
 __nodiscard i32
@@ -109,7 +109,7 @@ str_alg_rfind_not_of(char const *b1, char const *e1,
 })
 
 #define str_range_pr_fmt       "%.*s"
-#define str_range_pr_arg(b, e) as_i32(it_distance(b, e)), ((char *)(b))
+#define str_range_pr_arg(b, e) as_i32(it_distance(b, e)), ((char const *)(b))
 
 
 #include "__implementation_config.h"
@@ -210,6 +210,9 @@ strstrnul(char const *haystack, char const *needle)
 {
   char const *h, *n;
 
+  assert(haystack);
+  assert(needle);
+
   if (!*needle)
     return haystack;
 
@@ -229,7 +232,7 @@ strstrnul(char const *haystack, char const *needle)
 }
 
 i32
-strtoumax_in_range(umax *dst, char const *str, i32 base, umax min, umax max)
+strtoumax_in_range(umax *dst, char const *str, i32 base, umax lo, umax hi)
 {
   char *end = nullptr;
   umax  tmp;
@@ -241,7 +244,7 @@ strtoumax_in_range(umax *dst, char const *str, i32 base, umax min, umax max)
   tmp   = strtoumax(str, &end, base);
   if ((errno == EINVAL) || !(end && end != str && !end[0]))
     return -EINVAL;
-  if ((errno == ERANGE) || !(min <= tmp && tmp <= max))
+  if ((errno == ERANGE) || !(lo <= tmp && tmp <= hi))
     return -ERANGE;
 
   *dst = tmp;
@@ -249,7 +252,7 @@ strtoumax_in_range(umax *dst, char const *str, i32 base, umax min, umax max)
 }
 
 i32
-strtoimax_in_range(imax *dst, char const *str, i32 base, imax min, imax max)
+strtoimax_in_range(imax *dst, char const *str, i32 base, imax lo, imax hi)
 {
   char *end = nullptr;
   imax  tmp;
@@ -261,7 +264,7 @@ strtoimax_in_range(imax *dst, char const *str, i32 base, imax min, imax max)
   tmp   = strtoimax(str, &end, base);
   if ((errno == EINVAL) || !(end && end != str && !end[0]))
     return -EINVAL;
-  if ((errno == ERANGE) || !(min <= tmp && tmp <= max))
+  if ((errno == ERANGE) || !(lo <= tmp && tmp <= hi))
     return -ERANGE;
 
   *dst = tmp;

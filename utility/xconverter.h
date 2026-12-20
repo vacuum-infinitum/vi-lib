@@ -6,23 +6,60 @@
 
 #include "../compiler.h"
 
+/* Converts a 4-bit value [0..15] to its lowercase ASCII hex digit ('0'-'9', 'a'-'f'). */
+__nodiscard char
+to_xdigit1(u8 val);
+
+/* Encodes an 8-bit unsigned byte as a 2-character lowercase ASCII hex pair in `dst`
+    (not null-terminated). */
+void
+to_xdigit2(u8 val, char dst[static const 2]);
+
+/* Converts a single ASCII hex digit ('0'-'9', 'a'-'f', 'A'-'F') to its
+    4-bit numeric value [0..15]. Behavior is undefined for non-hex characters. */
 __nodiscard u8
 from_xdigit1(char const ch);
 
+/* Converts a 2-character ASCII hex pair into an 8-bit unsigned byte.
+    Behavior is undefined if either character is not a valid hex digit. */
 __nodiscard u8
 from_xdigit2(char const chs[static const 2]);
 
+/* Encodes `src_size` bytes from `src` into `src_size * 2` lowercase ASCII hex
+    characters in `dst` (not null-terminated). */
 void
-to_xstring(usize src_size, u8   const src[static const restrict src_size],
-                           char       dst[static       restrict src_size * 2]);
+to_xstring(
+  usize       src_size,
+  u8    const src[static const restrict src_size],
+  char        dst[static       restrict src_size * 2]);
 
+/* Decodes `dst_size * 2` ASCII hex characters (case-insensitive) from `src` into
+    `dst_size` bytes in `dst`. Returns `false` if any character is not a valid hex digit. */
 __nodiscard bool
-from_xstring(usize dst_size, u8         dst[static       restrict dst_size],
-                             char const src[static const restrict dst_size * 2]);
+from_xstring(
+  usize       dst_size,
+  u8          dst[static       restrict dst_size],
+  char  const src[static const restrict dst_size * 2]);
 
 #include "../__implementation_config.h"
 #if USE_VI_LIB_IMPLEMENTATION
 #include <ctype.h>
+
+static char const __xcharset[0x10] __nonstring = "0123456789abcdef";
+
+char
+to_xdigit1(u8 val)
+{
+  assert(val < 0x10);
+  return __xcharset[val & 0x0f];
+}
+
+void
+to_xdigit2(u8 byte, char dst[static const 2])
+{
+  dst[0] = to_xdigit1((byte >> 4) & 0x0f);
+  dst[1] = to_xdigit1((byte >> 0) & 0x0f);
+}
 
 u8
 from_xdigit1(char const ch)
@@ -30,6 +67,7 @@ from_xdigit1(char const ch)
   if (isdigit(as_u8(ch)))     return as_u8(ch - '0');
   if (ch >= 'A' && ch <= 'F') return as_u8(ch - 'A' + 10);
   if (ch >= 'a' && ch <= 'f') return as_u8(ch - 'a' + 10);
+  assert(false && "invalid hex digit in from_xdigit1()");
   unreachable();
 }
 
@@ -40,33 +78,34 @@ from_xdigit2(char const chs[static const 2])
              | (from_xdigit1(chs[1]) << 0));
 }
 
-
 void
-to_xstring(usize src_size, u8   const src[static const restrict src_size],
-                           char       dst[static       restrict src_size * 2])
+to_xstring(
+  usize       src_size,
+  u8    const src[static const restrict src_size],
+  char        dst[static       restrict src_size * 2])
 {
-  static char const __0x[16] __nonstring = "0123456789abcdef";
-
   u8   const *s_it   = src;
   u8   const *s_it_e = src + src_size;
   char       *d_it   = dst;
 
-  do {
-    *d_it++ = __0x[(*s_it >> 4) & 0x0f];
-    *d_it++ = __0x[(*s_it >> 0) & 0x0f];
-  } while (++s_it < s_it_e);
+  while (s_it < s_it_e) {
+    to_xdigit2(*s_it++, d_it);
+    d_it += 2;
+  }
 }
 
 bool
-from_xstring(usize dst_size, u8         dst[static       restrict dst_size],
-                             char const src[static const restrict dst_size * 2])
+from_xstring(
+  usize       dst_size,
+  u8          dst[static       restrict dst_size],
+  char  const src[static const restrict dst_size * 2])
 {
   u8         *d_it   = dst;
   char const *s_it   = src;
   char const *s_it_e = src + (dst_size * 2);
   char const *byte_b;
 
-  do {
+  while (s_it < s_it_e) {
     byte_b = s_it;
     if (!isxdigit(as_u8(*s_it++))
      || s_it == s_it_e
@@ -74,10 +113,115 @@ from_xstring(usize dst_size, u8         dst[static       restrict dst_size],
       return false;
 
     *d_it++ = from_xdigit2(byte_b);
-  } while (s_it != s_it_e);
+  }
 
   return true;
 }
 
+
+#if USE_VI_LIB_IMPLEMENTATION_TESTS
+#include "../tests/implementation_test.h"
+
+declare_implementation_test(to_xdigit)
+{
+  assert(to_xdigit1(0x0) == '0');
+  assert(to_xdigit1(0x9) == '9');
+  assert(to_xdigit1(0xa) == 'a');
+  assert(to_xdigit1(0xf) == 'f');
+
+  char buf[2] = {0};
+  to_xdigit2(0x00, buf);
+  assert(mem_eq(buf, "00"));
+
+  to_xdigit2(0x0f, buf);
+  assert(mem_eq(buf, "0f"));
+
+  to_xdigit2(0xf0, buf);
+  assert(mem_eq(buf, "f0"));
+
+  to_xdigit2(0xab, buf);
+  assert(mem_eq(buf, "ab"));
+
+  to_xdigit2(0xff, buf);
+  assert(mem_eq(buf, "ff"));
+}
+
+declare_implementation_test(from_xdigit)
+{
+  assert(from_xdigit1('0') == 0x0);
+  assert(from_xdigit1('9') == 0x9);
+  assert(from_xdigit1('a') == 0xa);
+  assert(from_xdigit1('f') == 0xf);
+  assert(from_xdigit1('A') == 0xA);
+  assert(from_xdigit1('F') == 0xF);
+
+  assert(from_xdigit2("00") == 0x00);
+  assert(from_xdigit2("0f") == 0x0f);
+  assert(from_xdigit2("f0") == 0xf0);
+  assert(from_xdigit2("aB") == 0xab);
+  assert(from_xdigit2("FF") == 0xff);
+}
+
+declare_implementation_test(to_xstring)
+{
+  u8   const src[]                     = { 0x00, 0x01, 0x7f, 0x80, 0xde, 0xad, 0xbe, 0xef, 0xff };
+  char       dst[size_of(src) * 2 + 1] = {0};
+
+  to_xstring(size_of(src), src, dst);
+  assert(mem_eq(dst, "00017f80deadbeefff"));
+
+  /* zero-length input leaves buffers untouched */
+  u8   byte = 0xAA;
+  char ch   = 'Z';
+  to_xstring(0, &byte, &ch);
+  assert(byte == 0xAA && ch == 'Z');
+}
+
+declare_implementation_test(from_xstring)
+{
+  u8 const expected[]             = { 0x00, 0x01, 0x7f, 0x80, 0xde, 0xad, 0xbe, 0xef, 0xff };
+  u8       dst[size_of(expected)] = {0};
+
+  /* lowercase, uppercase, and mixed-case inputs */
+  assert(from_xstring(size_of(dst), dst, "00017f80deadbeefff") == true);
+  assert(mem_eq(dst, expected));
+
+  memzero(dst);
+  assert(from_xstring(size_of(dst), dst, "00017F80DEADBEEFFF") == true);
+  assert(mem_eq(dst, expected));
+
+  memzero(dst);
+  assert(from_xstring(size_of(dst), dst, "00017f80DeAdBeEfFf") == true);
+  assert(mem_eq(dst, expected));
+
+  /* invalid hex characters */
+  u8 bad[4] = {0};
+  assert(from_xstring(size_of(bad), bad, "0011223g")   == false);
+  assert(from_xstring(size_of(bad), bad, "001122g3")   == false);
+  assert(from_xstring(size_of(bad), bad, "00 12233")   == false);
+  assert(from_xstring(size_of(bad), bad, "001122\0\0") == false);
+
+  /* zero-length input succeeds without touching buffers */
+  u8   byte = 0xAA;
+  char ch   = 'Z';
+  assert(from_xstring(0, &byte, &ch) == true);
+  assert(byte == 0xAA && ch == 'Z');
+}
+
+declare_implementation_test(xstring_roundtrip)
+{
+  u8   src[256];
+  u8   out[256]     = {0};
+  char hex[256 * 2] = {0};
+
+  for (usize i = 0; i < count_of(src); ++i)
+    src[i] = as_u8(i);
+
+  to_xstring(size_of(src), src, hex);
+  assert(from_xstring(size_of(out), out, hex) == true);
+  assert(mem_eq(src, out));
+}
+
+#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
 #endif // USE_VI_LIB_IMPLEMENTATION
 #endif // __VI_UTILITY__XCONVERTER_H
