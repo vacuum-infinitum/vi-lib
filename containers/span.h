@@ -167,7 +167,7 @@ __struct_span(u8_span,       u8);
 })
 
 #define span_assign(span, data, size)       _span_assign(UNISYM, UNISYM, span, data, size)
-#define span_assign_array(span, array)      span_assign(span, array, count_of_static_array(array))
+#define span_assign_array(span, array)      span_assign(span, array, count_of(array))
 #define span_assign_range(span, begin, end) span_assign(span, begin, ((usize)((end) - (begin))))
 #define span_assign_other(span, other)      span_assign(span, __span_data(other), __span_size(other))
 
