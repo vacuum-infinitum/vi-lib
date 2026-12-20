@@ -1,3 +1,6 @@
+// Copyright (c) 2026 vacuum-infinitum
+// SPDX-License-Identifier: MIT
+
 #ifndef __VI_TESTS__EMBEDDED_TESTS_PROCESSOR_H
 #define __VI_TESTS__EMBEDDED_TESTS_PROCESSOR_H
 
@@ -77,8 +80,12 @@ __embedded_tests_processor()
   fprintf(stderr, "| %*s | %*s | %*s |\n",  n_len_max,               "N",
                                            -function_name_len_max,   "Test Function",
                                            -source_location_len_max, "Source Location");
-  char       *source_location_str = calloc_of_at(source_location_str, source_location_len_max);
-  char const *last_module         = nullptr;
+
+  char *source_location_str = calloc_of_at(source_location_str, source_location_len_max + 1);
+  if (!source_location_str)
+    return;
+
+  char const *last_module = nullptr;
   for (size_t i = 0; i < count; ++i) {
     struct __embedded_test *test = __embedded_test_at(i);
 
@@ -95,6 +102,7 @@ __embedded_tests_processor()
                                               -source_location_len_max, source_location_str);
     test->function();
   }
+  free(source_location_str);
   fprintf(stderr, "...embedded tests\n");
 }
 
