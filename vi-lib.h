@@ -1,7 +1,12 @@
 // ----------------------------------------------------------------------------
-// vi-lib.h - v2.0 - public domain
+// vi-lib.h - v1.0.0 - https://gitlab.com/vacuum-infinitum/vi-lib
 //
+// Copyright (c) 2026 vacuum-infinitum
+// SPDX-License-Identifier: MIT
+//
+// Header-only utility library for C17/C23 projects.
 // ----------------------------------------------------------------------------
+
 
 #ifndef __VI_LIB_H
 #define __VI_LIB_H
@@ -20,7 +25,7 @@
 
 #include "print.h"
 
-#include "utility/xconverter.h"
+#include "utility.h"
 
 #include "tests/embedded_tests_processor.h"
 
