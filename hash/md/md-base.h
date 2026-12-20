@@ -87,8 +87,8 @@ md_ctx_fini(md_ctx *ctx, u8 digest[static MD_DIGEST_SIZE])
   }
   memset(padd, 0x00, free - size_of(ctx->count));
 
-  ctx->block[14] = ctx->count <<  3;
-  ctx->block[15] = ctx->count >> 29;
+  ctx->block[14] = as_u32(ctx->count <<  3);
+  ctx->block[15] = as_u32(ctx->count >> 29);
   ctx->transform(ctx->state, ctx->block);
 
   memcpy(digest, ctx->state, size_of(ctx->state));

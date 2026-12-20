@@ -118,7 +118,7 @@ __bit_reverse_unsigned_int(unsigned int x)
 __nodiscard static always_inline unsigned long
 __bit_reverse_unsigned_long(unsigned long x)
 {
-#if __ULONG_MAX__ == __UINT32_MAX__
+#if __LONG_MAX__ == __UINT32_MAX__
   return __bit_reverse_unsigned_int((unsigned int)(x));
 #else
 # if __has_builtin(__builtin_bitreverse64)

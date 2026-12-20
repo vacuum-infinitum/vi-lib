@@ -5,7 +5,7 @@
 #define __VI_TESTS__EMBEDDED_TESTS_PROCESSOR_H
 
 #include "../__implementation_config.h"
-#if USE_VI_LIB_IMPLEMENTATION
+#if !USE_VI_LIB_IMPLEMENTATION
 #include "embedded_test.h"
 #include "../string.h"
 #include <unistd.h>
@@ -23,19 +23,13 @@ struct __embedded_test_loc {
   char *disp_str;
 };
 
-static always_inline
-usize
+static always_inline usize
 __embedded_tests_count(void)
-{
-  return __embedded_tests_stop - __embedded_tests_start;
-}
+{ return as_usize(__embedded_tests_stop - __embedded_tests_start); }
 
-static always_inline
-struct __embedded_test *
+static always_inline struct __embedded_test *
 __embedded_test_at(usize i)
-{
-  return &__embedded_tests_start[i];
-}
+{ return &__embedded_tests_start[i]; }
 
 static i32
 __embedded_test_cmp(void const *arg1, void const *arg2)

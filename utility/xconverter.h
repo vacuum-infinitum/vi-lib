@@ -27,18 +27,19 @@ from_xstring(usize dst_size, u8         dst[static       restrict dst_size],
 u8
 from_xdigit1(char const ch)
 {
-  if (isdigit(as_u8(ch)))     return ch - '0';
-  if (ch >= 'A' && ch <= 'F') return ch - 'A' + 10;
-  if (ch >= 'a' && ch <= 'f') return ch - 'a' + 10;
+  if (isdigit(as_u8(ch)))     return as_u8(ch - '0');
+  if (ch >= 'A' && ch <= 'F') return as_u8(ch - 'A' + 10);
+  if (ch >= 'a' && ch <= 'f') return as_u8(ch - 'a' + 10);
   unreachable();
 }
 
 u8
 from_xdigit2(char const chs[static const 2])
 {
-  return (from_xdigit1(chs[0]) << 4)
-       | (from_xdigit1(chs[1]) << 0);
+  return as_u8((from_xdigit1(chs[0]) << 4)
+             | (from_xdigit1(chs[1]) << 0));
 }
+
 
 void
 to_xstring(usize src_size, u8   const src[static const restrict src_size],

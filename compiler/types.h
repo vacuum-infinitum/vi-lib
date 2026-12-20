@@ -6,7 +6,9 @@
 
 #if (__STDC_VERSION__ <= 201710L)
 # define __vi_need_bool
-# define __vi_need_nullptr
+# ifndef nullptr
+#  define __vi_need_nullptr
+# endif
 #endif
 
 #include "type_of.h"
@@ -22,8 +24,12 @@
 
 #ifdef __vi_need_nullptr
 #undef __vi_need_nullptr
-# define nullptr NULL
-typedef type_of(nullptr)  nullptr_t;
+# if !defined(nullptr)
+#  define nullptr NULL
+# endif
+# if !(COMPILER_GCC >= 130000) && !(COMPILER_CLANG >= 160000)
+typedef type_of(nullptr) nullptr_t;
+# endif
 #endif
 
 
