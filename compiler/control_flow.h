@@ -20,6 +20,10 @@
 # endif
 #endif
 
+#if (__STDC_VERSION__ >= 202311L)
+# include <stddef.h> /* unreachable */
+#endif
+
 #ifndef unreachable
 # if __has_builtin(__builtin_unreachable)
 #  define unreachable() __builtin_unreachable()

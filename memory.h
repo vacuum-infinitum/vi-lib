@@ -10,13 +10,13 @@
 #include <stdlib.h>
 #include <memory.h>
 
-void *
+__nodiscard void *
 memdup(void const *src, usize size);
 
 void
 memswap(void *m1, void *m2, usize size);
 
-i32
+__nodiscard i32
 compute_growth_pow2(usize sizeof1, usize  old_cnt, usize  old_cap,
                     usize ext_cnt, usize *new_cnt, usize *new_cap);
 

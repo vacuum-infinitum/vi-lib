@@ -10,14 +10,14 @@
 #include "assert.h"
 #include "bit.h"
 
-static always_inline void *
+__nodiscard static always_inline void *
 align_ptr(void * const ptr, usize align)
 {
   assert(has_single_bit(align));
   return (void *)((as_uptr(ptr) + (align - 1)) & ~(align - 1));
 }
 
-static always_inline bool
+__nodiscard static always_inline bool
 is_aligned_ptr(void const * const ptr, usize align)
 {
   assert(has_single_bit(align));

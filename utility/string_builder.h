@@ -7,6 +7,8 @@
 #include "../compiler.h"
 #include "../memory.h"
 #include "../containers/string_view.h"
+
+#include <stdarg.h>
 #include <stdio.h>
 
 struct string_builder {
@@ -15,31 +17,31 @@ struct string_builder {
   usize  size;
 };
 
-i32
+__nodiscard i32
 sb_ctor(struct string_builder *sb);
 
-i32
+__nodiscard i32
 sb_ctor_locking(struct string_builder *sb);
 
 void
 sb_dtor(struct string_builder *sb);
 
-i32
+__nodiscard i32
 sb_append_char(struct string_builder *sb, char c);
 
-i32
+__nodiscard i32
 __sb_append_data(struct string_builder * restrict sb,
                  void const * restrict data, usize size, usize count);
 
 #define sb_append_data(sb, data, count) \
   __sb_append_data((sb), (data), size_of_data_at(data), count)
 
-i32
+__nodiscard i32
 sb_vappend(struct string_builder * restrict sb,
            char const * restrict format, va_list ap)
   __format_printf(2, 0);
 
-i32
+__nodiscard i32
 sb_append(struct string_builder * restrict sb,
           char const * restrict format, ...)
   __format_printf(2, 3);
@@ -50,10 +52,10 @@ sb_clear(struct string_builder *sb);
 struct string_view
 sb_view(struct string_builder *sb);
 
-char *
+__nodiscard char *
 sb_finalize_n(struct string_builder *sb, usize *size);
 
-extern_inline char *
+__nodiscard extern_inline char *
 sb_finalize(struct string_builder *sb);
 
 i32
@@ -219,7 +221,7 @@ __test_string_builder()
   usize                  n;
   i32                    r;
 
-  sb_ctor(&sb);
+  assert(sb_ctor(&sb) == 0);
 
   assert(sb.stream != nullptr);
   assert(sb.data == nullptr);

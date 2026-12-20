@@ -4,6 +4,7 @@
 #ifndef __VI_ALGORITHM__RFIND_NOT_OF_H
 #define __VI_ALGORITHM__RFIND_NOT_OF_H
 
+#include "iterator.h"
 #include "rfind.h"
 
 #define __alg_rfind_not_of_if(b1, i1, b2, i2, cond) \

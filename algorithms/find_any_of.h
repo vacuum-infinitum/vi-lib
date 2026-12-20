@@ -4,6 +4,7 @@
 #ifndef __VI_ALGORITHM__FIND_ANY_OF_H
 #define __VI_ALGORITHM__FIND_ANY_OF_H
 
+#include "iterator.h"
 #include "find.h"
 
 #define __alg_find_any_of_if(i1, e1, i2, e2, cond) \

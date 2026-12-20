@@ -4,6 +4,7 @@
 #ifndef __VI_COMPILER__TYPE_TRAITS_H
 #define __VI_COMPILER__TYPE_TRAITS_H
 
+#include "expressions.h"
 #include "types.h"
 #include "type_class.h"
 #include "type_generics.h"
@@ -14,7 +15,6 @@
    Read this: https://en.cppreference.com/w/c/language/compatible_type.html */
 # define is_compatible_types(T1, T2) __builtin_types_compatible_p(T1, T2)
 #else
-# include "expressions.h"
 # define is_compatible_types(T1, T2) \
     _Generic(make_v0(T1), T2:        \
     _Generic(make_v0(T2), T1: 1,     \
@@ -53,12 +53,37 @@
 #define make_pointer_of(x) \
   make_pointer_v0(type_of(x))
 
-#define make_unsigned_type_of(x)                         \
-  type_of(constexpr_switch(size_of(x),                   \
-            constexpr_case(size_of(u8)):  make_v0(u8),   \
-            constexpr_case(size_of(u16)): make_v0(u16),  \
-            constexpr_case(size_of(u32)): make_v0(u32),  \
-            constexpr_case(size_of(u64)): make_v0(u64)))
+#define make_unsigned_type(T)              \
+  type_of(_Generic(                        \
+    make_v0(decay_type(T)),                \
+      default: make_v0(decay_type(T)),     \
+      bool:    make_v0(unsigned char),     \
+      char:    make_v0(unsigned char),     \
+      __generic_typegroup_signed(,         \
+        make_v0(unsigned char),            \
+        make_v0(unsigned short),           \
+        make_v0(unsigned int),             \
+        make_v0(unsigned long),            \
+        make_v0(unsigned long long))))
+
+#define make_unsigned_type_of(x) \
+  make_unsigned_type(type_of(x))
+
+#define make_signed_type(T)                \
+  type_of(_Generic(                        \
+    make_v0(decay_type(T)),                \
+      default: make_v0(decay_type(T)),     \
+      bool:    make_v0(signed char),       \
+      char:    make_v0(signed char),       \
+      __generic_typegroup_unsigned(,       \
+        make_v0(signed char),              \
+        make_v0(signed short),             \
+        make_v0(signed int),               \
+        make_v0(signed long),              \
+        make_v0(signed long long))))
+
+#define make_signed_type_of(x) \
+  make_signed_type(type_of(x))
 
 
 #include "../__implementation_config.h"
@@ -135,5 +160,65 @@ __test_decay_type_of()
 
 #undef __sa_decay_type_of
 }
+
+static inline void
+__test_make_unsigned_signed_type_of()
+{
+  bool                     _b    = {0};
+  char                     _c    = {0};
+  signed char              _sc   = {0};
+  unsigned char            _uc   = {0};
+  signed short int         _ss   = {0};
+  unsigned short int       _us   = {0};
+  signed int               _si   = {0};
+  unsigned int             _ui   = {0};
+  signed long int          _sl   = {0};
+  unsigned long int        _ul   = {0};
+  signed long long int     _sll  = {0};
+  unsigned long long int   _ull  = {0};
+
+  signed int const         _sic  = {0};
+  unsigned int const       _uic  = {0};
+
+#define __sa_make_unsigned_type_of(x, T) \
+  static_assert(is_compatible_types(make_unsigned_type_of(x), T), "")
+
+#define __sa_make_signed_type_of(x, T) \
+  static_assert(is_compatible_types(make_signed_type_of(x),   T), "")
+
+  __sa_make_unsigned_type_of(_b,   unsigned char);
+  __sa_make_unsigned_type_of(_c,   unsigned char);
+  __sa_make_unsigned_type_of(_sc,  unsigned char);
+  __sa_make_unsigned_type_of(_uc,  unsigned char);
+  __sa_make_unsigned_type_of(_ss,  unsigned short int);
+  __sa_make_unsigned_type_of(_us,  unsigned short int);
+  __sa_make_unsigned_type_of(_si,  unsigned int);
+  __sa_make_unsigned_type_of(_ui,  unsigned int);
+  __sa_make_unsigned_type_of(_sl,  unsigned long int);
+  __sa_make_unsigned_type_of(_ul,  unsigned long int);
+  __sa_make_unsigned_type_of(_sll, unsigned long long int);
+  __sa_make_unsigned_type_of(_ull, unsigned long long int);
+  __sa_make_unsigned_type_of(_sic, unsigned int);
+  __sa_make_unsigned_type_of(_uic, unsigned int);
+
+  __sa_make_signed_type_of(_b,   signed char);
+  __sa_make_signed_type_of(_c,   signed char);
+  __sa_make_signed_type_of(_sc,  signed char);
+  __sa_make_signed_type_of(_uc,  signed char);
+  __sa_make_signed_type_of(_ss,  signed short int);
+  __sa_make_signed_type_of(_us,  signed short int);
+  __sa_make_signed_type_of(_si,  signed int);
+  __sa_make_signed_type_of(_ui,  signed int);
+  __sa_make_signed_type_of(_sl,  signed long int);
+  __sa_make_signed_type_of(_ul,  signed long int);
+  __sa_make_signed_type_of(_sll, signed long long int);
+  __sa_make_signed_type_of(_ull, signed long long int);
+  __sa_make_signed_type_of(_sic, signed int);
+  __sa_make_signed_type_of(_uic, signed int);
+
+#undef __sa_make_signed_type_of
+#undef __sa_make_unsigned_type_of
+}
+
 #endif // USE_VI_LIB_STATIC_TESTS
 #endif // __VI_COMPILER__TYPE_TRAITS_H

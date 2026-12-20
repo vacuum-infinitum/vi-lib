@@ -4,7 +4,7 @@
 #ifndef __VI_COMPILER__TYPES_H
 #define __VI_COMPILER__TYPES_H
 
-#if (__STDC_VERSION__ < 202311L)
+#if (__STDC_VERSION__ <= 201710L)
 # define __vi_need_bool
 # define __vi_need_nullptr
 #endif

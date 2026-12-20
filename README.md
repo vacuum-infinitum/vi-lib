@@ -6,11 +6,11 @@ Header-only utility library for C17/C23 projects, inspired by [stb single-file p
 
 | Header | Description |
 | :--- | :--- |
-| `compiler.h` | Attributes, diagnostics, `type_of`, `size_of`, `count_of`, `container_of`, `_Generic` type traits, bit helpers (`bit_ceil`, `bit_floor`, `rbit`), and `constexpr_if` / `constexpr_switch` |
+| `compiler.h` | Attributes, diagnostics, `type_of` / `type_of_unqual`, `size_of`, `count_of`, `container_of`, `_Generic` type traits, bit helpers (`bit_ceil`, `bit_floor`, `bit_rotl`, `bit_reverse`), pointer alignment (`align_ptr`), and `constexpr_if` / `constexpr_switch` |
 | `containers.h` | Dynamic `array(T)`, intrusive doubly-linked `list(T)`, `optional(T)`, `span(T)`, and `string_view` |
 | `algorithms.h` | Iterator-range macros (`alg_find_if`, `alg_rfind_if`, `alg_all_of`, `alg_any_of`, `alg_none_of`, `alg_count_if`, `alg_equal`, `alg_contains`, subrange search) |
-| `memory.h` | `setfree`, `memzero`, strict-aliasing-safe `memswap`, and power-of-2 growth helpers |
-| `string.h` | `strfmt` / `vstrfmt`, `strcat_fast`, bounded `strtoumax_in_range` / `strtoimax_in_range`, and range trimming |
+| `memory.h` | `setfree`, `memzero`, strict-aliasing-safe `memswap`, power-of-2 growth helpers, and single-allocation `fixed_arena_malloc` |
+| `string.h` | `strfmt` / `vstrfmt`, `strcat_fast`, `strstrnul`, bounded `strtoumax_in_range` / `strtoimax_in_range`, and range trimming |
 | `utility/` | `open_memstream`-backed `string_builder` and hex converters (`xconverter.h`) |
 | `hash.h` | Self-contained `MD4` and `MD5` implementations |
 | `time.h` | `clock_nanosleep` wrappers (`nsleep`, `usleep`, `msleep`, `ssleep`) |
@@ -20,8 +20,9 @@ Header-only utility library for C17/C23 projects, inspired by [stb single-file p
 
 ## Requirements
 
-- **Compiler:** GCC or Clang with `-std=gnu17` (or C23) support.
+- **Compiler:** GCC or Clang with `-std=gnu17` or `-std=gnu23` support.
 - **Platform:** Linux / POSIX (uses `open_memstream`, `reallocarray`, and `clock_nanosleep`).
+
 
 ## Usage
 

@@ -1,5 +1,53 @@
 // Copyright (c) 2026 vacuum-infinitum
 // SPDX-License-Identifier: MIT
+//
+// Type-safe C17 dynamic array inspired by C++'s `std::vector`.
+//
+// Features:
+//  - Supports anonymous `array(T)` for local variables and named `struct_array(Tag, T)`
+//    for function parameters, return types, and struct fields.
+//  - Power-of-2 capacity growth via overflow-checked `reallocarray()`, avoiding double
+//    copies on reallocation by splitting front/inserted/tail regions directly.
+//  - Compile-time type compatibility checks on insertion (`array_insert`, `array_push_*`,
+//    `array_emplace_*`) and bounds-checked element/iterator access (`array_at`, `array_it_*`).
+//  - Optional custom element destruction (`array_clear_custom`, `array_dtor_custom`).
+//
+// Example:
+//  struct entry {
+//    i32   id;
+//    char *name;
+//  };
+//
+//  typedef struct_array(entry_array, struct entry) entry_array_t;
+//
+//  static void entry_dtor(struct entry *e) { free(e->name); }
+//
+//  entry_array_t entries;
+//  array_ctor(&entries);
+//
+//  // 1. Construct elements in-place at back and front
+//  array_emplace_back (&entries, .id = 1, .name = strfmt("alpha"));
+//  array_emplace_back (&entries, .id = 2, .name = strfmt("beta"));
+//  array_emplace_front(&entries, .id = 0, .name = strfmt("init"));
+//
+//  // 2. Insert a batch of elements at index 2
+//  struct entry batch[] = {
+//    { .id = 10, .name = strfmt("mid-a") },
+//    { .id = 11, .name = strfmt("mid-b") },
+//  };
+//  array_insert(&entries, 2, batch, count_of(batch));
+//
+//  // 3. Iterate by pointer or by index + pointer
+//  struct entry *it;
+//  array_for_each(it, &entries)
+//    pr_outln("entry #%d: %s", it->id, it->name);
+//
+//  usize idx;
+//  array_idx_each(idx, it, &entries)
+//    pr_outln("[%zu] %s", idx, it->name);
+//
+//  // 4. Destroy all elements and release backing buffer
+//  array_dtor_custom(&entries, entry_dtor);
 
 #ifndef __VI_CONTAINERS__ARRAY_H
 #define __VI_CONTAINERS__ARRAY_H
@@ -83,7 +131,7 @@ typedef struct {
          __array_void_cast(arr), \
          __array_entry_size(arr))
 
-i32
+__nodiscard i32
 __array_ctor(__array_info_t info, usize capacity);
 
 void
@@ -104,7 +152,7 @@ __array_dtor(__array_info_t info, __dtor_t entry_dtor);
   __array_dtor(__array_info(arr), (__dtor_t)(__entry_dtor));  \
 })
 
-i32
+__nodiscard i32
 __array_insert(__array_info_t info, usize ins_pos,
                void const *ins_data, usize ins_size);
 

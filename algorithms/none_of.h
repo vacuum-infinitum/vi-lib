@@ -4,6 +4,7 @@
 #ifndef __VI_ALGORITHM__NONE_OF_H
 #define __VI_ALGORITHM__NONE_OF_H
 
+#include "iterator.h"
 #include "find.h"
 
 #define __alg_none_of(i, e, cond) \

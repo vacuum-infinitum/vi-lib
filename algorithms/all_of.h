@@ -4,6 +4,7 @@
 #ifndef __VI_ALGORITHM__ALL_OF_H
 #define __VI_ALGORITHM__ALL_OF_H
 
+#include "iterator.h"
 #include "find.h"
 
 #define __alg_all_of(i, e, cond)      \

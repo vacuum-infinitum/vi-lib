@@ -46,7 +46,7 @@ struct __fixed_arena_section_group {
 #define __fixed_arena_section_group_sentinel() \
   { 0, 0, nullptr }
 
-void *
+__nodiscard void *
 __fixed_arena_malloc(struct __fixed_arena_section_group const * const groups);
 
 #define fixed_arena_section(__pptr, __size) \

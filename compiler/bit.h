@@ -77,7 +77,7 @@
   ((type_of(x))(((type_of(x))(1)) << __bit_log2(x)))
 #endif
 
-static always_inline unsigned char
+__nodiscard static always_inline unsigned char
 __bit_reverse_unsigned_char(unsigned char x)
 {
 #if __has_builtin(__builtin_bitreverse8) && (__CHAR_BIT__ == 8)
@@ -90,7 +90,7 @@ __bit_reverse_unsigned_char(unsigned char x)
 #endif
 }
 
-static always_inline unsigned short
+__nodiscard static always_inline unsigned short
 __bit_reverse_unsigned_short(unsigned short x)
 {
 #if __has_builtin(__builtin_bitreverse16)
@@ -103,7 +103,7 @@ __bit_reverse_unsigned_short(unsigned short x)
 #endif
 }
 
-static always_inline unsigned int
+__nodiscard static always_inline unsigned int
 __bit_reverse_unsigned_int(unsigned int x)
 {
 #if __has_builtin(__builtin_bitreverse32)
@@ -116,7 +116,7 @@ __bit_reverse_unsigned_int(unsigned int x)
 #endif
 }
 
-static always_inline unsigned long
+__nodiscard static always_inline unsigned long
 __bit_reverse_unsigned_long(unsigned long x)
 {
 #if __ULONG_MAX__ == __UINT32_MAX__
@@ -133,7 +133,7 @@ __bit_reverse_unsigned_long(unsigned long x)
 #endif
 }
 
-static always_inline unsigned long long
+__nodiscard static always_inline unsigned long long
 __bit_reverse_unsigned_long_long(unsigned long long x)
 {
 #if __has_builtin(__builtin_bitreverse64)

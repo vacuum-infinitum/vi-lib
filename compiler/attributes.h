@@ -34,16 +34,6 @@
 # endif
 #endif
 
-#ifndef fallthrough
-# if (__STDC_VERSION__ >= 202311L)
-#  define fallthrough                   [[fallthrough]]
-# elif __has_attribute(__fallthrough__)
-#  define fallthrough                   __attribute__((__fallthrough__))
-# else
-#  define fallthrough                   do {} while (0) /* fallthrough */
-# endif
-#endif
-
 
 /* function optimization hints & format attributes */
 
@@ -66,6 +56,16 @@
 #  define __nodiscard                   __attribute__((__warn_unused_result__))
 # else
 #  define __nodiscard
+# endif
+#endif
+
+#ifndef __fallthrough
+# if (__STDC_VERSION__ >= 202311L)
+#  define __fallthrough                 [[fallthrough]]
+# elif __has_attribute(__fallthrough__)
+#  define __fallthrough                 __attribute__((__fallthrough__))
+# else
+#  define __fallthrough                 do {} while (0) /* fallthrough */
 # endif
 #endif
 

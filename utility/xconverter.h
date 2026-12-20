@@ -6,17 +6,17 @@
 
 #include "../compiler.h"
 
-u8
+__nodiscard u8
 from_xdigit1(char const ch);
 
-u8
+__nodiscard u8
 from_xdigit2(char const chs[static const 2]);
 
 void
 to_xstring(usize src_size, u8   const src[static const restrict src_size],
                            char       dst[static       restrict src_size * 2]);
 
-bool
+__nodiscard bool
 from_xstring(usize dst_size, u8         dst[static       restrict dst_size],
                              char const src[static const restrict dst_size * 2]);
 

@@ -6,6 +6,7 @@
 
 #include "preprocessor.h"
 #include "expressions.h"
+#include "type_of.h"
 
 #define __minmax_op_min <
 #define __minmax_op_max >

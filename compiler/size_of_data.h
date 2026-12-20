@@ -4,6 +4,9 @@
 #ifndef __VI_COMPILER__SIZE_OF_DATA_H
 #define __VI_COMPILER__SIZE_OF_DATA_H
 
+#include "expressions.h"
+#include "size_of.h"
+#include "type_class.h"
 #include "type_traits.h"
 
 #define size_of_data_at(x)         \

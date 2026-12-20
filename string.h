@@ -6,21 +6,19 @@
 
 #include "memory.h"
 #include "algorithms.h"
+
 #include <string.h>
 #include <ctype.h>
 
-#define __static_strlen(s) \
-  (__count_of_static_array(s) - 1)
-
 #define static_strlen(s) \
-  (__static_strlen(s) + __enforce_static_array(s))
+  (count_of(s) - 1)
 
-#define any_strlen(s)              \
-  constexpr_if(is_static_array(s), \
-               __static_strlen(s), \
+#define any_strlen(s)               \
+  constexpr_if(is_static_array(s),  \
+               size_of_data(s) - 1, \
                strlen(s))
 
-static always_inline bool
+__nodiscard static always_inline bool
 strempty(char const *s)
 {
   return  s == nullptr
@@ -36,59 +34,59 @@ __strcat_fast(char *dst, ...);
 #define strcat_fast(dst, ...) \
   __strcat_fast((dst), __VA_ARGS__, nullptr)
 
-extern_inline i32
+__nodiscard extern_inline i32
 vfmtlen(char const *fmt, va_list ap)
   __format_printf(1, 0);
 
-i32
+__nodiscard i32
 fmtlen(char const *fmt, ...)
   __format_printf(1, 2);
 
-char *
+__nodiscard char *
 vstrfmt(char const *fmt, va_list ap)
   __format_printf(1, 0);
 
-char *
+__nodiscard char *
 strfmt(char const *fmt, ...)
   __format_printf(1, 2);
 
 /* Behaves like `strstr()`, except on failure it returns a pointer to the
    haystack's null terminator instead of `nullptr` (analogous to `strchrnul()`). */
-char const *
+__nodiscard char const *
 strstrnul(char const *haystack, char const *needle);
 
-i32
+__nodiscard i32
 strtoumax_in_range(umax *dst, char const *str, i32 base, umax min, umax max);
 
-i32
+__nodiscard i32
 strtoimax_in_range(imax *dst, char const *str, i32 base, imax min, imax max);
 
 
-i32
+__nodiscard i32
 str_alg_compare(char const *b1, char const *e1,
                 char const *b2, char const *e2);
 
-char const *
+__nodiscard char const *
 str_alg_find(char const *b1, char const *e1,
              char const *b2, char const *e2);
 
-char const *
+__nodiscard char const *
 str_alg_rfind(char const *b1, char const *e1,
               char const *b2, char const *e2);
 
-char const *
+__nodiscard char const *
 str_alg_find_any_of(char const *b1, char const *e1,
                     char const *b2, char const *e2);
 
-char const *
+__nodiscard char const *
 str_alg_rfind_any_of(char const *b1, char const *e1,
                      char const *b2, char const *e2);
 
-char const *
+__nodiscard char const *
 str_alg_find_not_of(char const *b1, char const *e1,
                     char const *b2, char const *e2);
 
-char const *
+__nodiscard char const *
 str_alg_rfind_not_of(char const *b1, char const *e1,
                      char const *b2, char const *e2);
 

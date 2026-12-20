@@ -5,9 +5,8 @@
 //
 // Naming conventions:
 //  - `tvs_*` ([t]ime [v]alue [s]tructure):
-//    `struct timeval` or `struct timespec` from <time.h>.
-//      `tvs_sec_t`  - seconds      type in `struct timeval` or `struct timespec`
-//      `tvs_usec_t` - microseconds type in `struct timeval`
+//    `struct timespec` from <time.h>.
+//      `tvs_sec_t`  - seconds      type in `struct timespec`
 //      `tvs_nsec_t` - nanoseconds  type in `struct timespec`
 //  - `tvu_*` ([t]ime [v]alue [u]nit):
 //    Time duration in a specific unit (`s`, `ms`, `us`, `ns`) represented
@@ -25,18 +24,7 @@
 #include "compiler.h"
 #include <time.h>
 
-/* tvs_*      - [t]ime [v]alue [s]tructure:
-                `struct timeval` or `struct timespec` from <time.h>
-
-   tvs_sec_t  - type for seconds      in `struct timeval` or `struct timespec`
-   tvs_usec_t - type for microseconds in `struct timeval`
-   tvs_nsec_t - type for nanoseconds  in `struct timespec`
-
-   tvu_*      - [t]ime [v]alue [u]nit:
-                time value with specific unit of time represented as an unsigned integer */
-
-typedef type_of_member(struct timeval,  tv_sec)  tvs_sec_t;
-typedef type_of_member(struct timeval,  tv_usec) tvs_usec_t;
+typedef type_of_member(struct timespec, tv_sec)  tvs_sec_t;
 typedef type_of_member(struct timespec, tv_nsec) tvs_nsec_t;
 
 #define tvu_factor_s  1
@@ -47,9 +35,6 @@ typedef type_of_member(struct timespec, tv_nsec) tvs_nsec_t;
 #define tvu2tvs_sec(tvu, factor) \
   ((tvs_sec_t)  ((tvu) / (factor)))
 
-#define tvu2tvs_usec(tvu, factor) \
-  ((tvs_usec_t) ((tvu) % (factor)) * (tvs_usec_t) (tvu_factor_us / (factor)))
-
 #define tvu2tvs_nsec(tvu, factor) \
   ((tvs_nsec_t) ((tvu) % (factor)) * (tvs_nsec_t) (tvu_factor_ns / (factor)))
 
@@ -59,17 +44,8 @@ do {                                          \
   (pts)->tv_nsec = tvu2tvs_nsec(tvu, factor); \
 } while (0)
 
-#define timeval_assign(ptv, tvu, factor)      \
-do {                                          \
-  (ptv)->tv_sec  = tvu2tvs_sec(tvu, factor);  \
-  (ptv)->tv_usec = tvu2tvs_usec(tvu, factor); \
-} while (0)
-
 #define timespec2tvu(pts, type, factor) \
   ((type)((pts)->tv_sec) * (type)(factor) + (type)((pts)->tv_nsec / (tvu_factor_ns / (factor))))
-
-#define timeval2tvu(ptv, type, factor) \
-  ((type)((ptv)->tv_sec) * (type)(factor) + (type)((ptv)->tv_usec / (tvu_factor_us / (factor))))
 
 i32
 clock_nsleep(clockid_t id, u64 tvu_ns);

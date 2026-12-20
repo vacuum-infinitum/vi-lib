@@ -4,6 +4,7 @@
 #ifndef __VI_COMPILER__TYPE_OF_DATA_H
 #define __VI_COMPILER__TYPE_OF_DATA_H
 
+#include "type_of.h"
 #include "type_traits.h"
 
 #define data_type(T) \

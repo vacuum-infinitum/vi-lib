@@ -4,8 +4,12 @@
 #ifndef __VI_COMPILER__MEMBER_OF_H
 #define __VI_COMPILER__MEMBER_OF_H
 
-#include "type_traits.h"
+#include "type_of.h"
+#include "size_of.h"
+#include "types.h"
 #include "assert.h"
+#include "expressions.h"
+#include "type_traits.h"
 
 #define member_of(x, member)      (x)->member
 #define member_of_v(T, member)    member_of(null_v(T), member)

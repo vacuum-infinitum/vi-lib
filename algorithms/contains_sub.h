@@ -4,6 +4,7 @@
 #ifndef __VI_ALGORITHM__CONTAINS_SUB_H
 #define __VI_ALGORITHM__CONTAINS_SUB_H
 
+#include "iterator.h"
 #include "find_sub.h"
 
 #define __alg_contains_sub_if(i1, e1, i2, e2, cond) \
