@@ -1,101 +1,170 @@
 # vi-lib
 
-Header-only utility library for C17/C23 projects, inspired by [stb single-file public domain libraries](https://github.com/nothings/stb).
+header-only utility library for C17/C23 projects, inspired by [stb](https://github.com/nothings/stb).
 
-## Modules
+## requirements
 
-| Header | Description |
-| :--- | :--- |
-| `compiler.h` | Attributes, diagnostics, `type_of` / `type_of_unqual`, `size_of`, `count_of`, `container_of`, `_Generic` type traits, bit helpers (`bit_ceil`, `bit_floor`, `bit_rotl`, `bit_reverse`), pointer alignment (`align_ptr`), and `constexpr_if` / `constexpr_switch` |
-| `containers.h` | Dynamic `array(T)`, intrusive doubly-linked `list(T)`, `optional(T)`, `span(T)`, and `string_view` |
-| `algorithms.h` | Iterator-range macros (`alg_find_if`, `alg_rfind_if`, `alg_all_of`, `alg_any_of`, `alg_none_of`, `alg_count_if`, `alg_equal`, `alg_contains`, subrange search) |
-| `memory.h` | `setfree`, `memzero`, strict-aliasing-safe `memswap`, power-of-2 growth helpers, and single-allocation `fixed_arena_malloc` |
-| `string.h` | `strfmt` / `vstrfmt`, `strcat_fast`, `strstrnul`, bounded `strtoumax_in_range` / `strtoimax_in_range`, and range trimming |
-| `utility/` | `open_memstream`-backed `string_builder` and hex converters (`xconverter.h`) |
-| `hash.h` | Self-contained `MD4` and `MD5` implementations |
-| `time.h` | `clock_nanosleep` wrappers (`nsleep`, `usleep`, `msleep`, `ssleep`) |
-| `print.h` | Formatted `stdout` / `stderr` print helpers (`pr_out`, `pr_err`, `pr_outln`, `pr_errln`) |
-| `misc/argp.h` | Sentinel and option-group macros for GNU `<argp.h>` |
-| `tests/` | Zero-dependency unit tests placed in an `embedded_tests` ELF section and run automatically via `__constructor` |
+- **compiler:** GCC or Clang with `-std=gnu17` or `-std=gnu23`
+- **platform:** Linux / POSIX (`open_memstream`, `reallocarray`, `clock_nanosleep`)
 
-## Requirements
+## structure
 
-- **Compiler:** GCC or Clang with `-std=gnu17` or `-std=gnu23` support.
-- **Platform:** Linux / POSIX (uses `open_memstream`, `reallocarray`, and `clock_nanosleep`).
+```text
+vi-lib/
+├── vi-lib.h                    # umbrella header pulling in all modules
+├── __implementation_config.h   # feature toggles (implementation & test macros)
+│
+├── compiler.h                  # attributes, diagnostics, reflection, traits, bit/align/minmax helpers
+│   └── compiler/               # type_of, size_of, element, object, count_of, member_of, expressions, values, ...
+│
+├── memory.h                    # typed allocators, setfree, memzero, mem_eq, memdup, memswap
+│   └── memory/                 # fixed_arena.h (single-malloc aligned arena), growth_policy.h (exact/linear/1.5x/pow2)
+│
+├── containers.h                # generic type-safe containers & views
+│   └── containers/             # array.h, list.h, optional.h, span.h, string_view.h
+│
+├── algorithms.h                # iterator-range search & predicate macros
+│   └── algorithms/             # for_each, count, equal, find*, rfind*, all_of, any_of, none_of, contains*
+│
+├── string.h                    # strfmt/vstrfmt, strcat_fast, strstrnul, bounded integer parsing, range trim
+├── time.h                      # clock_nanosleep wrappers (nsleep, usleep, msleep, ssleep)
+├── print.h                     # formatted stdout/stderr helpers (pr_out, pr_err, pr_outln, pr_errln)
+│
+├── utility.h                   # higher-level helpers
+│   └── utility/                # string_builder.h (open_memstream-backed), xconverter.h (hex encoding/decoding)
+│
+├── hash.h                      # cryptographic digests
+│   └── hash/md/                # md4.h, md5.h
+│
+├── misc/
+│   └── argp.h                  # sentinel and option-group macros for GNU <argp.h>
+│
+└── tests/                      # zero-dependency compile-time & ELF-section runtime test macros
+    ├── static_test.h           # declare_static_test(...) compile-time static_assert suites
+    ├── implementation_test.h   # declare_implementation_test(...) internal library unit tests
+    ├── embedded_test.h         # declare_embedded_test(module, ...) custom project test registration
+    └── embedded_tests_processor.h
+```
 
+## usage
 
-## Usage
+add `vi-lib`'s parent directory to your include paths (`-I...`) and include either `<vi-lib/vi-lib.h>` or individual module headers (e.g., `<vi-lib/containers/array.h>`).
 
-1. Add `vi-lib`'s parent directory to your compiler include paths (`-I...`) and `#include <vi-lib/vi-lib.h>` (or individual module headers like `<vi-lib/containers/array.h>`).
-2. In **exactly one** `.c` translation unit in your project, define `VI_LIB_IMPLEMENTATION` before including `<vi-lib/vi-lib.h>` to instantiate function definitions:
+define `VI_LIB_IMPLEMENTATION` in **exactly one** `.c` translation unit before including `<vi-lib/vi-lib.h>`:
 
 ```c
 #define VI_LIB_IMPLEMENTATION
 #include <vi-lib/vi-lib.h>
 
+enum {
+  ITEM_DISABLED = 0,
+  ITEM_ENABLED  = 1,
+};
+
 typedef struct {
-  int         value;
-  char const *desc;
-} data_t;
+  i32         id;
+  char const *tag;
+} item_t;
 
-typedef struct_array (data_array, data_t) data_array_t;
-typedef struct_opt   (data_opt,   data_t) data_opt_t;
+typedef struct {
+  usize  index;
+  item_t item;
+} match_t;
 
-static data_opt_t
-find_even(data_array_t const *data_arr)
+/* declare named span and optional types for function signatures */
+typedef struct_span (item_span, item_t)  item_span_t;
+typedef struct_opt  (match_opt, match_t) match_opt_t;
+
+static match_opt_t
+find_enabled_even(item_span_t items, u8 const *flags)
 {
-  data_t const *it =
-    alg_find_if(array_it_begin(data_arr), array_it_end(data_arr),
+  /* iterator-range search over [begin, end) binding each pointer to `entry` */
+  item_t const *it =
+    alg_find_if(span_it_begin(&items), span_it_end(&items),
       entry, {
-        (entry->value % 2) == 0;
-      });
-  if (it != array_it_end(data_arr))
-    return make_opt_v(data_opt_t, *it);
+        usize idx = span_it_index(&items, entry);
 
-  return null_opt_v(data_opt_t);
+        /* implicit return because this is the body of
+           a GCC statement expression, not a lambda xd */
+        (flags[idx] == ITEM_ENABLED) && ((entry->id % 2) == 0);
+      });
+
+  if (it == span_it_end(&items))
+    return null_opt_v(match_opt_t);
+
+  return make_opt_v(match_opt_t,
+          .index = span_it_index(&items, it),
+          .item  = *it);
 }
 
 int
 main(void)
 {
-  data_array_t data_arr;
-  array_ctor(&data_arr);
+  usize  const  n_items = 3;
+  item_t       *items   = nullptr;
+  u8           *flags   = nullptr;
 
-  array_emplace_back(&data_arr, .value = 7,  .desc = "seven");
-  array_emplace_back(&data_arr, .value = 14, .desc = "fourteen");
-  array_emplace_back(&data_arr, .value = 21, .desc = "twenty one");
+  /* carve one zero-initialized heap block into aligned parallel SoA buffers */
+  void *arena = fixed_arena_calloc(
+    fixed_arena_group(item_t, { &items, n_items }),
+    fixed_arena_group(u8,     { &flags, n_items }));
+  if (!arena)
+    return 1;
 
-  data_opt_t maybe_data = find_even(&data_arr);
-  data_t    *data;
-  if ((data = opt_try_get(&maybe_data)))
-    pr_outln("first data with even value: %d - %s", data->value, data->desc);
+  /* initialize objects in place via compound literals */
+  make_at(&items[0], .id = 7,  .tag = "seven");
+  make_at(&items[1], .id = 14, .tag = "fourteen");
+  make_at(&items[2], .id = 21, .tag = "twenty-one");
 
-  struct string_view msg_pfx = make_sv("  vi-lib  ");
-  sv_trim(&msg_pfx);
+  flags[1] = ITEM_ENABLED;
 
-  struct string_builder msg_builder;
-  sb_ctor(&msg_builder);
-  sb_append(&msg_builder, "[%.*s] data array size = %zu", sv_pr_arg(&msg_pfx), array_size(&data_arr));
+  item_span_t  view  = make_span_v(item_span_t, items, n_items);
+  match_opt_t  match = find_enabled_even(view, flags);
+  match_t     *found;
+  if ((found = opt_try_get(&match))) {
+    /* non-owning string view with compile-time literal length & in-place trim */
+    struct string_view pfx = make_sv("  vi-lib  ");
+    sv_trim(&pfx);
 
-  struct string_view msg = sb_view(&msg_builder);
-  pr_outln(sv_pr_fmt, sv_pr_arg(&msg));
+    /* dynamically growing open_memstream-backed string builder */
+    struct string_builder sb;
+    discard(sb_ctor(&sb));
+    discard(sb_append(&sb, "[" sv_pr_fmt "] matched #%d (%s) at index %zu",
+                      sv_pr_arg(&pfx), found->item.id, found->item.tag, found->index));
 
-  sb_dtor(&msg_builder);
-  array_dtor(&data_arr);
+    struct string_view msg = sb_view(&sb);
+    pr_outln(sv_pr_fmt, sv_pr_arg(&msg));
+    sb_dtor(&sb);
+  }
+
+  free(arena);
   return 0;
 }
 ```
 
-### Compile-Time Feature Macros
+## feature macros
 
-Define any of these macros before including `<vi-lib/vi-lib.h>` in your implementation file:
+define any of these before including `<vi-lib/vi-lib.h>` in your implementation file:
 
-| Macro | Effect |
-| :--- | :--- |
-| `VI_LIB_IMPLEMENTATION` | Instantiates non-inline function definitions for all `vi-lib` modules. |
-| `VI_LIB_STATIC_TESTS` | Enables compile-time `static_assert` test suites for type traits and size/count macros. |
-| `VI_LIB_IMPLEMENTATION_TESTS` | Registers `vi-lib`'s internal runtime unit tests into the `embedded_tests` ELF section (ignored when `NDEBUG` is defined). |
+```c
+#define VI_LIB_IMPLEMENTATION       // instantiate non-inline function definitions for all modules
+#define VI_LIB_STATIC_TESTS         // enable compile-time static_assert suites (declare_static_test)
+#define VI_LIB_IMPLEMENTATION_TESTS // register internal runtime unit tests (ignored when NDEBUG is set)
+```
 
-## License
+## custom embedded tests
 
-Licensed under the [MIT License](./LICENSE).
+you can register your own runtime unit tests into the same `embedded_tests` ELF section (executed automatically before `main` via `__constructor(102)`):
+
+```c
+#include <vi-lib/tests/embedded_test.h>
+
+declare_embedded_test(my_module, addition)
+{
+  assert(2 + 2 == 4);
+}
+```
+
+## license
+
+[MIT](./LICENSE)
