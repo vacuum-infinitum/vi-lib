@@ -1,3 +1,6 @@
+// Copyright (c) 2026 vacuum-infinitum
+// SPDX-License-Identifier: MIT
+
 #ifndef __VI_ALGORITHM__RFIND_H
 #define __VI_ALGORITHM__RFIND_H
 
@@ -9,9 +12,11 @@
   __auto    __e = i;               \
   __alg_assert_range(b, i);        \
   __alg_diag_push();               \
-  while (--i >= b)                 \
+  while (i != b) {                 \
+    --i;                           \
     if ((cond))                    \
       goto __return;               \
+  }                                \
   i = __e;                         \
   __alg_diag_pop();                \
   __return:; i;                    \
@@ -23,13 +28,16 @@
   __auto    __e = i;                   \
   __alg_assert_range(b, i);            \
   __alg_diag_push();                   \
-  while (--i >= b)                     \
+  while (i != b) {                     \
+    --i;                               \
     if (!(cond))                       \
       goto __return;                   \
+  }                                    \
   i = __e;                             \
   __alg_diag_pop();                    \
   __return:; i;                        \
 })
+
 
 #define __alg_once_rfind_if(__b, b, x_i, e, cond) \
 ({                                                \

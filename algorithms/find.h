@@ -1,3 +1,6 @@
+// Copyright (c) 2026 vacuum-infinitum
+// SPDX-License-Identifier: MIT
+
 #ifndef __VI_ALGORITHM__FIND_H
 #define __VI_ALGORITHM__FIND_H
 
@@ -51,7 +54,7 @@
 #define alg_find_if(b, e, x_i, cond) \
   __alg_once_find_if(x_i, b, UNISYM, e, cond)
 
-#define alg_find_if_not(b, e, cond) \
+#define alg_find_if_not(b, e, x_i, cond) \
   __alg_once_find_if_not(x_i, b, UNISYM, e, cond)
 
 #define alg_find_eq(b, e, v, eq) \

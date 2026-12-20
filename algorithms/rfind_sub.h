@@ -1,3 +1,6 @@
+// Copyright (c) 2026 vacuum-infinitum
+// SPDX-License-Identifier: MIT
+
 #ifndef __VI_ALGORITHM__RFIND_SUB_H
 #define __VI_ALGORITHM__RFIND_SUB_H
 
@@ -14,27 +17,32 @@
   __alg_diag_push();                             \
   if ((__d2 = it_distance(b2, i2)) == 0)         \
     goto __return;                               \
-  if ((__d1 = it_distance(b1, i1)) == 0)         \
+  if ((__d1 = it_distance(b1, i1)) < __d2)       \
     goto __return;                               \
   __ss = b1 + (__d2 - 1);                        \
   __e1 = i1--;                                   \
   __e2 = i2--;                                   \
   while (true) {                                 \
     while (true) {                               \
-      if (i1 < __ss) {                           \
+      if ((cond))                                \
+        break;                                   \
+      if (i1 == __ss) {                          \
         i1 = __e1;                               \
         goto __return;                           \
       }                                          \
-      if ((cond))                                \
-        break;                                   \
       --i1;                                      \
     }                                            \
     __m1 = i1;                                   \
     while (true) {                               \
-      if (--i2 < b2)                             \
+      if (i2 == b2)                              \
         goto __return;                           \
+      --i2;                                      \
       --i1;                                      \
       if (!(cond)) {                             \
+        if (__m1 == __ss) {                      \
+          i1 = __e1;                             \
+          goto __return;                         \
+        }                                        \
         i1 = __m1 - 1;                           \
         i2 = __e2 - 1;                           \
         break;                                   \

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 vacuum-infinitum
+// SPDX-License-Identifier: MIT
+
 #ifndef __VI_ALGORITHM__RFIND_NOT_OF_H
 #define __VI_ALGORITHM__RFIND_NOT_OF_H
 
@@ -11,7 +14,8 @@
   __alg_assert_range(b1, i1);                       \
   __alg_assert_range(b2, i2);                       \
   __alg_diag_push();                                \
-  while (--i1 >= b1) {                              \
+  while (i1 != b1) {                                \
+    --i1;                                           \
     i2 = __e2;                                      \
     if (__alg_rfind_if(b2, i2, cond) == __e2)       \
       goto __return;                                \
