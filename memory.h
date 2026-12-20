@@ -25,6 +25,15 @@ compute_growth_pow2(size_t sizeof1, size_t  old_cnt, size_t  old_cap,
 #define malloc_of_at(x) \
   malloc_v(type_of_at(x))
 
+#define calloc_v(T, n) \
+  ((T *)(calloc(n, size_of(T))))
+
+#define calloc_of(x, n) \
+  calloc_v(type_of(x), n)
+
+#define calloc_of_at(x, n) \
+  calloc_v(type_of_at(x), n)
+
 #define memzero(x) \
   memset((x), 0, size_of_data_at(x))
 
