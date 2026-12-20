@@ -1,3 +1,6 @@
+// Copyright (c) 2026 vacuum-infinitum
+// SPDX-License-Identifier: MIT
+
 #ifndef __VI_CONTAINERS__OPTIONAL_H
 #define __VI_CONTAINERS__OPTIONAL_H
 
@@ -39,6 +42,12 @@
 
 #define opt_init(init_value...) \
   __opt_init(true, init_value)
+
+#define emplace_opt_v(T, init_value...) \
+  (T) opt_init(init_value)
+
+#define emplace_opt_of(opt, init_value...) \
+  (type_of(opt)) opt_init(init_value)
 
 #define null_opt() \
   __opt_init(false, {})
