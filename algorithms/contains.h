@@ -39,28 +39,28 @@
 
 declare_implementation_test(alg_contains)
 {
-  __test_alg_obj  set[] = { {1}, {2}, {3}, {4}, {5} };
-  __test_alg_obj  t;
-  bool            r;
+  __test_alg_obj set[] = { {1}, {2}, {3}, {4}, {5} };
+  __test_alg_obj t;
+  bool           r;
 
   t.a = 3;
   r = alg_contains_if(set, set + count_of(set),
                       obj, { obj->a == t.a; });
-  assert(r == true);
+  expect_true(r);
 
   t.a = 0;
   r = alg_contains_if(set, set + count_of(set),
                       obj, { obj->a == t.a; });
-  assert(r == false);
+  expect_false(r);
 
   t.a = 3;
   r = alg_contains_eq(set, set + count_of(set),
                       &t, __test_alg_obj_eq);
-  assert(r == true);
+  expect_true(r);
 
   t.a = 5;
   r = alg_contains_mem_eq(set, set + count_of(set), &t);
-  assert(r == true);
+  expect_true(r);
 }
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS

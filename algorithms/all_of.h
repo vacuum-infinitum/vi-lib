@@ -27,16 +27,16 @@
 
 declare_implementation_test(alg_all_of)
 {
-  __test_alg_obj  set[] = { {1}, {2}, {3}, {4}, {5} };
-  bool            r;
+  __test_alg_obj set[] = { {1}, {2}, {3}, {4}, {5} };
+  bool           r;
 
   r = alg_all_of(set, set + count_of(set),
                  obj, { obj->a > 0; });
-  assert(r == true);
+  expect_true(r);
 
   r = alg_all_of(set, set + count_of(set),
                  obj, { obj->a < 3; });
-  assert(r == false);
+  expect_false(r);
 }
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS

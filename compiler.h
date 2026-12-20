@@ -11,11 +11,12 @@
 #include "compiler/attributes.h"
 #include "compiler/control_flow.h"
 
-/* core reflection & layout primitives */
+/* core reflection, layout & storage primitives */
 #include "compiler/type_of.h"
 #include "compiler/size_of.h"
 #include "compiler/align_of.h"
 #include "compiler/align_as.h"
+#include "compiler/thread_local.h"
 
 /* fundamental types & source location */
 #include "compiler/types.h"

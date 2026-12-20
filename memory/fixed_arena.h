@@ -158,20 +158,20 @@ __fixed_arena_alloc(usize *out_size, bool zero,
 
 declare_implementation_test(fixed_arena)
 {
-  u8   *bytes  = (u8 *)0x1;
-  u64  *quads  = (u64 *)0x1;
-  u32  *empty  = (u32 *)0x1;
-  u8   *cache  = (u8 *)0x1;
-  usize total  = 0;
-  void *arena;
+  void *arena = nullptr;
+  u8   *bytes = (u8  *)0x1;
+  u64  *quads = (u64 *)0x1;
+  u32  *empty = (u32 *)0x1;
+  u8   *cache = (u8  *)0x1;
+  usize total = 0;
 
-  /* 1. All-zero-size sections return `nullptr` without allocating */
+  /* 1. all-zero-size sections return `nullptr` without allocating */
   arena = fixed_arena_malloc(
     fixed_arena_group(u64, { &quads, 0 }),
     fixed_arena_group(u8,  { &bytes, 0 }));
-  assert(arena == nullptr);
+  expect_eq(arena, nullptr);
 
-  /* 2. Multi-group alignment (unaligned `u8` group before `u64` and 64-byte aligned group) */
+  /* 2. multi-group alignment (unaligned `u8` group before `u64` and 64-byte aligned group) */
   arena = fixed_arena_calloc_n(&total,
     fixed_arena_group(u8,
       { &bytes, 3 }),
@@ -181,41 +181,44 @@ declare_implementation_test(fixed_arena)
     fixed_arena_group_custom(size_of(u8), 64,
       { &cache, 16 }));
 
-  assert(arena != nullptr);
-  assert(total >= 3 + 4 * size_of(u64) + 16);
-  assert(bytes != nullptr);
-  assert(quads != nullptr);
-  assert(empty == nullptr);
-  assert(cache != nullptr);
+  assert_ne(arena, nullptr);
+  assert_ne(bytes, nullptr);
+  assert_ne(quads, nullptr);
+  expect_eq(empty, nullptr);
+  assert_ne(cache, nullptr);
+  expect_true(total >= 3 + 4 * size_of(u64) + 16);
 
-  assert(is_aligned_ptr_to(u8,  bytes));
-  assert(is_aligned_ptr_to(u64, quads));
-  assert(is_aligned_ptr(cache, 64));
+  expect_true(is_aligned_ptr_to(u8,  bytes));
+  expect_true(is_aligned_ptr_to(u64, quads));
+  expect_true(is_aligned_ptr(cache, 64));
 
-  /* Verify `fixed_arena_calloc_n` zeroed all active sections */
+  /* verify `fixed_arena_calloc_n` zeroed all active sections */
   for (usize i = 0; i < 3; ++i)
-    assert(bytes[i] == 0);
+    expect_eq(bytes[i], 0u);
   for (usize i = 0; i < 4; ++i)
-    assert(quads[i] == 0);
+    expect_eq(quads[i], 0ull);
   for (usize i = 0; i < 16; ++i)
-    assert(cache[i] == 0);
+    expect_eq(cache[i], 0u);
 
-  /* Verify non-overlapping writes across sections */
+  /* verify non-overlapping writes across sections */
   memset(bytes, 0xAA, 3);
   for (usize i = 0; i < 4; ++i)
     quads[i] = 0x1122334455667788ull;
   memset(cache, 0x55, 16);
 
-  assert(bytes[0] == 0xAA && bytes[2] == 0xAA);
-  assert(quads[0] == 0x1122334455667788ull && quads[3] == 0x1122334455667788ull);
-  assert(cache[0] == 0x55 && cache[15] == 0x55);
+  expect_eq(bytes[0], 0xAAu);
+  expect_eq(bytes[2], 0xAAu);
+  expect_eq(quads[0], 0x1122334455667788ull);
+  expect_eq(quads[3], 0x1122334455667788ull);
+  expect_eq(cache[0], 0x55u);
+  expect_eq(cache[15], 0x55u);
 
   free(arena);
 
-  /* 3. Overflow check (`type_size * size` exceeds `SIZE_MAX`) */
+  /* 3. overflow check (`type_size * size` exceeds `SIZE_MAX`) */
   arena = fixed_arena_malloc(
     fixed_arena_group(u64, { &quads, (SIZE_MAX / size_of(u64)) + 1 }));
-  assert(arena == nullptr);
+  expect_eq(arena, nullptr);
 }
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS

@@ -51,14 +51,14 @@ declare_implementation_test(alg_for_each)
 
   v = 0;
   r = alg_for_each(b, e, i, { v += i->a; });
-  assert(r == e);
-  assert(v == 15);
+  expect_eq(r, e);
+  expect_eq(v, 15);
 
   n = 3;
   v = 0;
   r = alg_for_each_n(b, n, i, { v += i->a; });
-  assert(r == (b + n));
-  assert(v == 6);
+  expect_eq(r, b + n);
+  expect_eq(v, 6);
 }
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS

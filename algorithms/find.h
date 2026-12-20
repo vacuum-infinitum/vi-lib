@@ -77,18 +77,18 @@ declare_implementation_test(alg_find)
   __test_alg_obj  t;
 
   r = alg_find_if(b, e, o, { o->a == 0; });
-  assert(r == e);
+  expect_eq(r, e);
 
   r = alg_find_if(b, e, o, { o->a == 3; });
-  assert(r == &set[2]);
+  expect_eq(r, &set[2]);
 
   t.a = 5;
   r = alg_find_eq(b, e, &t, __test_alg_obj_eq);
-  assert(r == &set[4]);
+  expect_eq(r, &set[4]);
 
   t.a = 2;
   r = alg_find_mem_eq(b, e, &t);
-  assert(r == &set[1]);
+  expect_eq(r, &set[1]);
 }
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS

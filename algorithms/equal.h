@@ -92,27 +92,27 @@ declare_implementation_test(alg_equal)
                    obj1, obj2, {
                      obj1->a == obj2->a;
                    });
-  assert(r == true);
+  expect_true(r);
 
   r = alg_equal(set1, set1 + count_of(set1),
                 set2, set2 + count_of(set2), __test_alg_obj_eq);
-  assert(r == true);
+  expect_true(r);
 
   r = alg_mem_equal(set1, set1 + count_of(set1),
                     set2, set2 + count_of(set2));
-  assert(r == true);
+  expect_true(r);
 
   r = alg_mem_equal(set1, set1 + count_of(set1),
                     set3, set3 + count_of(set3));
-  assert(r == false);
+  expect_false(r);
 
   r = alg_mem_equal(set1, set1 + count_of(set1),
                     set4, set4 + count_of(set4));
-  assert(r == false);
+  expect_false(r);
 
   r = alg_mem_equal(set1, set1 + count_of(set1),
                     set5, set5 + count_of(set5));
-  assert(r == false);
+  expect_false(r);
 }
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS

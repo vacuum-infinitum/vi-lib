@@ -49,35 +49,35 @@
 
 declare_implementation_test(alg_contains_sub)
 {
-  __test_alg_obj  set1[] = { {1}, {2}, {3}, {4}, {5},
-                             {1}, {2}, {3}, {4}, {5},
-                             {1}, {2}, {3}, {4}, {5} };
-  __test_alg_obj  set2[] = { {2}, {3}, {4} };
-  __test_alg_obj  set3[] = { {4}, {2} };
-  bool            r;
+  __test_alg_obj set1[] = { {1}, {2}, {3}, {4}, {5},
+                            {1}, {2}, {3}, {4}, {5},
+                            {1}, {2}, {3}, {4}, {5} };
+  __test_alg_obj set2[] = { {2}, {3}, {4} };
+  __test_alg_obj set3[] = { {4}, {2} };
+  bool           r;
 
   r = alg_contains_sub_if(set1, set1 + count_of(set1),
                           set2, set2 + count_of(set2),
                           obj1, obj2, {
                             obj1->a == obj2->a;
                           });
-  assert(r == true);
+  expect_true(r);
 
   r = alg_contains_sub_if(set1, set1 + count_of(set1),
                           set3, set3 + count_of(set3),
                           obj1, obj3, {
                             obj1->a == obj3->a;
                           });
-  assert(r == false);
+  expect_false(r);
 
   r = alg_contains_sub_eq(set1, set1 + count_of(set1),
                           set2, set2 + count_of(set2),
                           __test_alg_obj_eq);
-  assert(r == true);
+  expect_true(r);
 
   r = alg_contains_sub_mem_eq(set1, set1 + count_of(set1),
                               set2, set2 + count_of(set2));
-  assert(r == true);
+  expect_true(r);
 }
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS

@@ -249,26 +249,33 @@ compute_growth_pow2(
 #if USE_VI_LIB_IMPLEMENTATION_TESTS
 #include "../tests/implementation_test.h"
 
+
 declare_implementation_test(compute_growth_exact)
 {
   usize new_cnt, new_cap;
   i32   rc;
 
   rc = compute_growth_exact(size_of(u32), 4, 8, 4, &new_cnt, &new_cap);
-  assert(rc == 0 && new_cnt == 8 && new_cap == 8);
+  expect_eq(rc,      0);
+  expect_eq(new_cnt, 8u);
+  expect_eq(new_cap, 8u);
 
   rc = compute_growth_exact(size_of(u32), 0, 0, 0, &new_cnt, &new_cap);
-  assert(rc == 0 && new_cnt == 0 && new_cap == 0);
+  expect_eq(rc,      0);
+  expect_eq(new_cnt, 0u);
+  expect_eq(new_cap, 0u);
 
   rc = compute_growth_exact(size_of(u32), 4, 4, 3, &new_cnt, &new_cap);
-  assert(rc == 1 && new_cnt == 7 && new_cap == 7);
+  expect_eq(rc,      1);
+  expect_eq(new_cnt, 7u);
+  expect_eq(new_cap, 7u);
 
   rc = compute_growth_exact(size_of(u8), SIZE_MAX, SIZE_MAX, 1, &new_cnt, &new_cap);
-  assert(rc == -EOVERFLOW);
+  expect_eq(rc, -EOVERFLOW);
 
   usize const max_u32_cap = SIZE_MAX / size_of(u32);
   rc = compute_growth_exact(size_of(u32), max_u32_cap, max_u32_cap, 1, &new_cnt, &new_cap);
-  assert(rc == -EOVERFLOW);
+  expect_eq(rc, -EOVERFLOW);
 }
 
 declare_implementation_test(compute_growth_linear_bytes)
@@ -278,37 +285,51 @@ declare_implementation_test(compute_growth_linear_bytes)
 
   /* fits within existing capacity */
   rc = __compute_growth_linear_bytes(size_of(u32), 4, 16, 8, &new_cnt, &new_cap, 64);
-  assert(rc == 0 && new_cnt == 12 && new_cap == 16);
+  expect_eq(rc,       0);
+  expect_eq(new_cnt, 12u);
+  expect_eq(new_cap, 16u);
 
   /* rounds up to 64-byte quantum (16 u32s) and steps at boundary */
   rc = __compute_growth_linear_bytes(size_of(u32), 0, 0, 1, &new_cnt, &new_cap, 64);
-  assert(rc == 1 && new_cnt == 1 && new_cap == 16);
+  expect_eq(rc,       1);
+  expect_eq(new_cnt,  1u);
+  expect_eq(new_cap, 16u);
 
   rc = __compute_growth_linear_bytes(size_of(u32), 16, 16, 1, &new_cnt, &new_cap, 64);
-  assert(rc == 1 && new_cnt == 17 && new_cap == 32);
+  expect_eq(rc,       1);
+  expect_eq(new_cnt, 17u);
+  expect_eq(new_cap, 32u);
 
   /* non-power-of-2 element size (24B -> 2 per 64B line) */
   rc = __compute_growth_linear_bytes(24, 0, 0, 1, &new_cnt, &new_cap, 64);
-  assert(rc == 1 && new_cnt == 1 && new_cap == 2);
+  expect_eq(rc,      1);
+  expect_eq(new_cnt, 1u);
+  expect_eq(new_cap, 2u);
 
   /* clamps near max_cap without byte-alignment overflow */
   usize const max_u32_cap = SIZE_MAX / size_of(u32);
   rc = __compute_growth_linear_bytes(size_of(u32), max_u32_cap - 1, max_u32_cap - 1, 1, &new_cnt, &new_cap, 64);
-  assert(rc == 1 && new_cnt == max_u32_cap && new_cap == max_u32_cap);
+  expect_eq(rc,      1);
+  expect_eq(new_cnt, max_u32_cap);
+  expect_eq(new_cap, max_u32_cap);
 
   /* overflow checks */
   rc = __compute_growth_linear_bytes(size_of(u8), SIZE_MAX, SIZE_MAX, 1, &new_cnt, &new_cap, 64);
-  assert(rc == -EOVERFLOW);
+  expect_eq(rc, -EOVERFLOW);
 
   rc = __compute_growth_linear_bytes(size_of(u32), max_u32_cap, max_u32_cap, 1, &new_cnt, &new_cap, 64);
-  assert(rc == -EOVERFLOW);
+  expect_eq(rc, -EOVERFLOW);
 
   /* public wrapper smoke checks */
   rc = compute_growth_cacheline(size_of(u8), 0, 0, 1, &new_cnt, &new_cap);
-  assert(rc == 1 && new_cnt == 1 && new_cap == 64);
+  expect_eq(rc,       1);
+  expect_eq(new_cnt,  1u);
+  expect_eq(new_cap, 64u);
 
   rc = compute_growth_page(size_of(u8), 0, 0, 1, &new_cnt, &new_cap);
-  assert(rc == 1 && new_cnt == 1 && new_cap == 4096);
+  expect_eq(rc,         1);
+  expect_eq(new_cnt,    1u);
+  expect_eq(new_cap, 4096u);
 }
 
 declare_implementation_test(compute_growth_factor)
@@ -318,34 +339,46 @@ declare_implementation_test(compute_growth_factor)
 
   /* fits within existing capacity */
   rc = __compute_growth_factor(size_of(u32), 4, 8, 4, &new_cnt, &new_cap, 3, 2);
-  assert(rc == 0 && new_cnt == 8 && new_cap == 8);
+  expect_eq(rc,      0);
+  expect_eq(new_cnt, 8u);
+  expect_eq(new_cap, 8u);
 
   /* 1.5x scaling (8 * 3 / 2 == 12) */
   rc = __compute_growth_factor(size_of(u32), 8, 8, 1, &new_cnt, &new_cap, 3, 2);
-  assert(rc == 1 && new_cnt == 9 && new_cap == 12);
+  expect_eq(rc,       1);
+  expect_eq(new_cnt,  9u);
+  expect_eq(new_cap, 12u);
 
   /* falls back to tmp_cnt when 1.5x is smaller than requested extension */
   rc = __compute_growth_factor(size_of(u32), 2, 2, 10, &new_cnt, &new_cap, 3, 2);
-  assert(rc == 1 && new_cnt == 12 && new_cap == 12);
+  expect_eq(rc,       1);
+  expect_eq(new_cnt, 12u);
+  expect_eq(new_cap, 12u);
 
   /* intermediate multiplication overflow (`old_cap * 3 > SIZE_MAX`, `old_cap * 1.5 < SIZE_MAX`) */
   usize const large_cap = (SIZE_MAX / 2) + 10;
   usize const expected  = (large_cap / 2) * 3 + ((large_cap % 2) * 3) / 2;
   rc = __compute_growth_factor(size_of(u8), large_cap, large_cap, 1, &new_cnt, &new_cap, 3, 2);
-  assert(rc == 1 && new_cnt == large_cap + 1 && new_cap == expected);
+  expect_eq(rc,      1);
+  expect_eq(new_cnt, large_cap + 1);
+  expect_eq(new_cap, expected);
 
   /* intermediate multiplication overflow that also exceeds `SIZE_MAX` (`old_cap * 1.5 > SIZE_MAX`) */
   usize const huge_cap = (SIZE_MAX / 4) * 3 + 10;
   rc = __compute_growth_factor(size_of(u8), huge_cap, huge_cap, 1, &new_cnt, &new_cap, 3, 2);
-  assert(rc == 1 && new_cnt == huge_cap + 1 && new_cap == SIZE_MAX);
+  expect_eq(rc,      1);
+  expect_eq(new_cnt, huge_cap + 1);
+  expect_eq(new_cap, SIZE_MAX);
 
   /* overflow checks */
   rc = __compute_growth_factor(size_of(u8), SIZE_MAX, SIZE_MAX, 1, &new_cnt, &new_cap, 3, 2);
-  assert(rc == -EOVERFLOW);
+  expect_eq(rc, -EOVERFLOW);
 
   /* public wrapper smoke check */
   rc = compute_growth_1_5x(size_of(u32), 8, 8, 1, &new_cnt, &new_cap);
-  assert(rc == 1 && new_cnt == 9 && new_cap == 12);
+  expect_eq(rc,       1);
+  expect_eq(new_cnt,  9u);
+  expect_eq(new_cap, 12u);
 }
 
 declare_implementation_test(compute_growth_pow2)
@@ -354,29 +387,36 @@ declare_implementation_test(compute_growth_pow2)
   i32   rc;
 
   rc = compute_growth_pow2(size_of(u32), 4, 8, 4, &new_cnt, &new_cap);
-  assert(rc == 0 && new_cnt == 8 && new_cap == 8);
+  expect_eq(rc,      0);
+  expect_eq(new_cnt, 8u);
+  expect_eq(new_cap, 8u);
 
   rc = compute_growth_pow2(size_of(u32), 4, 4, 1, &new_cnt, &new_cap);
-  assert(rc == 1 && new_cnt == 5 && new_cap == 8);
+  expect_eq(rc,      1);
+  expect_eq(new_cnt, 5u);
+  expect_eq(new_cap, 8u);
 
   /* clamps near max_cap and SIZE_MAX without bit_ceil shift UB */
   usize const max_u32_cap   = SIZE_MAX / size_of(u32);
   usize const over_half_u32 = (max_u32_cap >> 1) + 2;
   rc = compute_growth_pow2(size_of(u32), over_half_u32 - 1, over_half_u32 - 1, 1, &new_cnt, &new_cap);
-  assert(rc == 1 && new_cnt == over_half_u32 && new_cap == max_u32_cap);
+  expect_eq(rc,      1);
+  expect_eq(new_cnt, over_half_u32);
+  expect_eq(new_cap, max_u32_cap);
 
   usize const over_half_bytes = (SIZE_MAX >> 1) + 2;
   rc = compute_growth_pow2(size_of(u8), over_half_bytes - 1, over_half_bytes - 1, 1, &new_cnt, &new_cap);
-  assert(rc == 1 && new_cnt == over_half_bytes && new_cap == SIZE_MAX);
+  expect_eq(rc,      1);
+  expect_eq(new_cnt, over_half_bytes);
+  expect_eq(new_cap, SIZE_MAX);
 
   /* overflow checks */
   rc = compute_growth_pow2(size_of(u8), SIZE_MAX, SIZE_MAX, 1, &new_cnt, &new_cap);
-  assert(rc == -EOVERFLOW);
+  expect_eq(rc, -EOVERFLOW);
 
   rc = compute_growth_pow2(size_of(u32), max_u32_cap, max_u32_cap, 1, &new_cnt, &new_cap);
-  assert(rc == -EOVERFLOW);
+  expect_eq(rc, -EOVERFLOW);
 }
-
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS
 #endif // USE_VI_LIB_IMPLEMENTATION

@@ -149,16 +149,69 @@ typedef struct {
   { (_data), (size_of(_data) - 1), { _digest } }
 
 static void
-__test_md_hash(md_transform_fn transform, md_digest_test *tests, usize count)
+__test_md_hex(u8 const digest[static MD_DIGEST_SIZE],
+              char out[static MD_DIGEST_SIZE * 2 + 1])
 {
-  md_digest_test *test;
-  u8              digest[MD_DIGEST_SIZE];
-  usize           i;
+  static char const hex[] __nonstring = "0123456789abcdef";
 
-  for (i = 0; i < count; ++i) {
-    test = &tests[i];
+  for (usize i = 0; i < MD_DIGEST_SIZE; ++i) {
+    out[i * 2 + 0] = hex[(digest[i] >> 4) & 0x0f];
+    out[i * 2 + 1] = hex[(digest[i] >> 0) & 0x0f];
+  }
+  out[MD_DIGEST_SIZE * 2] = '\0';
+}
+
+static void
+__test_md_verify(char const *mode, usize idx, md_digest_test const *test,
+                 u8 const actual[static MD_DIGEST_SIZE])
+{
+  char got_hex[MD_DIGEST_SIZE * 2 + 1];
+  char exp_hex[MD_DIGEST_SIZE * 2 + 1];
+
+  if (likely(memcmp(actual, test->digest, MD_DIGEST_SIZE) == 0))
+    return;
+  
+  __test_md_hex(actual,       got_hex);
+  __test_md_hex(test->digest, exp_hex);
+
+  expect_fail("md_hash(vector)",
+              "[%zu] (%s, len=%zu, \"%.*s%s\"): got %s, expected %s",
+              idx, mode, test->size,
+              as_i32(min(test->size, 24u)), test->data,
+              (test->size > 24) ? "..." : "",
+              got_hex, exp_hex);
+}
+
+static void
+__test_md_hash(md_transform_fn transform, md_digest_test const *tests, usize count)
+{
+  u8     digest[MD_DIGEST_SIZE];
+  md_ctx ctx;
+
+  for (usize i = 0; i < count; ++i) {
+    md_digest_test const *test = &tests[i];
+
+    /* 1. single-shot `md_hash` */
     md_hash(transform, digest, test->data, test->size);
-    assert(mem_eq(digest, test->digest) == true);
+    __test_md_verify("single-shot", i, test, digest);
+
+    /* 2. chunked streaming `md_ctx_push` */
+    md_ctx_init(&ctx, transform);
+    md_ctx_push(&ctx, nullptr, 0);
+
+    u8    const *p    = as_const_bytes(test->data);
+    usize        rem  = test->size;
+    usize        step = 1;
+    while (rem > 0) {
+      usize chunk = min(rem, step);
+      md_ctx_push(&ctx, p, chunk);
+      p   += chunk;
+      rem -= chunk;
+      step = (step % 13) + 1;
+    }
+
+    md_ctx_fini(&ctx, digest);
+    __test_md_verify("streaming", i, test, digest);
   }
 }
 

@@ -52,18 +52,18 @@ declare_implementation_test(alg_count)
   usize           r;
 
   r = alg_count_if(b, e, o, { o->a == 0; });
-  assert(r == 0);
+  expect_eq(r, 0u);
 
   r = alg_count_if(b, e, o, { o->a == 1; });
-  assert(r == 3);
+  expect_eq(r, 3u);
 
   t.a = 2;
   r = alg_count_eq(b, e, &t, __test_alg_obj_eq);
-  assert(r == 2);
+  expect_eq(r, 2u);
 
   t.a = 1;
   r = alg_count_mem_eq(b, e, &t);
-  assert(r == 3);
+  expect_eq(r, 3u);
 }
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS

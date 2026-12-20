@@ -229,48 +229,48 @@ declare_implementation_test(string_builder)
   usize                  n;
   i32                    r;
 
-  assert(sb_ctor(&sb) == 0);
+  assert_eq(sb_ctor(&sb), 0);
 
-  assert(sb.stream != nullptr);
-  assert(sb.data == nullptr);
-  assert(sb.size == 0);
+  expect_ne(sb.stream, nullptr);
+  expect_eq(sb.data,   nullptr);
+  expect_eq(sb.size,   0u);
 
   r = sb_append_char(&sb, 'H');
-  assert(r == 0);
-  assert(sb.data == nullptr);
-  assert(sb.size == 0);
+  expect_eq(r,       0);
+  expect_eq(sb.data, nullptr);
+  expect_eq(sb.size, 0u);
 
   sv = sb_view(&sb);
-  assert(sb.data != nullptr);
-  assert(sb.size == 1);
-  assert(sb.data[0] == 'H');
-  assert(sv_data(&sv) != nullptr);
-  assert(sv_size(&sv) == 1);
-  assert(sv_first(&sv) == 'H');
+  assert_ne(sb.data, nullptr);
+  expect_eq(sb.size,      1u);
+  expect_eq(sb.data[0],   'H');
+  assert_ne(sv_data(&sv), nullptr);
+  expect_eq(sv_size(&sv), 1u);
+  expect_eq(sv_first(&sv), 'H');
 
   r = sb_append(&sb, "ello World");
-  assert(r == 0);
-  assert(sb.data != nullptr);
-  assert(sb.size == sv_size(&sv));
+  expect_eq(r,       0);
+  assert_ne(sb.data, nullptr);
+  expect_eq(sb.size, sv_size(&sv));
 
   sv = sb_view(&sb);
-  assert(sv_is_equal(&sv, "Hello World"));
+  expect_true(sv_is_equal(&sv, "Hello World"));
 
   r = sb_append_data(&sb, char2s('!'), 1);
-  assert(r == 0);
-  assert(sb.data != nullptr);
-  assert(sb.size == sv_size(&sv));
+  expect_eq(r,       0);
+  assert_ne(sb.data, nullptr);
+  expect_eq(sb.size, sv_size(&sv));
 
   s = sb_finalize_n(&sb, &n);
-  assert(s != nullptr);
-  assert(n != 0);
-  assert(sb.stream == nullptr);
-  assert(sb.data == nullptr);
-  assert(sb.size == 0);
+  assert_ne(s,         nullptr);
+  expect_ne(n,         0u);
+  expect_eq(sb.stream, nullptr);
+  expect_eq(sb.data,   nullptr);
+  expect_eq(sb.size,   0u);
 
   sv = make_sv(s);
-  assert(sv_size(&sv) == n);
-  assert(sv_is_equal(&sv, "Hello World!"));
+  expect_eq(sv_size(&sv), n);
+  expect_true(sv_is_equal(&sv, "Hello World!"));
 
   free(s);
   sb_dtor(&sb);

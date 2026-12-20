@@ -74,23 +74,23 @@ declare_implementation_test(alg_rfind_any_of)
                           obj1, obj2, {
                             obj1->a == obj2->a;
                           });
-  assert(r == &set1[13]);
+  expect_eq(r, &set1[13]);
 
   r = alg_rfind_any_of_if(set1, set1 + count_of(set1),
                           set3, set3 + count_of(set3),
                           obj1, obj3, {
                             obj1->a == obj3->a;
                           });
-  assert(r == set1 + count_of(set1));
+  expect_eq(r, set1 + count_of(set1));
 
   r = alg_rfind_any_of_eq(set1, set1 + count_of(set1),
                           set2, set2 + count_of(set2),
                           __test_alg_obj_eq);
-  assert(r == &set1[13]);
+  expect_eq(r, &set1[13]);
 
   r = alg_rfind_any_of_mem_eq(set1, set1 + count_of(set1),
                               set2, set2 + count_of(set2));
-  assert(r == &set1[13]);
+  expect_eq(r, &set1[13]);
 }
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS

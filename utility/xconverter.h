@@ -124,42 +124,42 @@ from_xstring(
 
 declare_implementation_test(to_xdigit)
 {
-  assert(to_xdigit1(0x0) == '0');
-  assert(to_xdigit1(0x9) == '9');
-  assert(to_xdigit1(0xa) == 'a');
-  assert(to_xdigit1(0xf) == 'f');
+  expect_eq(to_xdigit1(0x0), '0');
+  expect_eq(to_xdigit1(0x9), '9');
+  expect_eq(to_xdigit1(0xa), 'a');
+  expect_eq(to_xdigit1(0xf), 'f');
 
   char buf[2] = {0};
   to_xdigit2(0x00, buf);
-  assert(mem_eq(buf, "00"));
+  expect_mem_eq(buf, "00");
 
   to_xdigit2(0x0f, buf);
-  assert(mem_eq(buf, "0f"));
+  expect_mem_eq(buf, "0f");
 
   to_xdigit2(0xf0, buf);
-  assert(mem_eq(buf, "f0"));
+  expect_mem_eq(buf, "f0");
 
   to_xdigit2(0xab, buf);
-  assert(mem_eq(buf, "ab"));
+  expect_mem_eq(buf, "ab");
 
   to_xdigit2(0xff, buf);
-  assert(mem_eq(buf, "ff"));
+  expect_mem_eq(buf, "ff");
 }
 
 declare_implementation_test(from_xdigit)
 {
-  assert(from_xdigit1('0') == 0x0);
-  assert(from_xdigit1('9') == 0x9);
-  assert(from_xdigit1('a') == 0xa);
-  assert(from_xdigit1('f') == 0xf);
-  assert(from_xdigit1('A') == 0xA);
-  assert(from_xdigit1('F') == 0xF);
+  expect_eq(from_xdigit1('0'), 0x0u);
+  expect_eq(from_xdigit1('9'), 0x9u);
+  expect_eq(from_xdigit1('a'), 0xau);
+  expect_eq(from_xdigit1('f'), 0xfu);
+  expect_eq(from_xdigit1('A'), 0xAu);
+  expect_eq(from_xdigit1('F'), 0xFu);
 
-  assert(from_xdigit2("00") == 0x00);
-  assert(from_xdigit2("0f") == 0x0f);
-  assert(from_xdigit2("f0") == 0xf0);
-  assert(from_xdigit2("aB") == 0xab);
-  assert(from_xdigit2("FF") == 0xff);
+  expect_eq(from_xdigit2("00"), 0x00u);
+  expect_eq(from_xdigit2("0f"), 0x0fu);
+  expect_eq(from_xdigit2("f0"), 0xf0u);
+  expect_eq(from_xdigit2("aB"), 0xabu);
+  expect_eq(from_xdigit2("FF"), 0xffu);
 }
 
 declare_implementation_test(to_xstring)
@@ -168,13 +168,14 @@ declare_implementation_test(to_xstring)
   char       dst[size_of(src) * 2 + 1] = {0};
 
   to_xstring(size_of(src), src, dst);
-  assert(mem_eq(dst, "00017f80deadbeefff"));
+  expect_mem_eq(dst, "00017f80deadbeefff");
 
   /* zero-length input leaves buffers untouched */
   u8   byte = 0xAA;
   char ch   = 'Z';
   to_xstring(0, &byte, &ch);
-  assert(byte == 0xAA && ch == 'Z');
+  expect_eq(byte, 0xAAu);
+  expect_eq(ch,   'Z');
 }
 
 declare_implementation_test(from_xstring)
@@ -183,29 +184,30 @@ declare_implementation_test(from_xstring)
   u8       dst[size_of(expected)] = {0};
 
   /* lowercase, uppercase, and mixed-case inputs */
-  assert(from_xstring(size_of(dst), dst, "00017f80deadbeefff") == true);
-  assert(mem_eq(dst, expected));
+  expect_true(from_xstring(size_of(dst), dst, "00017f80deadbeefff"));
+  expect_mem_eq(dst, expected);
 
   memzero(dst);
-  assert(from_xstring(size_of(dst), dst, "00017F80DEADBEEFFF") == true);
-  assert(mem_eq(dst, expected));
+  expect_true(from_xstring(size_of(dst), dst, "00017F80DEADBEEFFF"));
+  expect_mem_eq(dst, expected);
 
   memzero(dst);
-  assert(from_xstring(size_of(dst), dst, "00017f80DeAdBeEfFf") == true);
-  assert(mem_eq(dst, expected));
+  expect_true(from_xstring(size_of(dst), dst, "00017f80DeAdBeEfFf"));
+  expect_mem_eq(dst, expected);
 
   /* invalid hex characters */
   u8 bad[4] = {0};
-  assert(from_xstring(size_of(bad), bad, "0011223g")   == false);
-  assert(from_xstring(size_of(bad), bad, "001122g3")   == false);
-  assert(from_xstring(size_of(bad), bad, "00 12233")   == false);
-  assert(from_xstring(size_of(bad), bad, "001122\0\0") == false);
+  expect_false(from_xstring(size_of(bad), bad, "0011223g"));
+  expect_false(from_xstring(size_of(bad), bad, "001122g3"));
+  expect_false(from_xstring(size_of(bad), bad, "00 12233"));
+  expect_false(from_xstring(size_of(bad), bad, "001122\0\0"));
 
   /* zero-length input succeeds without touching buffers */
   u8   byte = 0xAA;
   char ch   = 'Z';
-  assert(from_xstring(0, &byte, &ch) == true);
-  assert(byte == 0xAA && ch == 'Z');
+  expect_true(from_xstring(0, &byte, &ch));
+  expect_eq(byte, 0xAAu);
+  expect_eq(ch,   'Z');
 }
 
 declare_implementation_test(xstring_roundtrip)
@@ -218,8 +220,8 @@ declare_implementation_test(xstring_roundtrip)
     src[i] = as_u8(i);
 
   to_xstring(size_of(src), src, hex);
-  assert(from_xstring(size_of(out), out, hex) == true);
-  assert(mem_eq(src, out));
+  expect_true(from_xstring(size_of(out), out, hex));
+  expect_mem_eq(src, out);
 }
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS

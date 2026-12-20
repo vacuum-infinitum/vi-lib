@@ -144,6 +144,7 @@ for _cc in "${_compilers[@]}"; do
         _rows+=("FAIL:${_label}")
         _fail_cnt=$((_fail_cnt + 1))
       fi
+      echo ""
       _ran_cnt=$((_ran_cnt + 1))
     done
   done
@@ -167,9 +168,9 @@ else
   _c0=""
 fi
 
-echo ""
+printf "=> summary\n"
 printf "=> %-4s : %-5s | %-5s | %s\n" "STAT" "CC" "STD" "MODE"
-printf "=> %s\n" "------------------------------"
+printf "=> %s\n" "-----------------------------"
 for _row in "${_rows[@]}"; do
   _stat="${_row%%:*}"
   _label="${_row#*:}"
