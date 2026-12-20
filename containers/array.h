@@ -31,15 +31,24 @@
 #define __array_it_penult(arr)    __array_it_at(arr, __array_size(arr) - 1)
 #define __array_it_index(arr, it) (size_t)((it) - __array_it_begin(arr))
 
-#define __array_assert_index(__i, arr, i) \
-({                                        \
-  size_t __i = (i);                       \
-  assert(__i < __array_size(arr));        \
-  __i;                                    \
+#define _array_it_index(__it, arr, it)       \
+({                                           \
+  __array_it_type(arr) __it = (it);          \
+  assert(__it >= __array_it_begin(arr));     \
+  (__it < __array_it_end(arr)                \
+    ? (size_t)(__it - __array_it_begin(arr)) \
+    : __array_npos);                         \
 })
 
-#define _array_assert_index(arr, i) \
-  __array_assert_index(UNISYM, arr, i)
+#define _array_assert_index(__i, arr, i) \
+({                                       \
+  size_t __i = (i);                      \
+  assert(__i <= __array_size(arr));      \
+  __i;                                   \
+})
+
+#define __array_assert_index(arr, i) \
+  _array_assert_index(UNISYM, arr, i)
 
 #define __array_entry_emplace(arr, init_list...) \
   emplace_v(__array_entry_type(arr), init_list)
@@ -96,21 +105,22 @@ __array_insert(__array_info_t info, size_t ins_pos,
 })
 
 
-#define struct_array(Tag, T)  __struct_array(Tag, T)
-#define array(T)              __array(T)
-#define array_data(arr)       __array_data(arr)
-#define array_size(arr)       __array_size(arr)
-#define array_capacity(arr)   __array_capacity(arr)
-#define array_empty(arr)      (__array_size(arr) == 0)
+#define struct_array(Tag, T)                    __struct_array(Tag, T)
+#define array(T)                                __array(T)
+#define array_data(arr)                         __array_data(arr)
+#define array_size(arr)                         __array_size(arr)
+#define array_capacity(arr)                     __array_capacity(arr)
+#define array_empty(arr)                        (__array_size(arr) == 0)
 
-#define array_at(arr, i)      (__array_entry_at(arr, _array_assert_index(arr, i)))
-#define array_first(arr)      array_at(arr, 0)
-#define array_last(arr)       array_at(arr, __array_size(arr) - 1)
+#define array_at(arr, i)                        (__array_entry_at(arr, __array_assert_index(arr, i)))
+#define array_first(arr)                        array_at(arr, 0)
+#define array_last(arr)                         array_at(arr, __array_size(arr) - 1)
 
-#define array_it_at(arr, i)   (__array_it_at(arr, _array_assert_index(arr, i)))
-#define array_it_begin(arr)   array_it_at(arr, 0)
-#define array_it_penult(arr)  array_it_at(arr, __array_size(arr) - 1)
-#define array_it_end(arr)     __array_it_end(arr)
+#define array_it_at(arr, i)                     (__array_it_at(arr, __array_assert_index(arr, i)))
+#define array_it_begin(arr)                     array_it_at(arr, 0)
+#define array_it_end(arr)                       array_it_at(arr, __array_size(arr))
+#define array_it_penult(arr)                    array_it_at(arr, __array_size(arr) - 1)
+#define array_it_index(arr, it)                 _array_it_index(UNISYM, arr, it)
 
 #define array_ctor_capped(arr, capacity) \
   __array_ctor(__array_info(arr), capacity)

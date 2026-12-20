@@ -42,14 +42,14 @@ __struct_span(u8_span,       u8);
   __span_it_type(span) __it = (it);          \
   assert(__it >= __span_it_begin(span));     \
   (__it < __span_it_end(span)                \
-    ? (size_t)((it) - __span_it_begin(span)) \
+    ? (size_t)(__it - __span_it_begin(span)) \
     : __span_npos);                          \
 })
 
 #define _span_assert_index(__i, span, i) \
 ({                                       \
   size_t __i = (i);                      \
-  assert(__i < __span_size(span));       \
+  assert(__i <= __span_size(span));      \
   __i;                                   \
 })
 
@@ -71,8 +71,8 @@ __struct_span(u8_span,       u8);
 
 #define span_it_at(span, i)                     (__span_it_at(span, __span_assert_index(span, i)))
 #define span_it_begin(span)                     span_it_at(span, 0)
+#define span_it_end(span)                       span_it_at(span, __span_size(span))
 #define span_it_penult(span)                    span_it_at(span, __span_size(span) - 1)
-#define span_it_end(span)                       __span_it_end(span)
 #define span_it_index(span, it)                 _span_it_index(UNISYM, span, it)
 
 #define span_init(data, size)                   __span_init(data, size)
