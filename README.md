@@ -15,34 +15,46 @@ vi-lib/
 ├── __implementation_config.h   # feature toggles (implementation & test macros)
 │
 ├── compiler.h                  # attributes, diagnostics, reflection, traits, bit/align/minmax helpers
-│   └── compiler/               # type_of, size_of, element, object, count_of, member_of, expressions, values, ...
+├── compiler/                   # type_of, size_of, align_of, align_as, count_of, member_of, thread_local, etc.
+│   └── ...
 │
 ├── memory.h                    # typed allocators, setfree, memzero, mem_eq, memdup, memswap
-│   └── memory/                 # fixed_arena.h (single-malloc aligned arena), growth_policy.h (exact/linear/1.5x/pow2)
+├── memory/                     # fixed_arena.h (single-malloc aligned arena), growth_policy.h (exact/linear/1.5x/pow2)
+│   └── ...
 │
 ├── containers.h                # generic type-safe containers & views
-│   └── containers/             # array.h, list.h, optional.h, span.h, string_view.h
+├── containers/                 # array.h, list.h, optional.h, span.h, string_view.h
+│   └── ...
 │
 ├── algorithms.h                # iterator-range search & predicate macros
-│   └── algorithms/             # for_each, count, equal, find*, rfind*, all_of, any_of, none_of, contains*
+├── algorithms/                 # for_each, count, equal, find*, rfind*, all_of, any_of, none_of, contains*
+│   └── ...
 │
 ├── string.h                    # strfmt/vstrfmt, strcat_fast, strstrnul, bounded integer parsing, range trim
 ├── time.h                      # clock_nanosleep wrappers (nsleep, usleep, msleep, ssleep)
 ├── print.h                     # formatted stdout/stderr helpers (pr_out, pr_err, pr_outln, pr_errln)
 │
 ├── utility.h                   # higher-level helpers
-│   └── utility/                # string_builder.h (open_memstream-backed), xconverter.h (hex encoding/decoding)
+├── utility/                    # string_builder.h (open_memstream-backed), xconverter.h (hex encoding/decoding)
+│   └── ...
 │
 ├── hash.h                      # cryptographic digests
-│   └── hash/md/                # md4.h, md5.h
+├── hash/
+│   └── md/                     # md4.h, md5.h
 │
 ├── misc/
 │   └── argp.h                  # sentinel and option-group macros for GNU <argp.h>
 │
 └── tests/                      # zero-dependency compile-time & ELF-section runtime test macros
+    ├── __self/                 # self-test matrix runner & Docker toolchain wrapper
+    │   ├── dockerfile          # debian:sid-slim image with GCC, Clang, and libc6-dev
+    │   ├── harness.c           # bare translation unit instantiating static & implementation test suites
+    │   ├── run.sh              # builds & runs the compiler/standard/mode test matrix locally
+    │   └── run_container.sh    # builds the Docker image on demand and executes run.sh inside it
+    │
     ├── static_test.h           # declare_static_test(...) compile-time static_assert suites
     ├── implementation_test.h   # declare_implementation_test(...) internal library unit tests
-    ├── embedded_test.h         # declare_embedded_test(module, ...) custom project test registration
+    ├── embedded_test.h         # declare_embedded_test(module, ...) + expect_* / assert_* macros
     └── embedded_tests_processor.h
 ```
 
@@ -162,14 +174,45 @@ define any of these before including `<vi-lib/vi-lib.h>` in your implementation 
 
 ## custom embedded tests
 
-you can register your own runtime unit tests into the same `embedded_tests` ELF section (executed automatically before `main` via `__constructor(102)`):
+you can register your own runtime unit tests into the same `embedded_tests` ELF section (executed automatically before `main` via `__constructor(102)` when `VI_LIB_IMPLEMENTATION` is defined):
+
+| | |
+| -- | -- |
+| **non-fatal checks (`expect_*`)** | log a failure and continue executing the rest of the test |
+| **fatal checks (`assert_*`)** | log a failure and immediately abort the current test via `siglongjmp` |
+| **crash isolation** | `SIGABRT` (including standard `<assert.h>` `assert()` calls) and `SIGSEGV` signals inside a test are caught so remaining tests still run |
+| **summary & exit status** | prints an aligned module-grouped table (`PASS` / `FAIL`) followed by a `failures:` report to `stderr`, and exits with `EXIT_FAILURE` (`1`) if any test fails |
 
 ```c
 #include <vi-lib/tests/embedded_test.h>
 
-declare_embedded_test(my_module, addition)
+declare_embedded_test(my_module, arithmetic)
 {
-  assert(2 + 2 == 4);
+  i32 a = 2;
+  i32 b = 3;
+
+  // boolean checks
+  expect_true(a > 0);
+  expect_false(b == 0);
+  assert_true(a < b);
+  assert_false(a == b);
+
+  // typed equality / inequality (_Generic formats mismatched values automatically)
+  expect_eq(a + b, 5);
+  expect_ne(a, b);
+  assert_eq(a * b, 6);
+  assert_ne(a - b, 0);
+
+  // raw memory comparisons
+  u8 expected[] = { 1, 2, 3, 4 };
+  u8 actual[]   = { 1, 2, 3, 4 };
+  expect_mem_eq(actual, expected);
+  assert_mem_eq_n(actual, expected, count_of(expected));
+
+  // custom formatted failures
+  if (a + b != 5) {
+    expect_fail("a + b == 5", "unexpected sum: %d", a + b);
+  }
 }
 ```
 
