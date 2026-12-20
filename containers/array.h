@@ -1,3 +1,6 @@
+// Copyright (c) 2026 vacuum-infinitum
+// SPDX-License-Identifier: MIT
+
 #ifndef __VI_CONTAINERS__ARRAY_H
 #define __VI_CONTAINERS__ARRAY_H
 
@@ -150,17 +153,25 @@ __array_insert(__array_info_t info, size_t ins_pos,
 #define array_push_front(arr, entry) \
   array_insert(arr, 0, entry, 1)
 
-#define array_emplace_back(arr, init_list...)                   \
-({                                                              \
-  array_push_back(arr, &__array_entry_emplace(arr, init_list)); \
-  __array_it_penult(arr);                                       \
+#define _array_emplace_back(__entry, arr, init_list...)   \
+({                                                        \
+  __auto __entry = __array_entry_emplace(arr, init_list); \
+  array_push_back(arr, &__entry);                         \
+  __array_it_penult(arr);                                 \
 })
 
-#define array_emplace_front(arr, init_list...)                   \
-({                                                               \
-  array_push_front(arr, &__array_entry_emplace(arr, init_list)); \
-  __array_it_penult(arr);                                        \
+#define array_emplace_back(arr, init_list...) \
+  _array_emplace_back(UNISYM, arr, init_list)
+
+#define _array_emplace_front(__entry, arr, init_list...)  \
+({                                                        \
+  __auto __entry = __array_entry_emplace(arr, init_list); \
+  array_push_front(arr, &__entry);                        \
+  __array_it_begin(arr);                                  \
 })
+
+#define array_emplace_front(arr, init_list...) \
+  _array_emplace_front(UNISYM, arr, init_list)
 
 #define array_for_each(entry, arr)      \
   for ((entry) = __array_it_begin(arr); \
@@ -206,6 +217,8 @@ __array_clear(__array_info_t info, __dtor_t entry_dtor)
   if (entry_dtor && info.array->size && info.array->data)
     for (size_t i = 0; i < info.array->size; ++i)
       entry_dtor(&as_bytes(info.array->data)[info.entry_size * i]);
+
+  info.array->size = 0;
 }
 
 void
