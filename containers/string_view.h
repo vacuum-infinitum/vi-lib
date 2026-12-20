@@ -1,3 +1,6 @@
+// Copyright (c) 2026 vacuum-infinitum
+// SPDX-License-Identifier: MIT
+
 #ifndef __VI_CONTAINERS__STRING_VIEW_H
 #define __VI_CONTAINERS__STRING_VIEW_H
 
@@ -244,7 +247,7 @@ sv_trim(struct string_view *sv)
 #define sv_rfind_other(sv, other)                      sv_rfind_other_at(sv, other, sv_npos)
 
 #define sv_find_any_of_at(sv, str, pos)                __sv_find_any_of(*(sv), emplace_sv(str), pos)
-#define sv_find_any_of_other_at(sv, other, pos)        __sv_find_any_of(*(sv), (other), pos)
+#define sv_find_any_of_other_at(sv, other, pos)        __sv_find_any_of(*(sv), *(other), pos)
 #define sv_find_any_of(sv, str)                        sv_find_any_of_at(sv, str, 0)
 #define sv_find_any_of_other(sv, other)                sv_find_any_of_other_at(sv, other, 0)
 
