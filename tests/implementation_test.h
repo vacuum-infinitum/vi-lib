@@ -8,8 +8,8 @@
 #if USE_VI_LIB_IMPLEMENTATION_TESTS
 #include "embedded_test.h"
 
-#define implementation_test(function) \
-  embedded_test(vi_lib, function)
+#define declare_implementation_test(test_name) \
+  declare_embedded_test(vi_lib, test_name)
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS
 #endif // __VI_TESTS__IMPLEMENTATION_TEST_H

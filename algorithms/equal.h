@@ -78,8 +78,7 @@
 
 #if USE_VI_LIB_IMPLEMENTATION_TESTS
 
-static void
-__test_alg_equal()
+declare_implementation_test(alg_equal)
 {
   __test_alg_obj set1[] = { {1}, {2}, {1}, {2}, {1} };
   __test_alg_obj set2[] = { {1}, {2}, {1}, {2}, {1} };
@@ -115,7 +114,6 @@ __test_alg_equal()
                     set5, set5 + count_of(set5));
   assert(r == false);
 }
-implementation_test(__test_alg_equal);
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS
 #endif // __VI_ALGORITHM__EQUAL_H

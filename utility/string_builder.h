@@ -221,8 +221,7 @@ fwrite_sb(FILE *stream, struct string_builder *sb)
 #if USE_VI_LIB_IMPLEMENTATION_TESTS
 #include "../tests/implementation_test.h"
 
-void
-__test_string_builder()
+declare_implementation_test(string_builder)
 {
   struct string_builder  sb;
   struct string_view     sv;
@@ -276,7 +275,6 @@ __test_string_builder()
   free(s);
   sb_dtor(&sb);
 }
-implementation_test(__test_string_builder);
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS
 #endif // USE_VI_LIB_IMPLEMENTATION

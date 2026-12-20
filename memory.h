@@ -6,6 +6,7 @@
 
 #include "compiler.h"
 #include "memory/fixed_arena.h"
+#include "memory/growth_policy.h"
 
 #include <stdlib.h>
 #include <memory.h>
@@ -66,11 +67,27 @@
 #define setfree(px) \
   _setfree(UNISYM, &(px))
 
+
+#define _memzero_n(__x, __n, x, n)                         \
+({                                                         \
+  __auto __x = (x);                                        \
+  usize  __n = as_usize(n);                                \
+  (__n > 0) ? memset(__x, 0, size_of(*__x) * __n) : __x;   \
+})
+
+#define _mem_eq_n(__m1, __m2, __n, m1, m2, n)                    \
+({                                                               \
+  __auto __m1 = (m1);                                            \
+  __auto __m2 = (m2);                                            \
+  usize  __n  = as_usize(n);                                     \
+  (__n == 0) || (0 == memcmp(__m1, __m2, size_of(*__m1) * __n)); \
+})
+
 #define memzero(x)          memset((x), 0, object_size_at(x))
-#define memzero_n(x, n)     memset((x), 0, size_of(*(x)) * as_usize(n))
+#define memzero_n(x, n)     _memzero_n(UNISYM, UNISYM, x, n)
 
 #define mem_eq(m1, m2)      (0 == memcmp(m1, m2, object_size_at(m1)))
-#define mem_eq_n(m1, m2, n) (0 == memcmp(m1, m2, size_of(*(m1)) * as_usize(n)))
+#define mem_eq_n(m1, m2, n) _mem_eq_n(UNISYM, UNISYM, UNISYM, m1, m2, n)
 
 __nodiscard void *
 memdup(void const *src, usize size);
@@ -78,13 +95,8 @@ memdup(void const *src, usize size);
 void
 memswap(void *m1, void *m2, usize size);
 
-__nodiscard i32
-compute_growth_pow2(usize sizeof1, usize  old_cnt, usize  old_cap,
-                    usize ext_cnt, usize *new_cnt, usize *new_cap);
-
 #include "__implementation_config.h"
 #if USE_VI_LIB_IMPLEMENTATION
-#include <errno.h>
 
 void *
 memdup(void const *src, usize size)
@@ -126,46 +138,6 @@ memswap(void *m1, void *m2, usize size)
     memcpy(p,   q, size);
     memcpy(q, tmp, size);
   }
-}
-
-i32
-compute_growth_pow2(usize sizeof1, usize  old_cnt, usize  old_cap,
-                    usize ext_cnt, usize *new_cnt, usize *new_cap)
-{
-  usize max_cap = SIZE_MAX / sizeof1;
-  usize tmp_cnt = old_cnt + ext_cnt;
-  usize tmp_cap;
-
-  if (tmp_cnt < old_cnt)
-    /* new length overflows on calculation */
-    return -EOVERFLOW;
-
-  if (tmp_cnt > max_cap)
-    /* new length overflows maximum capacity */
-    return -EOVERFLOW;
-
-  if (tmp_cnt <= old_cap) {
-    *new_cnt = tmp_cnt;
-    *new_cap = old_cap;
-    /* new length fits current array capacity */
-    return 0;
-  }
-
-  /* calculate new capacity as next power of 2 */
-  tmp_cap = bit_ceil(tmp_cnt);
-
-  if (tmp_cap > max_cap)
-    /* new capacity overflows maximum capacity */
-    return -EOVERFLOW;
-
-  if (tmp_cap < old_cap)
-    /* new capacity overflows on calculation,
-       but fits into maximum capacity */
-    tmp_cap = max_cap;
-
-  *new_cnt = tmp_cnt;
-  *new_cap = tmp_cap;
-  return 1;
 }
 
 #endif // USE_VI_LIB_IMPLEMENTATION

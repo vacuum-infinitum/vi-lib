@@ -66,8 +66,7 @@
 
 #if USE_VI_LIB_IMPLEMENTATION_TESTS
 
-static void
-__test_alg_find()
+declare_implementation_test(alg_find)
 {
   __test_alg_obj  set[] = { {1}, {2}, {3}, {4}, {5},
                             {1}, {2}, {3}, {4}, {5},
@@ -91,7 +90,6 @@ __test_alg_find()
   r = alg_find_mem_eq(b, e, &t);
   assert(r == &set[1]);
 }
-implementation_test(__test_alg_find);
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS
 #endif // __VI_ALGORITHM__FIND_H

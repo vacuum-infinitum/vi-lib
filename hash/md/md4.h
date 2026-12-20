@@ -98,8 +98,7 @@ md4_hash(u8 digest[static MD_DIGEST_SIZE],
 
 #if USE_VI_LIB_IMPLEMENTATION_TESTS
 
-static void
-__test_md4_hash()
+declare_implementation_test(md4_hash)
 {
   md_digest_test md4_test_data[] = {
     make_md_digest_test(
@@ -137,7 +136,6 @@ __test_md4_hash()
   };
   __test_md_hash(md4_transform, md4_test_data, count_of(md4_test_data));
 }
-implementation_test(__test_md4_hash);
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS
 #endif // __VI_MD4_H

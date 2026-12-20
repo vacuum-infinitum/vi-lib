@@ -40,8 +40,7 @@
 
 #if USE_VI_LIB_IMPLEMENTATION_TESTS
 
-static void
-__test_alg_for_each()
+declare_implementation_test(alg_for_each)
 {
   __test_alg_obj  set[] = { {1}, {2}, {3}, {4}, {5} };
   __test_alg_obj *b = set;
@@ -61,7 +60,6 @@ __test_alg_for_each()
   assert(r == (b + n));
   assert(v == 6);
 }
-implementation_test(__test_alg_for_each);
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS
 #endif // __VI_ALGORITHM__FOR_EACH_H

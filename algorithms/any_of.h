@@ -25,8 +25,7 @@
 
 #if USE_VI_LIB_IMPLEMENTATION_TESTS
 
-static void
-__test_alg_any_of()
+declare_implementation_test(alg_any_of)
 {
   __test_alg_obj  set[] = { {1}, {2}, {3}, {4}, {5} };
   bool            r;
@@ -39,7 +38,6 @@ __test_alg_any_of()
                  obj, { obj->a < 1; });
   assert(r == false);
 }
-implementation_test(__test_alg_any_of);
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS
 #endif // __VI_ALGORITHM__ANY_OF_H

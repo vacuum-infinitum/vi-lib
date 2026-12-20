@@ -25,8 +25,7 @@
 
 #if USE_VI_LIB_IMPLEMENTATION_TESTS
 
-static void
-__test_alg_all_of()
+declare_implementation_test(alg_all_of)
 {
   __test_alg_obj  set[] = { {1}, {2}, {3}, {4}, {5} };
   bool            r;
@@ -39,7 +38,6 @@ __test_alg_all_of()
                  obj, { obj->a < 3; });
   assert(r == false);
 }
-implementation_test(__test_alg_all_of);
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS
 #endif // __VI_ALGORITHM__ALL_OF_H

@@ -58,8 +58,7 @@
 
 #if USE_VI_LIB_IMPLEMENTATION_TESTS
 
-static void
-__test_alg_find_any_of()
+declare_implementation_test(alg_find_any_of)
 {
   __test_alg_obj  set1[] = { {1}, {2}, {3}, {4}, {5},
                              {1}, {2}, {3}, {4}, {5},
@@ -91,7 +90,6 @@ __test_alg_find_any_of()
                              set2, set2 + count_of(set2));
   assert(r == &set1[1]);
 }
-implementation_test(__test_alg_find_any_of);
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS
 #endif // __VI_ALGORITHM__FIND_ANY_OF_H

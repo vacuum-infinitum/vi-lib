@@ -37,8 +37,7 @@
 
 #if USE_VI_LIB_IMPLEMENTATION_TESTS
 
-static void
-__test_alg_contains()
+declare_implementation_test(alg_contains)
 {
   __test_alg_obj  set[] = { {1}, {2}, {3}, {4}, {5} };
   __test_alg_obj  t;
@@ -63,7 +62,6 @@ __test_alg_contains()
   r = alg_contains_mem_eq(set, set + count_of(set), &t);
   assert(r == true);
 }
-implementation_test(__test_alg_contains);
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS
 #endif // __VI_ALGORITHM__CONTAINS_H

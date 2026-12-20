@@ -47,8 +47,7 @@
 
 #if USE_VI_LIB_IMPLEMENTATION_TESTS
 
-static void
-__test_alg_contains_sub()
+declare_implementation_test(alg_contains_sub)
 {
   __test_alg_obj  set1[] = { {1}, {2}, {3}, {4}, {5},
                              {1}, {2}, {3}, {4}, {5},
@@ -80,7 +79,6 @@ __test_alg_contains_sub()
                               set2, set2 + count_of(set2));
   assert(r == true);
 }
-implementation_test(__test_alg_contains_sub);
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS
 #endif // __VI_ALGORITHM__CONTAINS_SUB_H

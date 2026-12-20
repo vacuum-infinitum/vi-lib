@@ -43,8 +43,7 @@
 
 #if USE_VI_LIB_IMPLEMENTATION_TESTS
 
-static void
-__test_alg_count()
+declare_implementation_test(alg_count)
 {
   __test_alg_obj  set[] = { {1}, {2}, {1}, {2}, {1} };
   __test_alg_obj *b = set;
@@ -66,6 +65,6 @@ __test_alg_count()
   r = alg_count_mem_eq(b, e, &t);
   assert(r == 3);
 }
-implementation_test(__test_alg_count);
+
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS
 #endif // __VI_ALGORITHM__COUNT_H

@@ -118,8 +118,7 @@ md5_hash(u8 digest[static MD_DIGEST_SIZE],
 
 #if USE_VI_LIB_IMPLEMENTATION_TESTS
 
-void
-__test_md5_hash()
+declare_implementation_test(md5_hash)
 {
   md_digest_test md5_test_data[] = {
     make_md_digest_test(
@@ -157,7 +156,6 @@ __test_md5_hash()
   };
   __test_md_hash(md5_transform, md5_test_data, count_of(md5_test_data));
 }
-implementation_test(__test_md5_hash);
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS
 #endif // __VI_MD5_H
