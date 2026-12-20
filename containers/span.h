@@ -1,3 +1,6 @@
+// Copyright (c) 2026 vacuum-infinitum
+// SPDX-License-Identifier: MIT
+
 #ifndef __VI_CONTAINERS__SPAN_H
 #define __VI_CONTAINERS__SPAN_H
 
@@ -127,13 +130,13 @@ __struct_span(u8_span,       u8);
   emplace_span_v(type_of_at(span), __span_it_begin(span), __count); \
 })
 
-#define _span_rsub(__count, span, count)            \
-({                                                  \
-  size_t __count = (count);                         \
-  assert(__count <= __span_size(span));             \
-  emplace_span_v(type_of_at(span),                  \
-                 __span_it_end(span) - __count + 1, \
-                 __count);                          \
+#define _span_rsub(__count, span, count)        \
+({                                              \
+  size_t __count = (count);                     \
+  assert(__count <= __span_size(span));         \
+  emplace_span_v(type_of_at(span),              \
+                 __span_it_end(span) - __count, \
+                 __count);                      \
 })
 
 #define _span_sub(__offset, __count, span, offset, count) \
