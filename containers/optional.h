@@ -68,7 +68,7 @@
 
 #define __opt_init_engaged(init_list...) \
   {                                      \
-    .__m_opt_value   = init_list,        \
+    .__m_opt_value   = { init_list },    \
     .__m_opt_engaged = true,             \
   }
 
