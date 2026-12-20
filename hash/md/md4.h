@@ -1,3 +1,6 @@
+// Copyright (c) 2026 vacuum-infinitum
+// SPDX-License-Identifier: MIT
+
 #ifndef __VI_MD4_H
 #define __VI_MD4_H
 

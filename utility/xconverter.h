@@ -1,3 +1,6 @@
+// Copyright (c) 2026 vacuum-infinitum
+// SPDX-License-Identifier: MIT
+
 #ifndef __VI_LIB_UTILITY__XCONVERTER_H
 #define __VI_LIB_UTILITY__XCONVERTER_H
 

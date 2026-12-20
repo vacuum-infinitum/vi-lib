@@ -1,6 +1,8 @@
+// Copyright (c) 2026 vacuum-infinitum
+// SPDX-License-Identifier: MIT
+
 #ifndef __VI_COMPILER__PREPROCESSOR_H
 #define __VI_COMPILER__PREPROCESSOR_H
-
 
 #if defined(__clang__)
 # define COMPILER_CLANG  1
