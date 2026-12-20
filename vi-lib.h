@@ -4,4 +4,6 @@
 #include "core/vi-core.h"
 #include "containers/vi-list.h"
 
+#include "misc/vi-argp.h"
+
 #endif//__VI_LIB_H
