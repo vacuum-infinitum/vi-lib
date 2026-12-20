@@ -9,13 +9,13 @@
   __auto    __b2 = i2;                             \
   __alg_assert_range(i1, e1);                      \
   __alg_assert_range(i2, e2);                      \
-  __alg_diag_push;                                 \
+  __alg_diag_push();                               \
   for (; i1 != e1; ++i1) {                         \
     i2 = __b2;                                     \
     if (__alg_find_if(i2, e2, cond) == e2)         \
       goto __return;                               \
   }                                                \
-  __alg_diag_pop;                                  \
+  __alg_diag_pop();                                \
   __return:; i1;                                   \
 })
 

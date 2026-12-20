@@ -43,7 +43,7 @@ __embedded_tests_processor()
   if (!count)
     return;
 
-  qsort(__embedded_tests_start, count, size_of(*__embedded_tests_start), __embedded_test_cmp);
+  qsort(__embedded_tests_start, count, size_of_at(__embedded_tests_start), __embedded_test_cmp);
 
   int n_len_max = 0;
   for (size_t c = count; c; c /= 10)

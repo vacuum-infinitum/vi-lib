@@ -43,28 +43,36 @@ typedef enum {
 static inline void
 __test_type_class_of()
 {
-  int                         _int;
-  char                        _char;
-  enum { _enum_e }            _enum_v;
-  _Bool                       _bool;
-  int                        *_int_pointer;
-  float                       _float;
-  extern void                 _function(void);
-  struct { int a; float b; }  _struct;
-  union  { int a; float b; }  _union;
-  int                         _int_array[42];
-  int    _Atomic              _int_Atomic;
-  double _Atomic              _double_Atomic;
-  double _Complex             _double_Complex;
+  int                         _int            __unused;
+  char                        _char           __unused;
+  enum { _enum_e }            _enum_v         __unused;
+  _Bool                       _bool           __unused;
+  int                        *_int_pointer    __unused;
+  float                       _float          __unused;
+  extern void                 _function(void) __unused;
+  struct { int a; float b; }  _struct         __unused;
+  union  { int a; float b; }  _union          __unused;
+  int                         _int_array[42]  __unused;
+  int    _Atomic              _int_Atomic     __unused;
+  double _Atomic              _double_Atomic  __unused;
+  double _Complex             _double_Complex __unused;
 
 #define __tco_test_case(x, tc) \
-  int UNIQUE(test_)[type_class_of(x) == tc ? 1 : -1]
+  int UNIQUE(test)[type_class_of(x) == tc ? 1 : -1] __unused
 
+#if COMPILER_CLANG
   __tco_test_case(noop(),           type_class_void);
+#endif
   __tco_test_case(_int,             type_class_integer);
   __tco_test_case(_char,            type_class_integer); /* not typeclass_char     */
   __tco_test_case(_enum_v,          type_class_integer); /* not typeclass_enumeral */
-  __tco_test_case(_bool,            type_class_boolean);
+  __tco_test_case(_bool, 
+#if COMPILER_CLANG
+    type_class_boolean
+#elif COMPILER_GCC
+    type_class_integer
+#endif
+  );
   __tco_test_case(_int_pointer,     type_class_pointer);
   __tco_test_case(_float,           type_class_real);
   __tco_test_case(_function,        type_class_pointer); /* not typeclass_function */

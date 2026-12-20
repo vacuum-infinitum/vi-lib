@@ -5,13 +5,12 @@
 
 #define __alg_for_each(i, e, expr) \
 ({                                 \
-  __label__ __return;              \
   __alg_assert_range(i, e);        \
-  __alg_diag_push;                 \
+  __alg_diag_push();               \
   for (; i != e; ++i)              \
     expr;                          \
-  __alg_diag_pop;                  \
-  __return:; i;                    \
+  __alg_diag_pop();                \
+  (i);                             \
 })
 
 #define __alg_once_for_each(x_i, b, __e, e, expr) \

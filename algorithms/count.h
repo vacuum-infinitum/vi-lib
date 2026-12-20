@@ -5,15 +5,14 @@
 
 #define __alg_count_if(i, e, cond) \
 ({                                 \
-  __label__ __return;              \
   ptrdiff_t __c = 0;               \
   __alg_assert_range(i, e);        \
-  __alg_diag_push;                 \
+  __alg_diag_push();               \
   for (; i != e; ++i)              \
     if ((cond))                    \
       ++__c;                       \
-  __alg_diag_pop;                  \
-  __return:; __c;                  \
+  __alg_diag_pop();                \
+  (__c);                           \
 })
 
 #define __alg_once_count_if(x_i, b, __e, e, cond) \

@@ -11,7 +11,7 @@
   type_of(i2) __e2;                              \
   __alg_assert_range(b1, i1);                    \
   __alg_assert_range(b2, i2);                    \
-  __alg_diag_push;                               \
+  __alg_diag_push();                             \
   if ((__d2 = it_distance(b2, i2)) == 0)         \
     goto __return;                               \
   if ((__d1 = it_distance(b1, i1)) == 0)         \
@@ -41,7 +41,7 @@
       }                                          \
     }                                            \
   }                                              \
-  __alg_diag_pop;                                \
+  __alg_diag_pop();                              \
   __return:; i1;                                 \
 })
 

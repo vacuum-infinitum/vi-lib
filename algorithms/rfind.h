@@ -8,12 +8,12 @@
   __label__ __return;              \
   __auto    __e = i;               \
   __alg_assert_range(b, i);        \
-  __alg_diag_push;                 \
+  __alg_diag_push();               \
   while (--i >= b)                 \
     if ((cond))                    \
       goto __return;               \
   i = __e;                         \
-  __alg_diag_pop;                  \
+  __alg_diag_pop();                \
   __return:; i;                    \
 })
 
@@ -22,12 +22,12 @@
   __label__ __return;                  \
   __auto    __e = i;                   \
   __alg_assert_range(b, i);            \
-  __alg_diag_push;                     \
+  __alg_diag_push();                   \
   while (--i >= b)                     \
     if (!(cond))                       \
       goto __return;                   \
   i = __e;                             \
-  __alg_diag_pop;                      \
+  __alg_diag_pop();                    \
   __return:; i;                        \
 })
 

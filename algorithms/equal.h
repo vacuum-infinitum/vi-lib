@@ -8,11 +8,11 @@
   __label__ __return;                        \
   __alg_assert_range(i1, e1);                \
   __alg_assert_range(i2, e2);                \
-  __alg_diag_push;                           \
+  __alg_diag_push();                         \
   for (; i1 != e1 && i2 != e2; ++i1, ++i2)   \
     if (!(cond))                             \
       goto __return;                         \
-  __alg_diag_pop;                            \
+  __alg_diag_pop();                          \
   __return:; i1 == e1 && i2 == e2;           \
 })
 

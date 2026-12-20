@@ -7,11 +7,11 @@
 ({                                \
   __label__ __return;             \
   __alg_assert_range(i, e);       \
-  __alg_diag_push;                \
+  __alg_diag_push();              \
   for (; i != e; ++i)             \
     if ((cond))                   \
       goto __return;              \
-  __alg_diag_pop;                 \
+  __alg_diag_pop();               \
   __return:; i;                   \
 })
 
@@ -19,11 +19,11 @@
 ({                                    \
   __label__ __return;                 \
   __alg_assert_range(i, e);           \
-  __alg_diag_push;                    \
+  __alg_diag_push();                  \
   for (; i != e; ++i)                 \
     if (!(cond))                      \
       goto __return;                  \
-  __alg_diag_pop;                     \
+  __alg_diag_pop();                   \
   __return:; i;                       \
 })
 

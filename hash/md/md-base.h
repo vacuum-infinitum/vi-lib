@@ -115,8 +115,7 @@ __test_md_hash(md_transform transform, md_digest_test *tests, size_t count)
 {
   md_digest_test *test;
   u8              digest[MD_DIGEST_SIZE];
-  size_t          i, a;
-  bool            eq;
+  size_t          i;
 
   for (i = 0; i < count; ++i) {
     test = &tests[i];

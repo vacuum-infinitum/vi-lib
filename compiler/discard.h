@@ -3,10 +3,10 @@
 
 #include "attributes.h"
 
-static __always_inline __attr_const int
+static __always_inline void
 __discard(int x, ...)
 {
-  return x;
+  (void)(x);
 }
 #define discard(...) __discard(0, __VA_ARGS__)
 

@@ -15,12 +15,13 @@ struct __embedded_test {
 
 #define __embedded_tests_tag                          embedded_tests
 #define __embedded_tests_section                      __section(STRFY(__embedded_tests_tag)) __used
-#define __embedded_test_symbol(__module, __function)  UNIQUE(PASTE(PASTE(PASTE(__module, __embedded_test__), __function), _))
+#define __embedded_test_symbol(__module, __function)  PASTE(PASTE(__module, _embedded_test_), __function)
 
 #define embedded_test(__module, __function)      \
   struct __embedded_test                         \
     __embedded_test_symbol(__module, __function) \
-    __embedded_tests_section = {                 \
+    __embedded_tests_section                     \
+    __aligned(4) = {                             \
       .module           = #__module,             \
       .function         = &__function,           \
       .function_name    = #__function,           \

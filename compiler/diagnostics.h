@@ -3,24 +3,42 @@
 
 #include "preprocessor.h"
 
-#if defined(__clang__)
-# define __diag_compiler clang
-#elif defined(__GNUC__)
-# define __diag_compiler GCC
-#else
-# error "unknown compiler"
+#define __diag_impl(compiler, string) _Pragma(STRFY(compiler diagnostic string))
+#define __diag_severity_ignored       ignored
+#define __diag_severity_warning       warning
+#define __diag_severity_error         error
+
+#if COMPILER_CLANG
+# define __diag(string)                __diag_impl(clang, string)
+# define __diag_clang(severity, flag)  __diag(__diag_severity_##severity flag)
+# define __diag_all(severity, flag)    __diag_clang(severity, flag)
+#elif COMPILER_GCC
+# define __diag(string)                __diag_impl(GCC, string)
+# define __diag_gcc(severity, flag)    __diag(__diag_severity_##severity flag)
+# define __diag_all(severity, flag)    __diag_gcc(severity, flag)
 #endif
 
-#define __diag_severity_ignore ignored
-#define __diag_severity_warn   warning
-#define __diag_severity_error  error
+#ifndef __diag
+#define __diag(string)
+#endif
 
-#define __diag_impl(string)                    _Pragma(STRFY(__diag_compiler diagnostic string))
-#define __diag_push()                          __diag_impl(push)
-#define __diag_pop()                           __diag_impl(pop)
-#define __diag(severity, string)               __diag_impl(__diag_severity_##severity string)
-#define __diag_ignore(warning_group, comment)  __diag(ignore, warning_group)
-#define __diag_warn(message)                   __diag(warn,   message)
-#define __diag_error(message)                  __diag(error,  message)
+#ifndef __diag_gcc
+#define __diag_gcc(severity, flag)
+#endif
+
+#ifndef __diag_clang
+#define __diag_clang(severity, flag)
+#endif
+
+#ifndef __diag_all
+#define __diag_all(severity, flag)
+#endif
+
+#define __diag_push() __diag(push)
+#define __diag_pop()  __diag(pop)
+
+#define __diag_ignore(compiler, flag, ...)  __diag_##compiler(ignored, flag)
+#define __diag_warn(compiler, flag, ...)    __diag_##compiler(warning, flag)
+#define __diag_error(compiler, flag, ...)   __diag_##compiler(error,   flag)
 
 #endif // __VI_COMPILER__DIAGNOSTICS_H

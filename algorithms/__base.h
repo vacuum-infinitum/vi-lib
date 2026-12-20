@@ -4,11 +4,11 @@
 #include "../compiler.h"
 #include "../memory.h"
 
-#define __alg_diag_push \
-  __diag_push();        \
-  __diag_ignore("-Wcompound-token-split-by-macro", "")
+#define __alg_diag_push() \
+  __diag_push();          \
+  __diag_ignore(clang, "-Wcompound-token-split-by-macro")
 
-#define __alg_diag_pop  \
+#define __alg_diag_pop()  \
   __diag_pop()
 
 #define __alg_assert_range(b, e)          \
@@ -23,13 +23,12 @@ do {                                      \
 
 #define it_advance_while(i, n, bound, cond) \
 ({                                          \
-  __label__ __return;                       \
-  __alg_diag_push;                          \
+  __alg_diag_push();                        \
   while ((i) != (bound) && (cond)) {        \
     (i) += (n);                             \
   }                                         \
-  __alg_diag_pop;                           \
-  __return:; (i);                           \
+  __alg_diag_pop();                         \
+  (i);                                      \
 })
 
 #define it_next_while(i, bound, cond) \

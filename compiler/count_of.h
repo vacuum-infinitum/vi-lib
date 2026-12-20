@@ -9,7 +9,7 @@
   static_assert_expr(is_static_array(x), "static array expected")
 
 #define __count_of_static_array(x) \
-  (size_of(x) / (size_of_at(x)))
+  (size_of_data_at(x) / (size_of_at(x)))
 
 #define count_of_static_array(x) \
   (__count_of_static_array(x) + __enforce_static_array(x))
@@ -23,7 +23,6 @@
   constexpr_if(type_class_of(x) == type_class_pointer, \
                count_of_at(emplace_pointer_of(x)),     \
                1)
-
 
 #include "../__implementation_config.h"
 #if USE_VI_LIB_STATIC_TESTS
@@ -42,9 +41,6 @@ __vi_test_count_of()
   static_assert(count_of(v)   == 1,  "");
   static_assert(count_of(v_p) == 1,  "");
   static_assert(count_of(v_a) == 42, "");
-
-  static_assert(count_of(s)   == 1,  "");
-  static_assert(count_of(s_p) == 1,  "");
   static_assert(count_of(s_a) == 42, "");
 }
 

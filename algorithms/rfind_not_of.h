@@ -10,14 +10,14 @@
   __auto    __e2 = i2;                              \
   __alg_assert_range(b1, i1);                       \
   __alg_assert_range(b2, i2);                       \
-  __alg_diag_push;                                  \
+  __alg_diag_push();                                \
   while (--i1 >= b1) {                              \
     i2 = __e2;                                      \
     if (__alg_rfind_if(b2, i2, cond) == __e2)       \
       goto __return;                                \
   }                                                 \
   i1 = __e1;                                        \
-  __alg_diag_pop;                                   \
+  __alg_diag_pop();                                 \
   __return:; i1;                                    \
 })
 
