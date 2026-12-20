@@ -1,9 +1,25 @@
+// ----------------------------------------------------------------------------
+// vi-lib.h - v2.0 - public domain
+//
+// ----------------------------------------------------------------------------
+
 #ifndef __VI_LIB_H
 #define __VI_LIB_H
 
-#include "core/vi-core.h"
-#include "containers/vi-list.h"
+#include "__implementation_config.h"
 
-#include "misc/vi-argp.h"
+#include "compiler.h"
 
-#endif//__VI_LIB_H
+#include "memory.h"
+#include "string.h"
+#include "time.h"
+
+#include "algorithms.h"
+#include "hash.h"
+#include "containers.h"
+
+#include "print.h"
+
+#include "tests/implementation_tests_processor.h"
+
+#endif // __VI_LIB_H

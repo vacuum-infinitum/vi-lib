@@ -1,5 +1,5 @@
-#ifndef __VI_COMPILER_ATTRIBUTES_H
-#define __VI_COMPILER_ATTRIBUTES_H
+#ifndef __VI_COMPILER__ATTRIBUTES_H
+#define __VI_COMPILER__ATTRIBUTES_H
 
 #ifndef __alias
 #define __alias(symbol)                 __attribute__((__alias__(symbol)))
@@ -17,6 +17,13 @@
 #define __cleanup(func)                 __attribute__((__cleanup__(func)))
 #endif
 
+#ifndef __constructor
+#define __constructor(priority)         __attribute__((__constructor__(priority)))
+#endif
+#ifndef __destructor
+#define __destructor(priority)          __attribute__((__destructor__(priority)))
+#endif
+
 #ifndef __always_inline
 #define __always_inline                 inline __attribute__((__always_inline__))
 #endif
@@ -29,8 +36,8 @@
 #define __gnu_inline                    __attribute__((__gnu_inline__))
 #endif
 
-#ifndef __const
-#define __const                         __attribute__((__const__))
+#ifndef __attr_const
+#define __attr_const                    __attribute__((__const__))
 #endif
 
 #ifndef __pure
@@ -69,6 +76,18 @@
 #define __weak                          __attribute__((__weak__))
 #endif
 
+#ifndef __weak_alias
+#define __weak_alias(symbol)            __attribute__((__weak__, __alias__(symbol)))
+#endif
+
+#ifndef __attr_copy
+# if __has_attribute(__copy__)
+#  define __attr_copy(arg)              __attribute__((__copy__(arg)))
+# else
+#  define __attr_copy(arg)
+# endif
+#endif
+
 #ifndef fallthrough
 # if __has_attribute(__fallthrough__)
 #  define fallthrough                   __attribute__((__fallthrough__))
@@ -85,11 +104,19 @@
 # endif
 #endif
 
-#ifndef __compiletime_error
+#ifndef __attr_error
 # if __has_attribute(__error__)
-#  define __compiletime_error(msg)      __attribute__((__error__(msg)))
+#  define __attr_error(msg)             __attribute__((__error__(msg)))
 # else
-#  define __compiletime_error(msg)
+#  define __attr_error(msg)
+# endif
+#endif
+
+#ifndef __attr_warning
+# if __has_attribute(__warning__)
+#  define __attr_warning(msg)           __attribute__((__warning__(msg)))
+# else
+#  define __attr_warning(msg)
 # endif
 #endif
 
@@ -101,4 +128,24 @@
 # endif
 #endif
 
-#endif//__VI_COMPILER_ATTRIBUTES_H
+#ifndef transparent_union
+# if __has_attribute(__transparent_union__)
+#  define transparent_union             union __attribute__((__transparent_union__))
+# else
+#  define transparent_union
+# endif
+#endif
+
+#ifndef __inline
+#define __inline inline
+#endif
+
+#ifndef __extern_inline
+#define __extern_inline extern __inline __gnu_inline
+#endif
+
+#ifndef __extern_always_inline
+#define __extern_always_inline extern __always_inline __gnu_inline
+#endif
+
+#endif // __VI_COMPILER__ATTRIBUTES_H

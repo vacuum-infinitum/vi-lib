@@ -1,0 +1,271 @@
+#ifndef __VI_CONTAINERS__ARRAY_H
+#define __VI_CONTAINERS__ARRAY_H
+
+#include "../compiler.h"
+#include "../memory.h"
+
+
+#define array_npos __npos
+
+#define __struct_array(Tag, T) \
+  struct Tag {                 \
+    T      *data;              \
+    size_t  size;              \
+    size_t  capacity;          \
+  }
+
+#define __array(T) \
+  __struct_array(, T)
+
+#define __array_data(arr)         (arr)->data
+#define __array_size(arr)         (arr)->size
+#define __array_capacity(arr)     (arr)->capacity
+#define __array_entry_at(arr, i)  __array_data(arr)[i]
+#define __array_entry_type(arr)   type_of(__array_entry_at(arr, 0))
+#define __array_entry_size(arr)   size_of(__array_entry_at(arr, 0))
+
+#define __array_it_at(arr, i)     &__array_entry_at(arr, i)
+#define __array_it_type(arr)      type_of(__array_it_at(arr, 0))
+#define __array_it_begin(arr)     __array_it_at(arr, 0)
+#define __array_it_end(arr)       __array_it_at(arr, __array_size(arr))
+#define __array_it_penult(arr)    __array_it_at(arr, __array_size(arr) - 1)
+#define __array_it_index(arr, it) (size_t)((it) - __array_it_begin(arr))
+
+#define __array_assert_index(__i, arr, i) \
+({                                        \
+  size_t __i = (i);                       \
+  assert(__i < __array_size(arr));        \
+  __i;                                    \
+})
+
+#define _array_assert_index(arr, i) \
+  __array_assert_index(UNISYM, arr, i)
+
+#define __array_entry_emplace(arr, init_list...) \
+  emplace_v(__array_entry_type(arr), init_list)
+
+typedef __array(void)           __array_void_t;
+#define __array_void_cast(arr) (__array_void_t *)(arr)
+
+typedef struct {
+  __array_void_t *array;
+  size_t          entry_size;
+} __array_info_t;
+
+#define __array_info(arr)           \
+  emplace_v(__array_info_t,         \
+            __array_void_cast(arr), \
+            __array_entry_size(arr))
+
+int
+__array_ctor(__array_info_t info, size_t capacity);
+
+void
+__array_clear(__array_info_t info, __dtor_t entry_dtor);
+
+#define _array_clear_custom(__entry_dtor, arr, entry_dtor)    \
+({                                                            \
+  void (* __entry_dtor)(__array_it_type(arr)) = (entry_dtor); \
+  __array_clear(__array_info(arr), (__dtor_t)(__entry_dtor)); \
+})
+
+void
+__array_dtor(__array_info_t info, __dtor_t entry_dtor);
+
+#define _array_dtor_custom(__entry_dtor, arr, entry_dtor)     \
+({                                                            \
+  void (* __entry_dtor)(__array_it_type(arr)) = (entry_dtor); \
+  __array_dtor(__array_info(arr), (__dtor_t)(__entry_dtor));  \
+})
+
+int
+__array_insert(__array_info_t info, size_t ins_pos,
+               void *ins_data, size_t ins_size);
+
+#define _array_insert(__ins_pos, __ins_data, __ins_size,  \
+                      arr, ins_pos, ins_data, ins_size)   \
+({                                                        \
+  size_t                  __ins_pos  = (ins_pos);         \
+  decay_type_of(ins_data) __ins_data = (ins_data);        \
+  size_t                  __ins_size = (ins_size);        \
+  static_assert(is_compatible_types(__array_it_type(arr), \
+                                    type_of(__ins_data)), \
+                "type mismatch in array_insert()");       \
+  __array_insert(__array_info(arr), __ins_pos,            \
+                 __ins_data, __ins_size);                 \
+})
+
+
+#define struct_array(Tag, T)  __struct_array(Tag, T)
+#define array(T)              __array(T)
+#define array_data(arr)       __array_data(arr)
+#define array_size(arr)       __array_size(arr)
+#define array_capacity(arr)   __array_capacity(arr)
+#define array_empty(arr)      (__array_size(arr) == 0)
+
+#define array_at(arr, i)      (__array_entry_at(arr, _array_assert_index(arr, i)))
+#define array_first(arr)      array_at(arr, 0)
+#define array_last(arr)       array_at(arr, __array_size(arr) - 1)
+
+#define array_it_at(arr, i)   (__array_it_at(arr, _array_assert_index(arr, i)))
+#define array_it_begin(arr)   array_it_at(arr, 0)
+#define array_it_penult(arr)  array_it_at(arr, __array_size(arr) - 1)
+#define array_it_end(arr)     __array_it_end(arr)
+
+#define array_ctor_capped(arr, capacity) \
+  __array_ctor(__array_info(arr), capacity)
+
+#define array_ctor(arr) \
+  array_ctor_capped(arr, 0)
+
+#define array_dtor_custom(arr, entry_dtor) \
+  _array_dtor_custom(UNISYM, arr, entry_dtor)
+
+#define array_dtor(arr) \
+  array_dtor_custom(arr, nullptr)
+
+#define array_clear_custom(arr, entry_dtor) \
+  _array_clear_custom(UNISYM, arr, entry_dtor)
+
+#define array_clear(arr) \
+  array_clear_custom(arr, nullptr)
+
+#define array_insert(arr, ins_pos, ins_data, ins_size) \
+  _array_insert(UNISYM, UNISYM, UNISYM,                \
+                arr, ins_pos, ins_data, ins_size)
+
+#define array_push_back(arr, entry) \
+  array_insert(arr, __array_size(arr), entry, 1)
+
+#define array_push_front(arr, entry) \
+  array_insert(arr, 0, entry, 1)
+
+#define array_emplace_back(arr, init_list...)                   \
+({                                                              \
+  array_push_back(arr, &__array_entry_emplace(arr, init_list)); \
+  __array_it_penult(arr);                                       \
+})
+
+#define array_emplace_front(arr, init_list...)                   \
+({                                                               \
+  array_push_front(arr, &__array_entry_emplace(arr, init_list)); \
+  __array_it_penult(arr);                                        \
+})
+
+#define array_for_each(entry, arr)      \
+  for ((entry) = __array_it_begin(arr); \
+       (entry) < __array_it_end(arr);   \
+       (entry)++)
+
+#define array_idx_each(index, entry, arr)   \
+  for ((index) = 0,                         \
+       (entry) = __array_it_at(arr, index); \
+       (index) < __array_size(arr);         \
+       (index)++,                           \
+       (entry) = __array_it_at(arr, index))
+
+#include "../__implementation_config.h"
+#if USE_VI_LIB_IMPLEMENTATION
+#include <errno.h>
+
+int
+__array_ctor(__array_info_t info, size_t capacity)
+{
+  assert(info.array);
+  assert(info.entry_size);
+
+  memzero(info.array);
+
+  if (!capacity)
+    return 0;
+
+  info.array->data = reallocarray(nullptr, capacity, info.entry_size);
+  if (!info.array->data)
+    return -errno;
+
+  info.array->capacity = capacity;
+  return 0;
+}
+
+void
+__array_clear(__array_info_t info, __dtor_t entry_dtor)
+{
+  assert(info.array);
+  assert(info.entry_size);
+
+  if (entry_dtor && info.array->size && info.array->data)
+    for (size_t i = 0; i < info.array->size; ++i)
+      entry_dtor(&as_bytes(info.array->data)[info.entry_size * i]);
+}
+
+void
+__array_dtor(__array_info_t info, __dtor_t entry_dtor)
+{
+  __array_clear(info, entry_dtor);
+  setfree(info.array->data);
+  memzero(info.array);
+}
+
+int
+__array_insert(__array_info_t info, size_t ins_pos,
+               void *ins_data, size_t ins_size)
+{
+  type_of(memmove) *shift_op = memmove;
+  size_t            new_size, new_capacity;
+  void             *dst_data;
+  int               rc;
+
+  assert(info.array);
+  assert(info.entry_size);
+  assert(ins_data);
+  assert(ins_size);
+
+  rc = compute_growth_pow2(info.entry_size,
+                           info.array->size, info.array->capacity,
+                           ins_size, &new_size, &new_capacity);
+  if (rc < 0)
+    return rc;
+
+  if (rc > 0) {
+    dst_data = reallocarray(nullptr, new_capacity, info.entry_size);
+    if (!dst_data)
+      return -errno;
+
+    shift_op = memcpy;
+  } else {
+    dst_data = info.array->data;
+  }
+
+  ins_pos = min(ins_pos, info.array->size);
+
+  /* shift overlapping entries */
+  if (ins_pos < info.array->size) {
+    shift_op(&as_bytes(dst_data)         [info.entry_size * (ins_pos + ins_size)],
+             &as_bytes(info.array->data) [info.entry_size * (ins_pos)],
+                                          info.entry_size * (info.array->size - ins_pos));
+  }
+
+  /* copy new entries */
+  memcpy(&as_bytes(dst_data) [info.entry_size * (ins_pos)],
+         &as_bytes(ins_data) [info.entry_size * (0)],
+                              info.entry_size * (ins_size));
+
+  if (dst_data != info.array->data) {
+    /* copy old entries in the front on reallocation */
+    if (ins_pos > 0) {
+      memcpy(&as_bytes(dst_data)         [info.entry_size * (0)],
+             &as_bytes(info.array->data) [info.entry_size * (0)],
+                                          info.entry_size * (ins_pos));
+    }
+
+    free(info.array->data);
+    info.array->data     = dst_data;
+    info.array->capacity = new_capacity;
+  }
+
+  info.array->size = new_size;
+  return 0;
+}
+
+#endif // USE_VI_LIB_IMPLEMENTATION
+#endif // __VI_CONTAINERS__ARRAY_H

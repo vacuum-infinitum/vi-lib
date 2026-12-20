@@ -1,0 +1,57 @@
+#ifndef __VI_ALGORITHM__BASE_H
+#define __VI_ALGORITHM__BASE_H
+
+#include "../compiler.h"
+#include "../memory.h"
+
+#define __alg_diag_push \
+  __diag_push();        \
+  __diag_ignore("-Wcompound-token-split-by-macro", "")
+
+#define __alg_diag_pop  \
+  __diag_pop()
+
+#define __alg_assert_range(b, e)          \
+do {                                      \
+  static_assert(is_compatible(b, e), ""); \
+  assert((b) <= (e));                     \
+} while (0)
+
+
+#define it_distance(b, e) \
+  ((ptrdiff_t)((e) - (b)))
+
+#define it_advance_while(i, n, bound, cond) \
+({                                          \
+  __label__ __return;                       \
+  __alg_diag_push;                          \
+  while ((i) != (bound) && (cond)) {        \
+    (i) += (n);                             \
+  }                                         \
+  __alg_diag_pop;                           \
+  __return:; (i);                           \
+})
+
+#define it_next_while(i, bound, cond) \
+  it_advance_while(i, +1, bound, cond)
+
+#define it_prev_while(i, bound, cond) \
+  it_advance_while(i, -1, bound, cond)
+
+
+#include "../__implementation_config.h"
+#if USE_VI_LIB_IMPLEMENTATION_TESTS
+#include "../tests/implementation_test.h"
+
+typedef struct {
+  int a;
+} __test_alg_obj;
+
+static bool
+__test_alg_obj_eq(__test_alg_obj const *lhs, __test_alg_obj const *rhs)
+{
+  return lhs->a == rhs->a;
+}
+
+#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
+#endif // __VI_ALGORITHM__BASE_H
