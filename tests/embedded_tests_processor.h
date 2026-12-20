@@ -46,7 +46,7 @@ __embedded_tests_processor()
   if (!count)
     return;
 
-  qsort(__embedded_tests_start, count, size_of_at(__embedded_tests_start), __embedded_test_cmp);
+  qsort(__embedded_tests_start, count, size_of(*__embedded_tests_start), __embedded_test_cmp);
 
   i32 n_len_max = 0;
   for (usize c = count; c; c /= 10)
@@ -81,7 +81,7 @@ __embedded_tests_processor()
                                            -function_name_len_max,   "Test Function",
                                            -source_location_len_max, "Source Location");
 
-  char *source_location_str = calloc_of_at(source_location_str, source_location_len_max + 1);
+  char *source_location_str = calloc_n_at(&source_location_str, source_location_len_max + 1);
   if (!source_location_str)
     return;
 

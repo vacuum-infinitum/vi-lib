@@ -4,7 +4,7 @@
 // Portable type-deduction and qualifier-stripping primitives bridging C17 and C23.
 //
 // Features:
-//  - `type_of(x)` / `type_of_at(x)` map to C23 `typeof` or GNU `__typeof__`, accepting
+//  - `type_of(x)` mapped to C23 `typeof` or GNU `__typeof__`, accepting
 //    both type names and expressions while preserving cvr and `_Atomic` qualifiers.
 //  - `type_of_unqual(x)` / `type_of_unqual_at(x)` map to C23 `typeof_unqual` or
 //    `__typeof_unqual__` (GCC 14+ / Clang 19+) to strip top-level qualifiers without
@@ -33,8 +33,5 @@
 # define type_of_unqual(x)   typeof_unqual(x)
 # define __auto              auto
 #endif
-
-#define type_of_at(x)        type_of(0[(x)])
-#define type_of_unqual_at(x) type_of_unqual(0[(x)])
 
 #endif // __VI_COMPILER__TYPE_OF_H

@@ -163,7 +163,7 @@ __array_insert(__array_info_t info, usize ins_pos,
   decay_type_of(ins_data) __ins_data = (ins_data);           \
   usize                   __ins_size = (ins_size);           \
   static_assert(is_compatible_types(__array_entry_type(arr), \
-                                    type_of_at(__ins_data)), \
+                                    type_of(0[__ins_data])), \
                 "type mismatch in array_insert()");          \
   __array_insert(__array_info(arr), __ins_pos,               \
                  __ins_data, __ins_size);                    \

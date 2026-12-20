@@ -27,7 +27,7 @@ from_xstring(usize dst_size, u8         dst[static       restrict dst_size],
 u8
 from_xdigit1(char const ch)
 {
-  if (isdigit(ch))            return ch - '0';
+  if (isdigit((u8)(ch)))      return ch - '0';
   if (ch >= 'A' && ch <= 'F') return ch - 'A' + 10;
   if (ch >= 'a' && ch <= 'f') return ch - 'a' + 10;
   unreachable();
@@ -67,9 +67,9 @@ from_xstring(usize dst_size, u8         dst[static       restrict dst_size],
 
   do {
     byte_b = s_it;
-    if (!isxdigit(*s_it++)
+    if (!isxdigit((u8)(*s_it++))
      || s_it == s_it_e
-     || !isxdigit(*s_it++))
+     || !isxdigit((u8)(*s_it++)))
       return false;
 
     *d_it++ = from_xdigit2(byte_b);

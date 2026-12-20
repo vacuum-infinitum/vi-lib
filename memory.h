@@ -10,6 +10,64 @@
 #include <stdlib.h>
 #include <memory.h>
 
+#define malloc_n_v(T, n)  ((T *)(malloc(size_of(T) * (usize)(n))))
+#define calloc_n_v(T, n)  ((T *)(calloc((usize)(n),  size_of(T))))
+#define malloc_v(T)       malloc_n_v(T, 1)
+#define calloc_v(T)       calloc_n_v(T, 1)
+
+#define _malloc_n_at(__ppx, ppx, n)         \
+({                                          \
+  __auto __ppx = (ppx);                     \
+  assert(__ppx != nullptr);                 \
+  *__ppx = malloc_n_v(type_of(**__ppx), n); \
+})
+
+#define _calloc_n_at(__ppx, ppx, n)         \
+({                                          \
+  __auto __ppx = (ppx);                     \
+  assert(__ppx != nullptr);                 \
+  *__ppx = calloc_n_v(type_of(**__ppx), n); \
+})
+
+#define malloc_n_at(ppx, n)  _malloc_n_at(UNISYM, ppx, n)
+#define calloc_n_at(ppx, n)  _calloc_n_at(UNISYM, ppx, n)
+#define malloc_at(ppx)       malloc_n_at(ppx, 1)
+#define calloc_at(ppx)       calloc_n_at(ppx, 1)
+
+
+#define _make_alloc_v(__px, T, init_list...) \
+({                                           \
+  __auto __px = malloc_v(T);                 \
+  if (__px != nullptr)                       \
+    make_at(__px, init_list);                \
+  __px;                                      \
+})
+
+#define _make_alloc_at(__px, ppx, init_list...) \
+({                                              \
+  __auto __px = malloc_at(ppx);                 \
+  if (__px != nullptr)                          \
+    make_at(__px, init_list);                   \
+  __px;                                         \
+})
+
+#define make_alloc_v(T, init_list...)    _make_alloc_v(UNISYM, T, init_list)
+#define make_alloc_at(ppx, init_list...) _make_alloc_at(UNISYM, ppx, init_list)
+
+
+#define memzero(x)      memset((x), 0, size_of_data_at(x))
+#define memzero_n(x, n) memset((x), 0, size_of(0[x]) * (usize)(n))
+
+#define mem_eq(m1, m2)      (0 == memcmp(m1, m2, size_of_data_at(m1)))
+#define mem_eq_n(m1, m2, n) (0 == memcmp(m1, m2, size_of(0[m1]) * (usize)(n)))
+
+/* wrapper for `free()`
+   that checks `x` before the call, and sets it to `nullptr` after */
+#define setfree(x)             \
+  (likely(x != nullptr)        \
+    ? (free(x), (x) = nullptr) \
+    : (x))
+
 __nodiscard void *
 memdup(void const *src, usize size);
 
@@ -19,61 +77,6 @@ memswap(void *m1, void *m2, usize size);
 __nodiscard i32
 compute_growth_pow2(usize sizeof1, usize  old_cnt, usize  old_cap,
                     usize ext_cnt, usize *new_cnt, usize *new_cap);
-
-#define malloc_v(T) \
-  ((T *)(malloc(size_of(T))))
-
-#define malloc_of(x) \
-  malloc_v(type_of(x))
-
-#define malloc_of_at(x) \
-  malloc_v(type_of_at(x))
-
-#define calloc_v(T, n) \
-  ((T *)(calloc(n, size_of(T))))
-
-#define calloc_of(x, n) \
-  calloc_v(type_of(x), n)
-
-#define calloc_of_at(x, n) \
-  calloc_v(type_of_at(x), n)
-
-#define memzero(x) \
-  memset((x), 0, size_of_data_at(x))
-
-#define memzero_n(x, n) \
-  memset((x), 0, size_of_at(x) * (n))
-
-#define mem_eq(m1, m2) \
-  (memcmp(m1, m2, size_of_data_at(m1)) == 0)
-
-#define mem_eq_n(m1, m2, n) \
-  (memcmp(m1, m2, size_of_at(m1) * (n)) == 0)
-
-#define __make_malloc_v(T, __x, init_list...) \
-({                                            \
-  T  *__x = malloc_v(T);                      \
-  if (__x != nullptr)                         \
-    *(__x) = make_v(T, init_list);            \
-  __x;                                        \
-})
-
-#define make_malloc_v(T, init_list...) \
-  __make_malloc_v(T, UNISYM, init_list)
-
-#define make_malloc_of(x, init_list...) \
-  make_malloc_v(type_of(x), init_list)
-
-#define make_malloc_of_at(x, init_list...) \
-  make_malloc_v(type_of_at(x), init_list)
-
-
-/* wrapper for `free()`
-   that checks `x` before the call, and sets it to `nullptr` after */
-#define setfree(x)             \
-  (likely(x != nullptr)        \
-    ? (free(x), (x) = nullptr) \
-    : (x))
 
 #include "__implementation_config.h"
 #if USE_VI_LIB_IMPLEMENTATION

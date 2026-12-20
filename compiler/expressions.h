@@ -4,8 +4,11 @@
 #ifndef __VI_COMPILER__EXPRESSIONS_H
 #define __VI_COMPILER__EXPRESSIONS_H
 
+#include "preprocessor.h"
+#include "control_flow.h"
 #include "type_of.h"
 #include "size_of.h"
+#include "assert.h"
 
 #define zero_v(T)    ((T) 0)
 #define one_v(T)     ((T) 1)
@@ -18,14 +21,21 @@
 
 #define noop()       zero_v(void)
 
-
 /* https://en.cppreference.com/w/c/language/compound_literal.html */
-#define make_v(T, init_list...)     (T){ init_list }
-#define make_v0(T)                  make_v(T, 0)
-#define make_of(x, init_list...)    make_v(type_of(x), init_list)
-#define make_of0(x)                 make_of(x, 0)
-#define make_of_at(x, init_list...) make_v(type_of_at(x), init_list)
-#define make_of_at0(x)              make_of_at(x, 0)
+#define make_v(T, init_list...) (T){ init_list }
+#define make_v0(T)              make_v(T, 0)
+
+#define _make_at(__px, px, init_list...)     \
+({                                           \
+  __auto __px = (px);                        \
+  assert(__px != nullptr);                   \
+  *__px = make_v(type_of(*__px), init_list); \
+  __px;                                      \
+})
+
+#define make_at(px, init_list...) \
+  _make_at(UNISYM, px, init_list)
+
 
 #define constexpr_switch(expr, ...) \
   _Generic(&make_v0(char[1 + (INT_MAX / 2) + (expr)]), __VA_ARGS__)

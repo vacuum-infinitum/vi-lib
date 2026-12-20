@@ -30,7 +30,6 @@ static_assert(size_of_member(md_ctx, state) == MD_DIGEST_SIZE, "");
 static_assert(size_of_member(md_ctx, block) == MD_BLOCKS_SIZE, "");
 
 
-
 static inline void
 md_ctx_init(md_ctx *ctx, md_transform transform)
 {

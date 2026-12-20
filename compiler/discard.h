@@ -8,9 +8,8 @@
 
 static always_inline void
 __discard(int x, ...)
-{
-  (void)(x);
-}
+{ (void)(x); }
+
 #define discard(...) __discard(0, __VA_ARGS__)
 
 #endif // __VI_COMPILER__DISCARD_H

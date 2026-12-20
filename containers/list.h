@@ -216,7 +216,7 @@ __list_extract_next(struct __list_node *head)
 #define __list_self(list)                     (&(list)->self)
 #define __list_get(dir, list)                 (list)->dir
 #define __list_entry_type_holder(list)        (list)->__entry_type_holder
-#define __list_entry_type(list)               type_of_at(__list_entry_type_holder(list))
+#define __list_entry_type(list)               type_of(0[__list_entry_type_holder(list)])
 
 #define __list_entry_member(entry, member)    (&(entry)->member)
 #define __list_entry_get(dir, entry, member)  (__list_entry_member(entry, member)->dir)
@@ -245,7 +245,7 @@ __list_extract_next(struct __list_node *head)
 
 #define __list_entry_get_m(dir, entry, member)          \
   __to_list_entry(__list_entry_get(dir, entry, member), \
-                  type_of_at(entry), member)
+                  type_of(0[entry]), member)
 
 #define list_entry_get_is_head_m(dir, list, entry, member)      \
   (!(entry) ||                                                  \
@@ -279,18 +279,18 @@ __list_extract_next(struct __list_node *head)
   __list_insert_m(dir, list, entry, member);                   \
 })
 
-#define __list_emplace_m(__entry, dir, list, member, init_list...)    \
-({                                                                    \
-  __auto __entry = make_malloc_v(__list_entry_type(list), init_list); \
-  if (__entry != nullptr)                                             \
-    list_insert_m(dir, list, __entry, member);                        \
-  __entry;                                                            \
+#define _list_emplace_m(__entry, dir, list, member, init_list...)    \
+({                                                                   \
+  __auto __entry = make_alloc_v(__list_entry_type(list), init_list); \
+  if (__entry != nullptr)                                            \
+    list_insert_m(dir, list, __entry, member);                       \
+  __entry;                                                           \
 })
 
 #define list_emplace_m(dir, list, member, init_list...) \
-  __list_emplace_m(UNISYM, dir, list, member, init_list)
+  _list_emplace_m(UNISYM, dir, list, member, init_list)
 
-#define __list_extract_m(__node, dir, list, member)            \
+#define _list_extract_m(__node, dir, list, member)              \
 ({                                                             \
   __auto __node = __list_extract_##dir(__list_self(list));     \
   __node != nullptr                                            \
@@ -299,7 +299,7 @@ __list_extract_next(struct __list_node *head)
 })
 
 #define list_extract_m(dir, list, member) \
-  __list_extract_m(UNISYM, dir, list, member)
+  _list_extract_m(UNISYM, dir, list, member)
 
 #define list_for_each_m(dir, entry, list, member)             \
   for ((entry)  = list_get_m(dir, list, member);              \

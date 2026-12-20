@@ -92,17 +92,11 @@
 #define make_opt_v(T, init_list...) \
   (T) opt_init(init_list)
 
-#define make_opt_of(opt, init_list...) \
-  (type_of(opt)) opt_init(init_list)
-
 #define null_opt() \
   __opt_init(false, {})
 
 #define null_opt_v(T) \
   make_v(T, .engaged = false)
-
-#define null_opt_of(opt) \
-  make_of(opt, .engaged = false)
 
 #define opt_try_get(opt)      \
   (__opt_engaged(opt)         \
@@ -129,7 +123,7 @@
 do {                                                       \
   __auto __value = (value);                                \
   static_assert(is_compatible_types(__opt_value_type(opt), \
-                                    type_of_at(__value)),  \
+                                    type_of(0[__value])),  \
                 "type mismatch in opt_assign()");          \
   __opt_value(opt)   = *(__value);                         \
   __opt_engaged(opt) = true;                               \
@@ -149,7 +143,7 @@ do {                                                         \
   static_assert(is_compatible_types(__opt_value_type(opt1),  \
                                     __opt_value_type(opt2)), \
                 "type mismatch in opt_swap()");              \
-  memswap(opt1, opt2, size_of_at(opt1));                     \
+  memswap(opt1, opt2, size_of(0[opt1]));                     \
 } while (0)
 
 

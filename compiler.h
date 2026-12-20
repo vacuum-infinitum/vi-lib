@@ -21,8 +21,8 @@
 #include "compiler/source_location.h"
 
 /* assertions, compound literals & utility statements */
-#include "compiler/assert.h"
 #include "compiler/expressions.h"
+#include "compiler/assert.h"
 #include "compiler/discard.h"
 
 /* compile-time type classification, _Generic groups, traits & limits */

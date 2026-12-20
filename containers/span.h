@@ -175,14 +175,14 @@ __struct_span(u8_span,       u8);
 ({                                                               \
   usize __count = (count);                                       \
   assert(__count <= __span_size(span));                          \
-  make_span_v(type_of_at(span), __span_it_begin(span), __count); \
+  make_span_v(type_of(0[span]), __span_it_begin(span), __count); \
 })
 
 #define _span_rsub(__count, span, count)     \
 ({                                           \
   usize __count = (count);                   \
   assert(__count <= __span_size(span));      \
-  make_span_v(type_of_at(span),              \
+  make_span_v(type_of(0[span]),              \
               __span_it_end(span) - __count, \
               __count);                      \
 })
@@ -194,7 +194,7 @@ __struct_span(u8_span,       u8);
   assert(__offset <= __span_size(span));                  \
   assert(__count == __span_npos                           \
       || __count <= __span_size(span) - __offset);        \
-  make_span_v(type_of_at(span),                           \
+  make_span_v(type_of(0[span]),                           \
               __span_it_begin(span) + __offset,           \
               __count == __span_npos                      \
                 ? __span_size(span) - __offset            \

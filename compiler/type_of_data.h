@@ -8,7 +8,7 @@
 #include "type_traits.h"
 
 #define data_type(T) \
-  type_of_at(make_pointer_v0(T))
+  type_of(0[make_pointer_v0(T)])
 
 #define type_of_data(x) \
   data_type(type_of(x))

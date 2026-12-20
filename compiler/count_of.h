@@ -15,7 +15,7 @@
 # define count_of(x) _Countof(x)
 #else
 # define count_of(x) \
-  ((size_of(x) / size_of_at(x)) + __enforce_static_array(x))
+  ((size_of(x) / size_of(0[x])) + __enforce_static_array(x))
 #endif
 
 #include "../__implementation_config.h"

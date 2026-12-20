@@ -12,7 +12,7 @@
 #define size_of_data_at(x)         \
   constexpr_if(is_static_array(x), \
                size_of(x),         \
-               size_of_at(x))
+               size_of(0[x]))
 
 #define size_of_data(x)                                \
   constexpr_if(type_class_of(x) == type_class_pointer, \
