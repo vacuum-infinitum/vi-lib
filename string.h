@@ -1,3 +1,6 @@
+// Copyright (c) 2026 vacuum-infinitum
+// SPDX-License-Identifier: MIT
+
 #ifndef __VI_STRING_H
 #define __VI_STRING_H
 
@@ -176,15 +179,21 @@ vstrfmt(char const *fmt, va_list ap)
 {
   va_list  apc;
   char    *ret;
+  ssize_t  len;
   size_t   ret_size;
 
   va_copy(apc, ap);
-  ret_size = vfmtlen(fmt, apc) + 1;
+  len = vfmtlen(fmt, apc);
   va_end(apc);
+  if (len < 0)
+    return nullptr;
 
+  ret_size = (size_t)(len) + 1;
   ret = malloc(ret_size);
-  vsnprintf(ret, ret_size, fmt, ap);
+  if (!ret)
+    return nullptr;
 
+  vsnprintf(ret, ret_size, fmt, ap);
   return ret;
 }
 
@@ -224,12 +233,19 @@ strstrnul(char const *trg, char const *key)
 int
 strtoumax_in_range(umax *dst, char const *str, int base, umax min, umax max)
 {
-  char *end;
-  umax  tmp = strtoumax(str, &end, base);
-  if ((errno == EINVAL) || !(end && !end[0]))
+  char *end = nullptr;
+  umax  tmp;
+
+  if (!str)
+    return -EINVAL;
+
+  errno = 0;
+  tmp   = strtoumax(str, &end, base);
+  if ((errno == EINVAL) || !(end && end != str && !end[0]))
     return -EINVAL;
   if ((errno == ERANGE) || !(min <= tmp && tmp <= max))
     return -ERANGE;
+
   *dst = tmp;
   return 0;
 }
@@ -237,12 +253,19 @@ strtoumax_in_range(umax *dst, char const *str, int base, umax min, umax max)
 int
 strtoimax_in_range(imax *dst, char const *str, int base, imax min, imax max)
 {
-  char *end;
-  imax  tmp = strtoimax(str, &end, base);
-  if ((errno == EINVAL) || !(end && !end[0]))
+  char *end = nullptr;
+  imax  tmp;
+
+  if (!str)
+    return -EINVAL;
+
+  errno = 0;
+  tmp   = strtoimax(str, &end, base);
+  if ((errno == EINVAL) || !(end && end != str && !end[0]))
     return -EINVAL;
   if ((errno == ERANGE) || !(min <= tmp && tmp <= max))
     return -ERANGE;
+
   *dst = tmp;
   return 0;
 }
