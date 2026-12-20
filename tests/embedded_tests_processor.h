@@ -17,14 +17,14 @@
 extern struct __embedded_test __embedded_tests_start[] __weak;
 extern struct __embedded_test __embedded_tests_stop[]  __weak;
 
-static __always_inline
+static always_inline
 usize
 __embedded_tests_count()
 {
   return __embedded_tests_stop - __embedded_tests_start;
 }
 
-static __always_inline
+static always_inline
 struct __embedded_test *
 __embedded_test_at(usize i)
 {

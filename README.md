@@ -49,7 +49,7 @@ find_even(data_array_t const *data_arr)
         (entry->value % 2) == 0;
       });
   if (it != array_it_end(data_arr))
-    return emplace_opt_v(data_opt_t, *it);
+    return make_opt_v(data_opt_t, *it);
 
   return null_opt_v(data_opt_t);
 }
@@ -69,7 +69,7 @@ main(void)
   if ((data = opt_try_get(&maybe_data)))
     pr_outln("first data with even value: %d - %s", data->value, data->desc);
 
-  struct string_view msg_pfx = emplace_sv("  vi-lib  ");
+  struct string_view msg_pfx = make_sv("  vi-lib  ");
   sv_trim(&msg_pfx);
 
   struct string_builder msg_builder;

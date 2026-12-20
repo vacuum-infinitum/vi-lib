@@ -16,8 +16,8 @@
 #else
 # include "expressions.h"
 # define is_compatible_types(T1, T2) \
-    _Generic(emplace_v0(T1), T2:     \
-    _Generic(emplace_v0(T2), T1: 1,  \
+    _Generic(make_v0(T1), T2:        \
+    _Generic(make_v0(T2), T1: 1,     \
              default: 0),            \
              default: 0)
 #endif
@@ -25,10 +25,10 @@
 #define is_compatible(x, y)       is_compatible_types(type_of(x), type_of(y))
 
 #define is_static_array(x)        !is_compatible(x, &0[x])
-#define is_static_array_type(T)   is_static_array(emplace_v0(T))
+#define is_static_array_type(T)   is_static_array(make_v0(T))
 
 #define __is_type_in_generic_group(group, T) \
-  in_generic_typegroup(group, emplace_v0(T))
+  in_generic_typegroup(group, make_v0(T))
 
 #define is_signed_type(T)         __is_type_in_generic_group(GTG_SIGNED,         T)
 #define is_unsigned_type(T)       __is_type_in_generic_group(GTG_UNSIGNED,       T)
@@ -42,23 +42,23 @@
 #define is_floating_point(x)      is_floating_point_type(type_of(x))
 #define is_arithmetic(x)          is_arithmetic_type(type_of(x))
 
-#define decay_type(T)             type_of((noop(), emplace_v0(T)))
+#define decay_type(T)             type_of((noop(), make_v0(T)))
 #define decay_type_of(x)          decay_type(type_of(x))
 
-#define emplace_pointer_v0(T)                                \
-  constexpr_if(type_class(T) == type_class_pointer,          \
-                emplace_v0(T), /* pointer unchanged      */  \
-               &emplace_v0(T)  /* address of not pointer */)
+#define make_pointer_v0(T)                                \
+  constexpr_if(type_class(T) == type_class_pointer,       \
+                make_v0(T), /* pointer unchanged      */  \
+               &make_v0(T)  /* address of not pointer */)
 
-#define emplace_pointer_of(x) \
-  emplace_pointer_v0(type_of(x))
+#define make_pointer_of(x) \
+  make_pointer_v0(type_of(x))
 
-#define unsigned_alias_type_of(x)                           \
-  type_of(constexpr_switch(size_of(x),                      \
-            constexpr_case(size_of(u8)):  emplace_v0(u8),   \
-            constexpr_case(size_of(u16)): emplace_v0(u16),  \
-            constexpr_case(size_of(u32)): emplace_v0(u32),  \
-            constexpr_case(size_of(u64)): emplace_v0(u64)))
+#define make_unsigned_type_of(x)                         \
+  type_of(constexpr_switch(size_of(x),                   \
+            constexpr_case(size_of(u8)):  make_v0(u8),   \
+            constexpr_case(size_of(u16)): make_v0(u16),  \
+            constexpr_case(size_of(u32)): make_v0(u32),  \
+            constexpr_case(size_of(u64)): make_v0(u64)))
 
 
 #include "../__implementation_config.h"
@@ -98,10 +98,10 @@ __test_decay_type_of()
   type_of(s)      (* const s_pc_a)  [42]     = {0};
   type_of(s) const(* const sc_pc_a) [42]     = {0};
 
-#define __sa_decay_type_of(x, T)               \
-  static_assert(is_compatible(                 \
-                &emplace_v0(decay_type_of(x)), \
-                &emplace_v0(T)), "")
+#define __sa_decay_type_of(x, T)            \
+  static_assert(is_compatible(              \
+                &make_v0(decay_type_of(x)), \
+                &make_v0(T)), "")
 
   __sa_decay_type_of(v,        type_of(v)           );
   __sa_decay_type_of(vc,       type_of(v)           );

@@ -7,7 +7,7 @@
 #include "expressions.h"
 
 #define type_class_of(x) __builtin_classify_type(x)
-#define type_class(T)    type_class_of(emplace_v0(T))
+#define type_class(T)    type_class_of(make_v0(T))
 
 /* Return values of `__builtin_classify_type`
    based on ./gcc/typeclass.h from https://gcc.gnu.org/git/gcc.git

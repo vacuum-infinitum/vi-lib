@@ -35,7 +35,7 @@
 #endif
 
 #define _GenericArithemtic(T, b, c, sc, ss, si, sl, sll, uc, us, ui, ul, ull, f, d, ld) \
-  _GenericTypeGroup(GTG_ARITHMETIC, emplace_v0(T), b, c, sc, ss, si, sl, sll, uc, us, ui, ul, ull, f, d, ld)
+  _GenericTypeGroup(GTG_ARITHMETIC, make_v0(T), b, c, sc, ss, si, sl, sll, uc, us, ui, ul, ull, f, d, ld)
 
 #define type_radix_v(T)                                      \
   _GenericArithemtic(T,                                      \
@@ -60,7 +60,7 @@
 
 
 #define _GenericFloatingPoint(T, f, l, ld) \
-  _GenericTypeGroup(GTG_FLOATING_POINT, emplace_v0(T), f, l, ld)
+  _GenericTypeGroup(GTG_FLOATING_POINT, make_v0(T), f, l, ld)
 
 #define fp_infinity()        INFINITY
 #define fp_nan()             NAN

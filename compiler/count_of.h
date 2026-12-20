@@ -24,7 +24,7 @@
 
 #define count_of(x)                                    \
   constexpr_if(type_class_of(x) == type_class_pointer, \
-               count_of_at(emplace_pointer_of(x)),     \
+               count_of_at(make_pointer_of(x)),        \
                1)
 
 #include "../__implementation_config.h"

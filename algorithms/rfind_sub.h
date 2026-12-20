@@ -4,7 +4,7 @@
 #ifndef __VI_ALGORITHM__RFIND_SUB_H
 #define __VI_ALGORITHM__RFIND_SUB_H
 
-#include "__base.h"
+#include "iterator.h"
 
 #define __alg_rfind_sub_if(b1, i1, b2, i2, cond) \
 ({                                               \

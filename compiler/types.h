@@ -119,9 +119,9 @@ typedef double            f64;
   __struct_group(tag, name, /* no attrs */, members)
 
 
-#define bool2s(b)         ((b) ? "true" : "false")
-#define char2s(c)         (char[]){(c)}
-#define __npos            ((usize)(-1))
+#define bool2s(b) ((b) ? "true" : "false")
+#define char2s(c) (char[]){(c)}
+#define __npos    ((usize)(-1))
 
 typedef void (* __dtor_t)(void *);
 

@@ -6,32 +6,25 @@
 
 #include "attributes.h"
 #include "types.h"
-#include <sys/cdefs.h> /* __GNUC_PREREQ */
 
-#define SRC_LOC_FILE_PATH __FILE__
-#define SRC_LOC_FILE_LINE __LINE__
+#define SRC_LOC_FILE_PATH   __FILE__
+#define SRC_LOC_FILE_LINE   __LINE__
 
 #if defined(__FILE_NAME__)
-# define SRC_LOC_FILE_NAME __FILE_NAME__
+# define SRC_LOC_FILE_NAME  __FILE_NAME__
 #endif
 
-/* Version 2.4 and later of GCC define `__PRETTY_FUNCTION__`
-   which contains the name of the function currently being defined.
-   This is broken in G++ before version 2.6. */
-#if (defined(__cplusplus) ? __GNUC_PREREQ(2, 6) : __GNUC_PREREQ(2, 4))
-# define SRC_LOC_FUNC_SIGN __extension__ __PRETTY_FUNCTION__
-#endif
+#define SRC_LOC_FUNC_SIGN   __extension__ __PRETTY_FUNCTION__
+#define SRC_LOC_FUNC_NAME   __func__
 
-#define SRC_LOC_FUNC_NAME __func__
-
-typedef struct src_loc_file_s {
+struct src_loc_file {
   char const *path;
   char const *name;
   u32         line;
-} src_loc_file_t;
+};
 
 #ifndef SRC_LOC_FILE_NAME
-static __always_inline char const *
+static always_inline char const *
 __file_path2name(char const *path)
 {
   char const *name = nullptr;
@@ -45,14 +38,12 @@ __file_path2name(char const *path)
 }
 #endif
 
-static __always_inline char const *
-src_loc_file_path_lazy(src_loc_file_t *slf)
-{
-  return slf->path;
-}
+static always_inline char const *
+src_loc_file_path_lazy(struct src_loc_file const *slf)
+{ return slf->path; }
 
-static __always_inline char const *
-src_loc_file_name_lazy(src_loc_file_t *slf)
+static always_inline char const *
+src_loc_file_name_lazy(struct src_loc_file *slf)
 {
 #ifdef SRC_LOC_FILE_NAME
   return slf->name;
@@ -61,28 +52,26 @@ src_loc_file_name_lazy(src_loc_file_t *slf)
 #endif
 }
 
-static __always_inline u32
-src_loc_file_line_lazy(src_loc_file_t *slf)
-{
-  return slf->line;
-}
+static always_inline u32
+src_loc_file_line_lazy(struct src_loc_file const *slf)
+{ return slf->line; }
 
 #ifdef SRC_LOC_FILE_NAME
 # define src_loc_file_lazy()   \
-  (src_loc_file_t) {           \
+  (struct src_loc_file) {      \
     .path = SRC_LOC_FILE_PATH, \
     .name = SRC_LOC_FILE_NAME, \
     .line = SRC_LOC_FILE_LINE, \
   }
 #else
 # define src_loc_file_lazy()   \
-  (src_loc_file_t) {           \
+  (struct src_loc_file) {      \
     .path = SRC_LOC_FILE_PATH, \
     .line = SRC_LOC_FILE_LINE, \
   }
 #endif
 
-static __always_inline src_loc_file_t
+static always_inline struct src_loc_file
 __src_loc_file(
   char const *path,
 #if defined(SRC_LOC_FILE_NAME)
@@ -90,7 +79,7 @@ __src_loc_file(
 #endif
   u32         line
 ){
-  return (src_loc_file_t) {
+  return (struct src_loc_file) {
     .path = path,
 #if defined(SRC_LOC_FILE_NAME)
     .name = name,
@@ -110,78 +99,57 @@ __src_loc_file(
 #endif
 
 
-typedef struct src_loc_func_s {
+struct src_loc_func {
   char const *sign;
   char const *name;
-} src_loc_func_t;
+};
 
-static __always_inline char const *
-src_loc_func_sign_lazy(src_loc_func_t *slf)
+static always_inline char const *
+src_loc_func_sign_lazy(struct src_loc_func const *slf)
 {
   return slf->sign;
 }
 
-static __always_inline char const *
-src_loc_func_name_lazy(src_loc_func_t *slf)
+static always_inline char const *
+src_loc_func_name_lazy(struct src_loc_func const *slf)
 {
   return slf->name;
 }
 
-#ifdef SRC_LOC_FUNC_SIGN
-# define src_loc_func_lazy()   \
-  (src_loc_func_t) {           \
+#define src_loc_func_lazy()    \
+  (struct src_loc_func) {      \
     .sign = SRC_LOC_FUNC_SIGN, \
     .name = SRC_LOC_FUNC_NAME, \
   }
-#else
-# define src_loc_func_lazy()   \
-  (src_loc_func_t) {           \
-    .sign = SRC_LOC_FUNC_NAME, \
-    .name = SRC_LOC_FUNC_NAME, \
-  }
-#endif
 
-static __always_inline src_loc_func_t
-__src_loc_func(
-#if defined(SRC_LOC_FUNC_SIGN)
-  char const *sign,
-#endif
-  char const *name
-){
-  return (src_loc_func_t) {
-#if defined(SRC_LOC_FUNC_SIGN)
+static always_inline struct src_loc_func
+__src_loc_func(char const *sign, char const *name)
+{
+  return (struct src_loc_func) {
     .sign = sign,
-#else
-    .sign = name,
-#endif
     .name = name,
   };
 }
 
-#ifdef SRC_LOC_FUNC_SIGN
-# define src_loc_func() \
+#define src_loc_func() \
   __src_loc_func(SRC_LOC_FUNC_SIGN, SRC_LOC_FUNC_NAME)
-#else
-# define src_loc_func() \
-  __src_loc_func(SRC_LOC_FUNC_NAME)
-#endif
 
 
-typedef struct src_loc_s {
-  src_loc_file_t file;
-  src_loc_func_t func;
-} src_loc_t;
+struct src_loc {
+  struct src_loc_file file;
+  struct src_loc_func func;
+};
 
 #define src_loc_lazy()           \
-  (src_loc_t) {                  \
+  (struct src_loc) {             \
     .file = src_loc_file_lazy(), \
     .func = src_loc_func_lazy(), \
   }
 
-static __always_inline src_loc_t
-__src_loc(src_loc_file_t file, src_loc_func_t func)
+static always_inline struct src_loc
+__src_loc(struct src_loc_file file, struct src_loc_func func)
 {
-  return (src_loc_t) {
+  return (struct src_loc) {
     .file = file,
     .func = func
   };

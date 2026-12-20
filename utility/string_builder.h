@@ -53,7 +53,7 @@ sb_view(struct string_builder *sb);
 char *
 sb_finalize_n(struct string_builder *sb, usize *size);
 
-__extern_inline char *
+extern_inline char *
 sb_finalize(struct string_builder *sb);
 
 i32
@@ -108,7 +108,7 @@ sb_ctor_locking(struct string_builder *sb)
   return 0;
 }
 
-static __always_inline i32
+static always_inline i32
 __sb_append_result(struct string_builder *sb)
 {
   assert(sb->stream);
@@ -176,7 +176,7 @@ sb_view(struct string_builder *sb)
 {
   assert(sb->stream);
   fflush(sb->stream);
-  return emplace_sv_explicit(sb->data, sb->size);
+  return make_sv_explicit(sb->data, sb->size);
 }
 
 char *
@@ -258,7 +258,7 @@ __test_string_builder()
   assert(sb.data == nullptr);
   assert(sb.size == 0);
 
-  sv = emplace_sv(s);
+  sv = make_sv(s);
   assert(sv_size(&sv) == n);
   assert(sv_is_equal(&sv, "Hello World!"));
 

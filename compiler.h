@@ -4,31 +4,42 @@
 #ifndef __VI_COMPILER_H
 #define __VI_COMPILER_H
 
+/* preprocessor, diagnostics, attributes & branch hints */
 #include "compiler/preprocessor.h"
 #include "compiler/diagnostics.h"
 #include "compiler/attributes.h"
 #include "compiler/control_flow.h"
+
+/* core reflection & layout primitives */
 #include "compiler/type_of.h"
 #include "compiler/size_of.h"
+#include "compiler/align_of.h"
+#include "compiler/align_as.h"
+
+/* fundamental types & source location */
 #include "compiler/types.h"
 #include "compiler/source_location.h"
 
+/* assertions, compound literals & utility statements */
 #include "compiler/assert.h"
 #include "compiler/expressions.h"
 #include "compiler/discard.h"
 
+/* compile-time type classification, _Generic groups, traits & limits */
 #include "compiler/type_class.h"
 #include "compiler/type_generics.h"
 #include "compiler/type_traits.h"
 #include "compiler/type_limits.h"
 
+/* data-size, array-count & struct-member introspection */
 #include "compiler/type_of_data.h"
 #include "compiler/size_of_data.h"
 #include "compiler/count_of.h"
 #include "compiler/member_of.h"
 
+/* bit manipulation & alignment helpers & min/max/clamp helpers */
 #include "compiler/bit.h"
-
+#include "compiler/align.h"
 #include "compiler/minmax.h"
 
 #endif // __VI_COMPILER_H

@@ -4,7 +4,7 @@
 #ifndef __VI_ALGORITHM__COUNT_H
 #define __VI_ALGORITHM__COUNT_H
 
-#include "__base.h"
+#include "iterator.h"
 
 #define __alg_count_if(i, e, cond) \
 ({                                 \

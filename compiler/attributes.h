@@ -4,51 +4,69 @@
 #ifndef __VI_COMPILER__ATTRIBUTES_H
 #define __VI_COMPILER__ATTRIBUTES_H
 
-#ifndef __alias
-#define __alias(symbol)                 __attribute__((__alias__(symbol)))
+/* keyword & statement replacements/extensions (no `__` prefix) */
+
+#ifndef always_inline
+#define always_inline                   inline __attribute__((__always_inline__))
 #endif
 
-#ifndef __aligned
-#define __aligned(x)                    __attribute__((__aligned__(x)))
+#ifndef noinline
+#define noinline                        __attribute__((__noinline__))
 #endif
 
-#ifndef __aligned_largest
-#define __aligned_largest               __attribute__((__aligned__))
+#ifndef gnu_inline
+#define gnu_inline                      __attribute__((__gnu_inline__))
 #endif
 
-#ifndef __cleanup
-#define __cleanup(func)                 __attribute__((__cleanup__(func)))
+#ifndef extern_inline
+#define extern_inline                   extern inline gnu_inline
 #endif
 
-#ifndef __constructor
-#define __constructor(priority)         __attribute__((__constructor__(priority)))
-#endif
-#ifndef __destructor
-#define __destructor(priority)          __attribute__((__destructor__(priority)))
+#ifndef extern_always_inline
+#define extern_always_inline            extern always_inline gnu_inline
 #endif
 
-#ifndef __always_inline
-#define __always_inline                 inline __attribute__((__always_inline__))
+#ifndef transparent_union
+# if __has_attribute(__transparent_union__)
+#  define transparent_union             union __attribute__((__transparent_union__))
+# else
+#  define transparent_union
+# endif
 #endif
 
-#ifndef __noinline
-#define __noinline                      __attribute__((__noinline__))
+#ifndef fallthrough
+# if (__STDC_VERSION__ >= 202311L)
+#  define fallthrough                   [[fallthrough]]
+# elif __has_attribute(__fallthrough__)
+#  define fallthrough                   __attribute__((__fallthrough__))
+# else
+#  define fallthrough                   do {} while (0) /* fallthrough */
+# endif
 #endif
 
-#ifndef __gnu_inline
-#define __gnu_inline                    __attribute__((__gnu_inline__))
-#endif
 
-#ifndef __attr_const
-#define __attr_const                    __attribute__((__const__))
-#endif
+/* function optimization hints & format attributes */
 
 #ifndef __pure
 #define __pure                          __attribute__((__pure__))
 #endif
 
 #ifndef __noreturn
-#define __noreturn                      __attribute__((__noreturn__))
+# if (__STDC_VERSION__ >= 202311L)
+#  define __noreturn                    [[noreturn]]
+# else
+#  define __noreturn                    __attribute__((__noreturn__))
+# endif
+#endif
+
+#ifndef __nodiscard
+# if (__STDC_VERSION__ >= 202311L)
+#  define __nodiscard                   [[nodiscard]]
+# elif __has_attribute(__warn_unused_result__)
+#  define __nodiscard                   __attribute__((__warn_unused_result__))
+# else
+#  define __nodiscard
+# endif
 #endif
 
 #ifndef __format_printf
@@ -59,52 +77,19 @@
 #define __format_scanf(a, b)            __attribute__((__format__(scanf, a, b)))
 #endif
 
-#ifndef __packed
-#define __packed                        __attribute__((__packed__))
-#endif
-
-#ifndef __section
-#define __section(section)              __attribute__((__section__(section)))
-#endif
-
-#ifndef __unused
-#define __unused                        __attribute__((__unused__))
-#endif
-
-#ifndef __used
-#define __used                          __attribute__((__used__))
-#endif
-
-#ifndef __weak
-#define __weak                          __attribute__((__weak__))
-#endif
-
-#ifndef __weak_alias
-#define __weak_alias(symbol)            __attribute__((__weak__, __alias__(symbol)))
-#endif
-
-#ifndef __attr_copy
-# if __has_attribute(__copy__)
-#  define __attr_copy(arg)              __attribute__((__copy__(arg)))
+#ifndef __artificial
+# if __has_attribute(__artificial__)
+#  define __artificial                  __attribute__((__artificial__))
 # else
-#  define __attr_copy(arg)
+#  define __artificial
 # endif
 #endif
 
-#ifndef fallthrough
-# if __has_attribute(__fallthrough__)
-#  define fallthrough                   __attribute__((__fallthrough__))
-# else
-#  define fallthrough                   do {} while(0) /* fallthrough */
-# endif
-#endif
 
-#ifndef __nonstring
-# if __has_attribute(__nonstring__)
-#  define __nonstring                   __attribute__((__nonstring__))
-# else
-#  define __nonstring
-# endif
+/* diagnostic & meta attributes (`__attr_` prefix) */
+
+#ifndef __attr_const
+#define __attr_const                    __attribute__((__const__))
 #endif
 
 #ifndef __attr_error
@@ -123,32 +108,78 @@
 # endif
 #endif
 
-#ifndef __artificial
-# if __has_attribute(__artificial__)
-#  define __artificial                  __attribute__((__artificial__))
+#ifndef __attr_copy
+# if __has_attribute(__copy__)
+#  define __attr_copy(arg)              __attribute__((__copy__(arg)))
 # else
-#  define __artificial
+#  define __attr_copy(arg)
 # endif
 #endif
 
-#ifndef transparent_union
-# if __has_attribute(__transparent_union__)
-#  define transparent_union             union __attribute__((__transparent_union__))
+
+/* type, variable & memory layout */
+
+#ifndef __packed
+#define __packed                        __attribute__((__packed__))
+#endif
+
+#ifndef __aligned
+#define __aligned(x)                    __attribute__((__aligned__(x)))
+#endif
+
+#ifndef __aligned_largest
+#define __aligned_largest               __attribute__((__aligned__))
+#endif
+
+#ifndef __nonstring
+# if __has_attribute(__nonstring__)
+#  define __nonstring                   __attribute__((__nonstring__))
 # else
-#  define transparent_union
+#  define __nonstring
 # endif
 #endif
 
-#ifndef __inline
-#define __inline inline
+
+/* symbol visibility, sections, aliases & lifecycle */
+
+#ifndef __used
+#define __used                          __attribute__((__used__))
 #endif
 
-#ifndef __extern_inline
-#define __extern_inline extern __inline __gnu_inline
+#ifndef __unused
+# if (__STDC_VERSION__ >= 202311L)
+#  define __unused                      [[maybe_unused]]
+# else
+#  define __unused                      __attribute__((__unused__))
+# endif
 #endif
 
-#ifndef __extern_always_inline
-#define __extern_always_inline extern __always_inline __gnu_inline
+#ifndef __section
+#define __section(section)              __attribute__((__section__(section)))
+#endif
+
+#ifndef __alias
+#define __alias(symbol)                 __attribute__((__alias__(symbol)))
+#endif
+
+#ifndef __weak
+#define __weak                          __attribute__((__weak__))
+#endif
+
+#ifndef __weak_alias
+#define __weak_alias(symbol)            __attribute__((__weak__, __alias__(symbol)))
+#endif
+
+#ifndef __cleanup
+#define __cleanup(func)                 __attribute__((__cleanup__(func)))
+#endif
+
+#ifndef __constructor
+#define __constructor(priority)         __attribute__((__constructor__(priority)))
+#endif
+
+#ifndef __destructor
+#define __destructor(priority)          __attribute__((__destructor__(priority)))
 #endif
 
 #endif // __VI_COMPILER__ATTRIBUTES_H

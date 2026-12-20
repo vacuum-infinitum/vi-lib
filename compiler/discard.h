@@ -6,7 +6,7 @@
 
 #include "attributes.h"
 
-static __always_inline void
+static always_inline void
 __discard(int x, ...)
 {
   (void)(x);

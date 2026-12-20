@@ -4,7 +4,7 @@
 #ifndef __VI_ALGORITHM__EQUAL_H
 #define __VI_ALGORITHM__EQUAL_H
 
-#include "__base.h"
+#include "iterator.h"
 
 #define __alg_equal_if(i1, e1, i2, e2, cond) \
 ({                                           \

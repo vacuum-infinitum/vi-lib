@@ -15,29 +15,28 @@
 #define static_strlen(s) \
   (__static_strlen(s) + __enforce_static_array(s))
 
-#define xstrlen(s)                 \
+#define any_strlen(s)              \
   constexpr_if(is_static_array(s), \
                __static_strlen(s), \
                strlen(s))
 
-static __always_inline bool
+static always_inline bool
 strempty(char const *s)
 {
   return  s == nullptr
       || *s == '\0';
 }
 
-/* This is a modified version of `strcat()`, that returns a pointer to
-   null byte of the `dst` after concatenation instead of `dst` itself.
-   It also allows to pass multiple strings to concatenate.
-   Otherwise it expects from user the same things as `strcat()`. */
+/* Variadic version of `strcat()` that concatenates multiple strings into `dst`
+   and returns a pointer to the resulting null terminator instead of `dst` itself.
+   Shares the same buffer-size and non-overlapping requirements as `strcat()`. */
 char *
 __strcat_fast(char *dst, ...);
 
 #define strcat_fast(dst, ...) \
   __strcat_fast((dst), __VA_ARGS__, nullptr)
 
-__extern_inline i32
+extern_inline i32
 vfmtlen(char const *fmt, va_list ap)
   __format_printf(1, 0);
 
@@ -53,9 +52,8 @@ char *
 strfmt(char const *fmt, ...)
   __format_printf(1, 2);
 
-/* This is a modified version of `strstr()`, that on failure
-   returns a pointer to null byte of the haystack instead of nullptr.
-   Exactly like `strchrnul()` does. */
+/* Behaves like `strstr()`, except on failure it returns a pointer to the
+   haystack's null terminator instead of `nullptr` (analogous to `strchrnul()`). */
 char const *
 strstrnul(char const *haystack, char const *needle);
 
@@ -94,16 +92,16 @@ char const *
 str_alg_rfind_not_of(char const *b1, char const *e1,
                      char const *b2, char const *e2);
 
-#define str_range_ltrim(b, e)         \
-({                                    \
-  it_next_while(b, e, isspace(*(b))); \
-  noop();                             \
+#define str_range_ltrim(b, e)               \
+({                                          \
+  it_next_while(b, e, isspace((u8)(*(b)))); \
+  noop();                                   \
 })
 
-#define str_range_rtrim(b, e)             \
-({                                        \
-  it_prev_while(e, b, isspace(*(e - 1))); \
-  noop();                                 \
+#define str_range_rtrim(b, e)                   \
+({                                              \
+  it_prev_while(e, b, isspace((u8)(*(e - 1)))); \
+  noop();                                       \
 })
 
 #define str_range_trim(b, e) \
@@ -118,7 +116,6 @@ str_alg_rfind_not_of(char const *b1, char const *e1,
 
 #include "__implementation_config.h"
 #if USE_VI_LIB_IMPLEMENTATION
-#include "algorithms.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <errno.h>
@@ -211,23 +208,26 @@ strfmt(char const *fmt, ...)
 }
 
 char const *
-strstrnul(char const *trg, char const *key)
+strstrnul(char const *haystack, char const *needle)
 {
-  const char *tmp_r, *tmp_t, *tmp_k;
+  char const *h, *n;
 
-  while (*trg) {
-    tmp_r =
-    tmp_t = trg;
-    tmp_k = key;
-    while (*tmp_t && *tmp_k && *tmp_t == *tmp_k)
-      ++tmp_t, ++tmp_k;
+  if (!*needle)
+    return haystack;
 
-    if (!*tmp_k)
-      return tmp_r;
+  for (; *haystack; ++haystack) {
+    h = haystack;
+    n = needle;
+    while (*h && *n && *h == *n) {
+      ++h;
+      ++n;
+    }
 
-    ++trg;
+    if (!*n)
+      return haystack;
   }
-  return trg;
+
+  return haystack;
 }
 
 i32

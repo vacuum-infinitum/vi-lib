@@ -18,16 +18,17 @@
 
 #define noop()       zero_v(void)
 
+
 /* https://en.cppreference.com/w/c/language/compound_literal.html */
-#define emplace_v(T, init_list...)      (T){ init_list }
-#define emplace_v0(T)                   emplace_v(T, 0)
-#define emplace_of(x, init_list...)     emplace_v(type_of(x), init_list)
-#define emplace_of0(x)                  emplace_of(x, 0)
-#define emplace_of_at(x, init_list...)  emplace_v(type_of_at(x), init_list)
-#define emplace_of_at0(x)               emplace_of_at(x, 0)
+#define make_v(T, init_list...)     (T){ init_list }
+#define make_v0(T)                  make_v(T, 0)
+#define make_of(x, init_list...)    make_v(type_of(x), init_list)
+#define make_of0(x)                 make_of(x, 0)
+#define make_of_at(x, init_list...) make_v(type_of_at(x), init_list)
+#define make_of_at0(x)              make_of_at(x, 0)
 
 #define constexpr_switch(expr, ...) \
-  _Generic(&emplace_v0(char[1 + (INT_MAX / 2) + (expr)]), __VA_ARGS__)
+  _Generic(&make_v0(char[1 + (INT_MAX / 2) + (expr)]), __VA_ARGS__)
 
 #define constexpr_case(expr, ...) \
   char (*)[1 + (INT_MAX / 2) + (expr)]
@@ -46,9 +47,9 @@
 #define is_constexpr(expr) \
   __builtin_constant_p((expr))
 #else
-#define is_constexpr(expr)                                          \
-  _Generic((1 ? ((void *)((long)(expr) * 0l)) : &emplace_v0(char)), \
-           char *: 1,                                               \
+#define is_constexpr(expr)                                       \
+  _Generic((1 ? ((void *)((long)(expr) * 0l)) : &make_v0(char)), \
+           char *: 1,                                            \
            void *: 0)
 #endif
 

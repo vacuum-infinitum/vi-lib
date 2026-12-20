@@ -88,7 +88,7 @@ md4_transform(u32       state[static MD_STATE_WORDS],
   state[3] += d;
 }
 
-static __always_inline void
+static always_inline void
 md4_hash(u8 digest[static MD_DIGEST_SIZE],
          void const *data, usize size)
 {

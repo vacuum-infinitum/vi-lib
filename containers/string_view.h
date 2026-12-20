@@ -25,20 +25,20 @@ struct_span(string_view, char const);
 #define sv_it_index(sv, it)               span_it_index(sv, it)
 
 #define sv_init_explicit(str, len)        span_init(str, len)
-#define sv_init(str)                      span_init(str, xstrlen(str))
+#define sv_init(str)                      span_init(str, any_strlen(str))
 #define sv_init_empty()                   span_init_empty()
 #define sv_init_range(begin, end)         span_init_range(begin, end)
 #define sv_init_other(other)              span_init_other(other)
 
-#define emplace_sv_explicit(str, len)     emplace_span_v(struct string_view, str, len)
-#define emplace_sv(str)                   emplace_span_v(struct string_view, str, xstrlen(str))
-#define emplace_sv_empty()                emplace_span_empty_v(struct string_view)
-#define emplace_sv_range(begin, end)      emplace_span_range_v(struct string_view, begin, end)
-#define emplace_sv_other(other)           emplace_span_other_v(struct string_view, other)
-#define emplace_sv_char(ch)               emplace_sv_explicit(char2s(ch), 1)
+#define make_sv_explicit(str, len)        make_span_v(struct string_view, str, len)
+#define make_sv(str)                      make_span_v(struct string_view, str, any_strlen(str))
+#define make_sv_empty()                   make_span_empty_v(struct string_view)
+#define make_sv_range(begin, end)         make_span_range_v(struct string_view, begin, end)
+#define make_sv_other(other)              make_span_other_v(struct string_view, other)
+#define make_sv_char(ch)                  make_sv_explicit(char2s(ch), 1)
 
 #define sv_assign_explicit(sv, str, len)  span_assign(sv, str, len)
-#define sv_assign(sv, str)                span_assign(sv, str, xstrlen(str))
+#define sv_assign(sv, str)                span_assign(sv, str, any_strlen(str))
 #define sv_assign_range(sv, begin, end)   span_assign_range(sv, begin, end)
 #define sv_assign_other(sv, other)        span_assign_other(sv, other)
 
@@ -210,15 +210,11 @@ __sv_has_suffix(struct string_view sv, struct string_view sfx)
 
 static inline void
 sv_ltrim(struct string_view *sv)
-{
-  sv_lclip_while(sv, pch, isspace(*pch));
-}
+{ sv_lclip_while(sv, pch, isspace(*pch)); }
 
 static inline void
 sv_rtrim(struct string_view *sv)
-{
-  sv_rclip_while(sv, pch, isspace(*pch));
-}
+{ sv_rclip_while(sv, pch, isspace(*pch)); }
 
 static inline void
 sv_trim(struct string_view *sv)
@@ -227,51 +223,51 @@ sv_trim(struct string_view *sv)
   sv_rtrim(sv);
 }
 
-#define sv_compare(sv, str)                            __sv_compare(*(sv), emplace_sv(str))
+#define sv_compare(sv, str)                            __sv_compare(*(sv), make_sv(str))
 #define sv_compare_other(sv, other)                    __sv_compare(*(sv), *(other))
 #define sv_is_equal(sv, str)                           (sv_compare(sv, str)         == 0)
 #define sv_is_equal_other(sv, other)                   (sv_compare_other(sv, other) == 0)
 
-#define sv_find_at(sv, str, pos)                       __sv_find(*(sv), emplace_sv(str), pos)
-#define sv_find_char_at(sv, ch, pos)                   __sv_find(*(sv), emplace_sv_char(ch), pos)
+#define sv_find_at(sv, str, pos)                       __sv_find(*(sv), make_sv(str), pos)
+#define sv_find_char_at(sv, ch, pos)                   __sv_find(*(sv), make_sv_char(ch), pos)
 #define sv_find_other_at(sv, other, pos)               __sv_find(*(sv), *(other), pos)
 #define sv_find(sv, str)                               sv_find_at(sv, str, 0)
 #define sv_find_char(sv, ch)                           sv_find_char_at(sv, ch, 0)
 #define sv_find_other(sv, other)                       sv_find_other_at(sv, other, 0)
 
-#define sv_rfind_at(sv, str, pos)                      __sv_rfind(*(sv), emplace_sv(str), pos)
-#define sv_rfind_char_at(sv, ch, pos)                  __sv_rfind(*(sv), emplace_sv_char(ch), pos)
+#define sv_rfind_at(sv, str, pos)                      __sv_rfind(*(sv), make_sv(str), pos)
+#define sv_rfind_char_at(sv, ch, pos)                  __sv_rfind(*(sv), make_sv_char(ch), pos)
 #define sv_rfind_other_at(sv, other, pos)              __sv_rfind(*(sv), *(other), pos)
 #define sv_rfind(sv, str)                              sv_rfind_at(sv, str, sv_npos)
 #define sv_rfind_char(sv, ch)                          sv_rfind_char_at(sv, ch, sv_npos)
 #define sv_rfind_other(sv, other)                      sv_rfind_other_at(sv, other, sv_npos)
 
-#define sv_find_any_of_at(sv, str, pos)                __sv_find_any_of(*(sv), emplace_sv(str), pos)
+#define sv_find_any_of_at(sv, str, pos)                __sv_find_any_of(*(sv), make_sv(str), pos)
 #define sv_find_any_of_other_at(sv, other, pos)        __sv_find_any_of(*(sv), *(other), pos)
 #define sv_find_any_of(sv, str)                        sv_find_any_of_at(sv, str, 0)
 #define sv_find_any_of_other(sv, other)                sv_find_any_of_other_at(sv, other, 0)
 
-#define sv_rfind_any_of_at(sv, str, pos)               __sv_rfind_any_of(*(sv), emplace_sv(str), pos)
+#define sv_rfind_any_of_at(sv, str, pos)               __sv_rfind_any_of(*(sv), make_sv(str), pos)
 #define sv_rfind_any_of_other_at(sv, other, pos)       __sv_rfind_any_of(*(sv), *(other), pos)
 #define sv_rfind_any_of(sv, str)                       sv_rfind_any_of_at(sv, str, sv_npos)
 #define sv_rfind_any_of_other(sv, other)               sv_rfind_any_of_other_at(sv, other, sv_npos)
 
-#define sv_find_not_of_at(sv, str, pos)                __sv_find_not_of(*(sv), emplace_sv(str), pos)
+#define sv_find_not_of_at(sv, str, pos)                __sv_find_not_of(*(sv), make_sv(str), pos)
 #define sv_find_not_of_other_at(sv, other, pos)        __sv_find_not_of(*(sv), *(other), pos)
 #define sv_find_not_of(sv, str)                        sv_find_not_of_at(sv, str, 0)
 #define sv_find_not_of_other(sv, other)                sv_find_not_of_other_at(sv, other, 0)
 
-#define sv_rfind_not_of_at(sv, str, pos)               __sv_rfind_not_of(*(sv), emplace_sv(str), pos)
+#define sv_rfind_not_of_at(sv, str, pos)               __sv_rfind_not_of(*(sv), make_sv(str), pos)
 #define sv_rfind_not_of_other_at(sv, other, pos)       __sv_rfind_not_of(*(sv), *(other), pos)
 #define sv_rfind_not_of(sv, str)                       sv_rfind_not_of_at(sv, str, sv_npos)
 #define sv_rfind_not_of_other(sv, other)               sv_rfind_not_of_other_at(sv, other, sv_npos)
 
-#define sv_has_prefix(sv, str)                         __sv_has_prefix(*(sv), emplace_sv(str))
-#define sv_has_prefix_char(sv, ch)                     __sv_has_prefix(*(sv), emplace_sv_char(ch))
+#define sv_has_prefix(sv, str)                         __sv_has_prefix(*(sv), make_sv(str))
+#define sv_has_prefix_char(sv, ch)                     __sv_has_prefix(*(sv), make_sv_char(ch))
 #define sv_has_prefix_other(sv, other)                 __sv_has_prefix(*(sv), *(other))
 
-#define sv_has_suffix(sv, str)                         __sv_has_suffix(*(sv), emplace_sv(str))
-#define sv_has_suffix_char(sv, ch)                     __sv_has_suffix(*(sv), emplace_sv_char(ch))
+#define sv_has_suffix(sv, str)                         __sv_has_suffix(*(sv), make_sv(str))
+#define sv_has_suffix_char(sv, ch)                     __sv_has_suffix(*(sv), make_sv_char(ch))
 #define sv_has_suffix_other(sv, other)                 __sv_has_suffix(*(sv), *(other))
 
 #endif // __VI_CONTAINERS__STRING_VIEW_H

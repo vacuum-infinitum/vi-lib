@@ -7,7 +7,7 @@
 #include "type_traits.h"
 
 #define data_type(T) \
-  type_of_at(emplace_pointer_v0(T))
+  type_of_at(make_pointer_v0(T))
 
 #define type_of_data(x) \
   data_type(type_of(x))
@@ -29,10 +29,10 @@ __test_type_of_data()
   type_of(s)                s_a[42];
   type_of(s)                s_a_a[42][42];
 
-#define __sa_type_of_data(x, T)               \
-  static_assert(is_compatible(                \
-                &emplace_v0(type_of_data(x)), \
-                &emplace_v0(T)), "")
+#define __sa_type_of_data(x, T)            \
+  static_assert(is_compatible(             \
+                &make_v0(type_of_data(x)), \
+                &make_v0(T)), "")
 
   __sa_type_of_data(v,     type_of(v));
   __sa_type_of_data(v_p,   type_of(v));

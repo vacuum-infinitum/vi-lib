@@ -4,7 +4,7 @@
 #ifndef __VI_ALGORITHM__FIND_SUB_H
 #define __VI_ALGORITHM__FIND_SUB_H
 
-#include "__base.h"
+#include "iterator.h"
 
 #define __alg_find_sub_if(i1, e1, i2, e2, cond) \
 ({                                              \

@@ -4,7 +4,7 @@
 #ifndef __VI_ALGORITHM__FOR_EACH_H
 #define __VI_ALGORITHM__FOR_EACH_H
 
-#include "__base.h"
+#include "iterator.h"
 
 #define __alg_for_each(i, e, expr) \
 ({                                 \

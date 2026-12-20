@@ -13,7 +13,7 @@
 
 #define size_of_data(x)                                \
   constexpr_if(type_class_of(x) == type_class_pointer, \
-               size_of_data_at(emplace_pointer_of(x)), \
+               size_of_data_at(make_pointer_of(x)),    \
                size_of(x))
 
 

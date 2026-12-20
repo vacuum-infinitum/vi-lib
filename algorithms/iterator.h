@@ -1,8 +1,8 @@
 // Copyright (c) 2026 vacuum-infinitum
 // SPDX-License-Identifier: MIT
 
-#ifndef __VI_ALGORITHM__BASE_H
-#define __VI_ALGORITHM__BASE_H
+#ifndef __VI_ALGORITHM__ITERATOR_H
+#define __VI_ALGORITHM__ITERATOR_H
 
 #include "../compiler.h"
 #include "../memory.h"
@@ -56,4 +56,4 @@ __test_alg_obj_eq(__test_alg_obj const *lhs, __test_alg_obj const *rhs)
 }
 
 #endif // USE_VI_LIB_IMPLEMENTATION_TESTS
-#endif // __VI_ALGORITHM__BASE_H
+#endif // __VI_ALGORITHM__ITERATOR_H

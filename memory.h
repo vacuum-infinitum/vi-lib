@@ -5,6 +5,7 @@
 #define __VI_MEMORY_H
 
 #include "compiler.h"
+#include "memory/fixed_arena.h"
 
 #include <stdlib.h>
 #include <memory.h>
@@ -49,22 +50,22 @@ compute_growth_pow2(usize sizeof1, usize  old_cnt, usize  old_cap,
 #define mem_eq_n(m1, m2, n) \
   (memcmp(m1, m2, size_of_at(m1) * (n)) == 0)
 
-#define __emplace_alloc_v(T, __x, init_list...) \
-({                                              \
-  T  *__x = malloc_v(T);                        \
-  if (__x != nullptr)                           \
-    *(__x) = emplace_v(T, init_list);           \
-  __x;                                          \
+#define __make_malloc_v(T, __x, init_list...) \
+({                                            \
+  T  *__x = malloc_v(T);                      \
+  if (__x != nullptr)                         \
+    *(__x) = make_v(T, init_list);            \
+  __x;                                        \
 })
 
-#define emplace_alloc_v(T, init_list...) \
-  __emplace_alloc_v(T, UNISYM, init_list)
+#define make_malloc_v(T, init_list...) \
+  __make_malloc_v(T, UNISYM, init_list)
 
-#define emplace_alloc_of(x, init_list...) \
-  emplace_alloc_v(type_of(x), init_list)
+#define make_malloc_of(x, init_list...) \
+  make_malloc_v(type_of(x), init_list)
 
-#define emplace_alloc_of_at(x, init_list...) \
-  emplace_alloc_v(type_of_at(x), init_list)
+#define make_malloc_of_at(x, init_list...) \
+  make_malloc_v(type_of_at(x), init_list)
 
 
 /* wrapper for `free()`
