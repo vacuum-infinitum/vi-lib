@@ -1,8 +1,16 @@
+// Copyright (c) 2026 vacuum-infinitum
+// SPDX-License-Identifier: MIT
+
 #ifndef __VI_MD_BASE_H
 #define __VI_MD_BASE_H
 
 #include "../../compiler.h"
 #include "../../memory.h"
+
+#if defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__)
+static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__,
+              "current MD4/MD5 implementation requires little-endian byte order");
+#endif
 
 #define MD_DIGEST_SIZE 16
 #define MD_BLOCKS_SIZE 64
@@ -20,6 +28,8 @@ typedef struct {
 } md_ctx;
 static_assert(size_of_member(md_ctx, state) == MD_DIGEST_SIZE, "");
 static_assert(size_of_member(md_ctx, block) == MD_BLOCKS_SIZE, "");
+
+
 
 static inline void
 md_ctx_init(md_ctx *ctx, md_transform transform)
@@ -79,7 +89,7 @@ md_ctx_fini(md_ctx *ctx, u8 digest[static MD_DIGEST_SIZE])
   memset(padd, 0x00, free - size_of(ctx->count));
 
   ctx->block[14] = ctx->count <<  3;
-  ctx->block[15] = ctx->count >> 28;
+  ctx->block[15] = ctx->count >> 29;
   ctx->transform(ctx->state, ctx->block);
 
   memcpy(digest, ctx->state, size_of(ctx->state));
