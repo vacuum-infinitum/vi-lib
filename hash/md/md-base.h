@@ -17,21 +17,21 @@ static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__,
 #define MD_STATE_WORDS 4
 #define MD_BLOCK_WORDS 16
 
-typedef void (* md_transform)(u32       state[static MD_STATE_WORDS],
-                              u32 const block[static MD_BLOCK_WORDS]);
+typedef void (* md_transform_fn)(u32       state[static MD_STATE_WORDS],
+                                 u32 const block[static MD_BLOCK_WORDS]);
 
 typedef struct {
-  md_transform transform;
-  u32          state[MD_STATE_WORDS];
-  u64          count;
-  u32          block[MD_BLOCK_WORDS];
+  md_transform_fn transform;
+  u32             state[MD_STATE_WORDS];
+  u64             count;
+  u32             block[MD_BLOCK_WORDS];
 } md_ctx;
 static_assert(size_of_member(md_ctx, state) == MD_DIGEST_SIZE, "");
 static_assert(size_of_member(md_ctx, block) == MD_BLOCKS_SIZE, "");
 
 
 static inline void
-md_ctx_init(md_ctx *ctx, md_transform transform)
+md_ctx_init(md_ctx *ctx, md_transform_fn transform)
 {
   ctx->transform = transform;
   ctx->state[0]  = 0x67452301;
@@ -97,7 +97,7 @@ md_ctx_fini(md_ctx *ctx, u8 digest[static MD_DIGEST_SIZE])
 
 
 static inline void
-md_hash(md_transform transform, u8 digest[static MD_DIGEST_SIZE],
+md_hash(md_transform_fn transform, u8 digest[static MD_DIGEST_SIZE],
         void const *data, usize size)
 {
   md_ctx ctx;
@@ -120,7 +120,7 @@ typedef struct {
   { (_data), (size_of(_data) - 1), { _digest } }
 
 static void
-__test_md_hash(md_transform transform, md_digest_test *tests, usize count)
+__test_md_hash(md_transform_fn transform, md_digest_test *tests, usize count)
 {
   md_digest_test *test;
   u8              digest[MD_DIGEST_SIZE];

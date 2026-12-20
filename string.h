@@ -90,16 +90,16 @@ __nodiscard char const *
 str_alg_rfind_not_of(char const *b1, char const *e1,
                      char const *b2, char const *e2);
 
-#define str_range_ltrim(b, e)               \
-({                                          \
-  it_next_while(b, e, isspace((u8)(*(b)))); \
-  noop();                                   \
+#define str_range_ltrim(b, e)                \
+({                                           \
+  it_next_while(b, e, isspace(as_u8(*(b)))); \
+  noop();                                    \
 })
 
-#define str_range_rtrim(b, e)                   \
-({                                              \
-  it_prev_while(e, b, isspace((u8)(*(e - 1)))); \
-  noop();                                       \
+#define str_range_rtrim(b, e)                    \
+({                                               \
+  it_prev_while(e, b, isspace(as_u8(*(e - 1)))); \
+  noop();                                        \
 })
 
 #define str_range_trim(b, e) \
@@ -109,7 +109,7 @@ str_alg_rfind_not_of(char const *b1, char const *e1,
 })
 
 #define str_range_pr_fmt       "%.*s"
-#define str_range_pr_arg(b, e) (i32)(it_distance(b, e)), ((char *)(b))
+#define str_range_pr_arg(b, e) as_i32(it_distance(b, e)), ((char *)(b))
 
 
 #include "__implementation_config.h"
@@ -183,7 +183,7 @@ vstrfmt(char const *fmt, va_list ap)
   if (len < 0)
     return nullptr;
 
-  ret_size = (usize)(len) + 1;
+  ret_size = as_usize(len) + 1;
   ret = malloc(ret_size);
   if (!ret)
     return nullptr;

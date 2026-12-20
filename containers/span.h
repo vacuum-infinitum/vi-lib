@@ -39,171 +39,36 @@
 #include "../compiler.h"
 #include "../memory.h"
 
-#define __span_npos __npos
+#if 1  /*>> internals `__*(...)` */
 
 #define __struct_span(Tag, T) \
   struct Tag {                \
-    T     *data;              \
-    usize  size;              \
+    T     *__m_view_data;     \
+    usize  __m_view_size;     \
   }
-
-__struct_span(u8_const_span, u8 const);
-__struct_span(u8_span,       u8);
 
 #define __span(T) \
   __struct_span(, T)
 
 #define __span_init(_data, _size) \
   {                               \
-    .data = (_data),              \
-    .size = (_size),              \
+    .__m_view_data = (_data),     \
+    .__m_view_size = (_size),     \
   }
 
-#define __span_data(span)         (span)->data
-#define __span_size(span)         (span)->size
+#define __span_npos               __npos
+#define __span_data(span)         (span)->__m_view_data
+#define __span_size(span)         (span)->__m_view_size
 #define __span_entry_at(span, i)  __span_data(span)[i]
 #define __span_entry_type(span)   type_of(__span_entry_at(span, 0))
 #define __span_entry_size(span)   size_of(__span_entry_at(span, 0))
 #define __span_bytesize(span)     (__span_size(span) * __span_entry_size(span))
 
 #define __span_it_at(span, i)     &__span_entry_at(span, i)
-#define __span_it_type(span)      type_of(__span_it_at(span, 0))
 #define __span_it_begin(span)     __span_it_at(span, 0)
 #define __span_it_end(span)       __span_it_at(span, __span_size(span))
 #define __span_it_penult(span)    __span_it_at(span, __span_size(span) - 1)
-
-#define _span_it_index(__it, span, it)        \
-({                                            \
-  __span_entry_type(span) const *__it = (it); \
-  assert(__it >= __span_it_begin(span));      \
-  (__it < __span_it_end(span)                 \
-    ? (usize)(__it - __span_it_begin(span))   \
-    : __span_npos);                           \
-})
-
-#define _span_assert_index(__i, span, i) \
-({                                       \
-  usize __i = (i);                       \
-  assert(__i < __span_size(span));       \
-  __i;                                   \
-})
-
-#define _span_assert_it_index(__i, span, i) \
-({                                          \
-  usize __i = (i);                          \
-  assert(__i <= __span_size(span));         \
-  __i;                                      \
-})
-
-#define __span_assert_index(span, i) \
-  _span_assert_index(UNISYM, span, i)
-
-#define __span_assert_it_index(span, i) \
-  _span_assert_it_index(UNISYM, span, i)
-
-#define _span_it_at(__i, span, i)                         \
-({                                                        \
-  usize __i = __span_assert_it_index(span, i);            \
-  __span_data(span) ? __span_it_at(span, __i) : nullptr;  \
-})
-
-
-#define span_npos                             __span_npos
-#define struct_span(Tag, T)                   __struct_span(Tag, T)
-#define span(T)                               __span(T)
-#define span_data(span)                       (__span_data(span))
-#define span_size(span)                       (__span_size(span))
-#define span_empty(span)                      (__span_size(span) == 0)
-#define span_bytesize(span)                   (__span_bytesize(span))
-
-#define span_at(span, i)                      (__span_entry_at(span, __span_assert_index(span, i)))
-#define span_first(span)                      span_at(span, 0)
-#define span_last(span)                       span_at(span, __span_size(span) - 1)
-
-#define span_it_at(span, i)                   _span_it_at(UNISYM, span, i)
-#define span_it_begin(span)                   span_it_at(span, 0)
-#define span_it_end(span)                     span_it_at(span, __span_size(span))
-#define span_it_penult(span)                  span_it_at(span, __span_size(span) - 1)
-#define span_it_index(span, it)               _span_it_index(UNISYM, span, it)
-
-#define span_init(data, size)                 __span_init(data, size)
-#define span_init_empty()                     __span_init(nullptr, 0)
-#define span_init_array(array)                __span_init(array, count_of(array))
-#define span_init_range(begin, end)           __span_init(begin, ((usize)((end) - (begin))))
-#define span_init_other(other)                __span_init(__span_data(other), __span_size(other))
-
-#define make_span_v(T, data, size)            (T) span_init(data, size)
-#define make_span_empty_v(T)                  (T) span_init_empty()
-#define make_span_array_v(T, array)           (T) span_init_array(array)
-#define make_span_range_v(T, begin, end)      (T) span_init_range(begin, end)
-#define make_span_other_v(T, other)           (T) span_init_other(other)
-
-#define make_span_of(span, data, size)        (type_of(span)) span_init(data, size)
-#define make_span_empty_of(span)              (type_of(span)) span_init_empty()
-#define make_span_array_of(span, array)       (type_of(span)) span_init_array(array)
-#define make_span_range_of(span, begin, end)  (type_of(span)) span_init_range(begin, end)
-#define make_span_other_of(span, other)       (type_of(span)) span_init_other(other)
-
-#define span_as_bytes(span)                \
-  make_span_v(struct u8_span,              \
-              as_bytes(__span_data(span)), \
-              __span_bytesize(span))
-
-#define span_as_const_bytes(span)                \
-  make_span_v(struct u8_const_span,              \
-              as_const_bytes(__span_data(span)), \
-              __span_bytesize(span))
-
-
-#define _span_assign(__data, __size, span, data, size)    \
-({                                                        \
-  decay_type_of(data) __data = (data);                    \
-  usize               __size = (size);                    \
-  static_assert(is_compatible_types(__span_it_type(span), \
-                                    type_of(__data)),     \
-                "type mismatch in span_assign()");        \
-  __span_data(span) = (__data);                           \
-  __span_size(span) = (__size);                           \
-})
-
-#define span_assign(span, data, size)       _span_assign(UNISYM, UNISYM, span, data, size)
-#define span_assign_array(span, array)      span_assign(span, array, count_of(array))
-#define span_assign_range(span, begin, end) span_assign(span, begin, ((usize)((end) - (begin))))
-#define span_assign_other(span, other)      span_assign(span, __span_data(other), __span_size(other))
-
-#define _span_lsub(__count, span, count)                         \
-({                                                               \
-  usize __count = (count);                                       \
-  assert(__count <= __span_size(span));                          \
-  make_span_v(type_of(0[span]), __span_it_begin(span), __count); \
-})
-
-#define _span_rsub(__count, span, count)     \
-({                                           \
-  usize __count = (count);                   \
-  assert(__count <= __span_size(span));      \
-  make_span_v(type_of(0[span]),              \
-              __span_it_end(span) - __count, \
-              __count);                      \
-})
-
-#define _span_sub(__offset, __count, span, offset, count) \
-({                                                        \
-  usize __offset = (offset);                              \
-  usize __count = (count);                                \
-  assert(__offset <= __span_size(span));                  \
-  assert(__count == __span_npos                           \
-      || __count <= __span_size(span) - __offset);        \
-  make_span_v(type_of(0[span]),                           \
-              __span_it_begin(span) + __offset,           \
-              __count == __span_npos                      \
-                ? __span_size(span) - __offset            \
-                : __count);                               \
-})
-
-#define span_lsub(span, count)        _span_lsub(UNISYM, span, count)
-#define span_rsub(span, count)        _span_rsub(UNISYM, span, count)
-#define span_sub(span, offset, count) _span_sub(UNISYM, UNISYM, span, offset, count)
+#define __span_it_index(span, it) as_usize((it) - __span_it_begin(span))
 
 #define __span_lclip(span, count) \
 do {                              \
@@ -216,53 +81,235 @@ do {                              \
   __span_size(span) -= (count);   \
 } while (0)
 
-#define _span_lclip(__count, span, count) \
+#endif /*<< internals `__*(...)` */
+#if 1  /*>> single-evaluation internals `_*(...)` */
+
+#define _span_bytesize(__span, span) \
+({                                   \
+  __auto __span = (span);            \
+  __span_bytesize(__span);           \
+})
+
+#define _span_at(__span, __i, span, i) \
+(*({                                   \
+  __auto __span = (span);              \
+  usize  __i    = (i);                 \
+  assert(__i < __span_size(__span));   \
+  __span_it_at(__span, __i);           \
+}))
+
+#define _span_last(__span, span) \
+  _span_at(__span, UNISYM, span, __span_size(__span) - 1)
+
+#define _span_it_at(__span, __i, span, i) \
 ({                                        \
-  usize __count = (count);               \
-  assert(__count <= __span_size(span));   \
-  __span_lclip(span, __count);            \
+  __auto __span = (span);                 \
+  usize  __i    = (i);                    \
+  assert(__i <= __span_size(__span));     \
+  __span_data(__span)                     \
+    ? __span_it_at(__span, __i)           \
+    : nullptr;                            \
 })
 
-#define _span_rclip(__count, span, count) \
-({                                        \
-  usize __count = (count);               \
-  assert(__count <= __span_size(span));   \
-  __span_rclip(span, __count);            \
+#define _span_it_end(__span, span) \
+  _span_it_at(__span, UNISYM, span, __span_size(__span))
+
+#define _span_it_penult(__span, span) \
+  _span_it_at(__span, UNISYM, span, __span_size(__span) - 1)
+
+#define _span_it_index(__span, __it, span, it)      \
+({                                                  \
+  __auto                           __span = (span); \
+  __span_entry_type(__span) const *__it   = (it);   \
+  assert(__it >= __span_it_begin(__span));          \
+  (__it < __span_it_end(__span))                    \
+    ? __span_it_index(__span, __it)                 \
+    : __span_npos;                                  \
 })
 
-#define _span_clip(__count, span, count)    \
-({                                          \
-  usize __count = (count);                 \
-  assert(__count * 2 <= __span_size(span)); \
-  __span_lclip(span, count);                \
-  __span_rclip(span, count);                \
+#define _span_as_bytes(__span, span)         \
+({                                           \
+  __auto __span = (span);                    \
+  (struct u8_span) __span_init(              \
+    as_bytes(__span_data(__span)),           \
+    __span_bytesize(__span));                \
 })
 
-#define span_lclip(span, count) _span_lclip(UNISYM, span, count)
-#define span_rclip(span, count) _span_rclip(UNISYM, span, count)
-#define span_clip(span, count)  _span_clip(UNISYM, span, count)
-
-#define span_lclip_while(span, x_i, cond) \
-({                                        \
-  __span_it_type(span) x_i;               \
-  while (__span_size(span) != 0) {        \
-    x_i = __span_it_begin(span);          \
-    if (!(cond))                          \
-      break;                              \
-    __span_lclip(span, 1);                \
-  }                                       \
+#define _span_as_const_bytes(__span, span)   \
+({                                           \
+  __auto __span = (span);                    \
+  (struct u8_const_span) __span_init(        \
+    as_const_bytes(__span_data(__span)),     \
+    __span_bytesize(__span));                \
 })
 
-#define span_rclip_while(span, x_i, cond) \
-({                                        \
-  __span_it_type(span) x_i;               \
-  while (__span_size(span) != 0) {        \
-    x_i = __span_it_penult(span);         \
-    if (!(cond))                          \
-      break;                              \
-    __span_rclip(span, 1);                \
-  }                                       \
+#define _span_assign(__span, __data, __size, span, data, size) \
+do {                                                           \
+  __auto              __span = (span);                         \
+  decay_type_of(data) __data = (data);                         \
+  usize               __size = (size);                         \
+  static_assert(is_compatible_types(__span_entry_type(__span), \
+                                    type_of(*__data)),         \
+                "type mismatch in span_assign()");             \
+  __span_data(__span) = (__data);                              \
+  __span_size(__span) = (__size);                              \
+} while (0)
+
+#define _span_assign_range(__span, __begin, __end, span, begin, end) \
+do {                                                                 \
+  __auto __begin = (begin);                                          \
+  __auto __end   = (end);                                            \
+  _span_assign(__span, UNISYM, UNISYM,                               \
+               span, __begin, as_usize(__end - __begin));            \
+} while (0)
+
+#define _span_assign_other(__span, __other, span, other)          \
+do {                                                              \
+  __auto __other = (other);                                       \
+  _span_assign(__span, UNISYM, UNISYM,                            \
+               span, __span_data(__other), __span_size(__other)); \
+} while (0)
+
+#define _span_lsub(__span, __count, span, count) \
+({                                               \
+  __auto __span  = (span);                       \
+  usize  __count = (count);                      \
+  assert(__count <= __span_size(__span));        \
+  (type_of(*__span)) __span_init(                \
+    __span_it_begin(__span),                     \
+    __count);                                    \
 })
+
+#define _span_rsub(__span, __count, span, count) \
+({                                               \
+  __auto __span  = (span);                       \
+  usize  __count = (count);                      \
+  assert(__count <= __span_size(__span));        \
+  (type_of(*__span)) __span_init(                \
+    __span_it_end(__span) - __count,             \
+    __count);                                    \
+})
+
+#define _span_sub(__span, __offset, __count,         \
+                  span, offset, count)               \
+({                                                   \
+  __auto __span   = (span);                          \
+  usize  __offset = (offset);                        \
+  usize  __count  = (count);                         \
+  assert(__offset <= __span_size(__span));           \
+  assert(__count == __span_npos                      \
+      || __count <= __span_size(__span) - __offset); \
+  (type_of(*__span)) __span_init(                    \
+    __span_it_begin(__span) + __offset,              \
+    __count == __span_npos                           \
+      ? __span_size(__span) - __offset               \
+      : __count);                                    \
+})
+
+#define _span_lclip(__span, __count, span, count) \
+do {                                              \
+  __auto __span  = (span);                        \
+  usize  __count = (count);                       \
+  assert(__count <= __span_size(__span));         \
+  __span_lclip(__span, __count);                  \
+} while (0)
+
+#define _span_rclip(__span, __count, span, count) \
+do {                                              \
+  __auto __span  = (span);                        \
+  usize  __count = (count);                       \
+  assert(__count <= __span_size(__span));         \
+  __span_rclip(__span, __count);                  \
+} while (0)
+
+#define _span_clip(__span, __count, span, count) \
+do {                                             \
+  __auto __span  = (span);                       \
+  usize  __count = (count);                      \
+  assert(__count * 2 <= __span_size(__span));    \
+  __span_lclip(__span, __count);                 \
+  __span_rclip(__span, __count);                 \
+} while (0)
+
+#define _span_lclip_while(__span, span, x_i, cond) \
+({                                                 \
+  __auto                     __span = (span);      \
+  __span_entry_type(__span) *x_i    = nullptr;     \
+  while (__span_size(__span) != 0) {               \
+    x_i = __span_it_begin(__span);                 \
+    if (!(cond))                                   \
+      break;                                       \
+    __span_lclip(__span, 1);                       \
+  }                                                \
+})
+
+#define _span_rclip_while(__span, span, x_i, cond) \
+({                                                 \
+  __auto                     __span = (span);      \
+  __span_entry_type(__span) *x_i    = nullptr;     \
+  while (__span_size(__span) != 0) {               \
+    x_i = __span_it_penult(__span);                \
+    if (!(cond))                                   \
+      break;                                       \
+    __span_rclip(__span, 1);                       \
+  }                                                \
+})
+
+#endif /*<< single-evaluation internals `_*(...)` */
+#if 1  /*>> public `span_*(...)` */
+
+#define struct_span(Tag, T)                   __struct_span(Tag, T)
+#define span(T)                               __span(T)
+
+struct_span(u8_const_span, u8 const);
+struct_span(u8_span,       u8);
+
+#define span_npos                             __span_npos
+#define span_data(span)                       __span_data(span)
+#define span_size(span)                       __span_size(span)
+#define span_empty(span)                      (__span_size(span) == 0)
+#define span_bytesize(span)                   _span_bytesize(UNISYM, span)
+
+#define span_at(span, i)                      _span_at(UNISYM, UNISYM, span, i)
+#define span_first(span)                      span_at(span, 0)
+#define span_last(span)                       _span_last(UNISYM, span)
+
+#define span_it_at(span, i)                   _span_it_at(UNISYM, UNISYM, span, i)
+#define span_it_begin(span)                   span_it_at(span, 0)
+#define span_it_end(span)                     _span_it_end(UNISYM, span)
+#define span_it_penult(span)                  _span_it_penult(UNISYM, span)
+#define span_it_index(span, it)               _span_it_index(UNISYM, UNISYM, span, it)
+
+#define span_init(data, size)                 __span_init(data, size)
+#define span_init_empty()                     __span_init(nullptr, 0)
+#define span_init_array(array)                __span_init(array, count_of(array))
+#define span_init_range(begin, end)           __span_init(begin, (as_usize((end) - (begin))))
+#define span_init_other(other)                __span_init(__span_data(other), __span_size(other))
+
+#define make_span_v(T, data, size)            (T) span_init(data, size)
+#define make_span_empty_v(T)                  (T) span_init_empty()
+#define make_span_array_v(T, array)           (T) span_init_array(array)
+#define make_span_range_v(T, begin, end)      (T) span_init_range(begin, end)
+#define make_span_other_v(T, other)           (T) span_init_other(other)
+
+#define span_as_bytes(span)                   _span_as_bytes(UNISYM, span)
+#define span_as_const_bytes(span)             _span_as_const_bytes(UNISYM, span)
+
+#define span_assign(span, data, size)         _span_assign(UNISYM, UNISYM, UNISYM, span, data, size)
+#define span_assign_array(span, array)        span_assign(span, array, count_of(array))
+#define span_assign_range(span, begin, end)   _span_assign_range(UNISYM, UNISYM, UNISYM, span, begin, end)
+#define span_assign_other(span, other)        _span_assign_other(UNISYM, UNISYM, span, other)
+
+#define span_lsub(span, count)                _span_lsub(UNISYM, UNISYM, span, count)
+#define span_rsub(span, count)                _span_rsub(UNISYM, UNISYM, span, count)
+#define span_sub(span, offset, count)         _span_sub(UNISYM, UNISYM, UNISYM, span, offset, count)
+
+#define span_lclip(span, count)               _span_lclip(UNISYM, UNISYM, span, count)
+#define span_rclip(span, count)               _span_rclip(UNISYM, UNISYM, span, count)
+#define span_clip(span, count)                _span_clip(UNISYM, UNISYM, span, count)
+
+#define span_lclip_while(span, x_i, cond)     _span_lclip_while(UNISYM, span, x_i, cond)
+#define span_rclip_while(span, x_i, cond)     _span_rclip_while(UNISYM, span, x_i, cond)
 
 #define span_for_each(entry, span)    \
   for ((entry) = span_it_begin(span); \
@@ -276,5 +323,6 @@ do {                              \
        (index)++,                         \
        (entry) = span_it_at(span, index))
 
+#endif /*<< public `span_*(...)` */
 #endif // __VI_CONTAINERS__SPAN_H
 

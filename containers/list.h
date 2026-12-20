@@ -74,6 +74,7 @@
 #include "../compiler.h"
 #include "../memory.h"
 
+#if 1  /*>> implementation internals */
 
 struct __list_node {
   struct __list_node *prev;
@@ -198,6 +199,8 @@ __list_extract_next(struct __list_node *head)
     nullptr;
 }
 
+#endif /*<< implementation internals */
+#if 1  /*>> internals `__*(...)` */
 
 #define __struct_list(Tag, TEntry, THead) \
   struct Tag { union {                    \
@@ -216,11 +219,114 @@ __list_extract_next(struct __list_node *head)
 #define __list_self(list)                     (&(list)->self)
 #define __list_get(dir, list)                 (list)->dir
 #define __list_entry_type_holder(list)        (list)->__entry_type_holder
-#define __list_entry_type(list)               type_of(0[__list_entry_type_holder(list)])
+#define __list_entry_type(list)               type_of(*__list_entry_type_holder(list))
+#define __list_entry_dtor(list)               dtor_fn_type(__list_entry_type(list))
 
 #define __list_entry_member(entry, member)    (&(entry)->member)
 #define __list_entry_get(dir, entry, member)  (__list_entry_member(entry, member)->dir)
 
+#endif /*<< internals `__*(...)` */
+#if 1  /*>> member-dependent internals `__*_m(...)` */
+
+#define __list_get_m(dir, list, member)  \
+  __to_list_entry(__list_get(dir, list), \
+                  __list_entry_type(list), member)
+
+#define __list_get_is_head_m(dir, list) \
+  (__list_self(list) == __list_get(dir, list))
+
+#define __list_entry_get_m(dir, entry, member)          \
+  __to_list_entry(__list_entry_get(dir, entry, member), \
+                  type_of(0[entry]), member)
+
+#define __list_entry_get_is_head_m(dir, list, entry, member) \
+  (!(entry) ||                                               \
+   (__list_self(list) == __list_entry_get(dir, entry, member)))
+
+#define __list_entry_unlink_m(entry, member) \
+  __list_node_unlink(__list_entry_member(entry, member))
+
+#define __list_insert_m(dir, list, entry, member) \
+  __list_insert_##dir(__list_self(list),          \
+                      __list_entry_member(entry, member))
+
+#endif /*<< member-dependent internals `__*_m(...)` */
+#if 1  /*>> single-evaluation internals `_*_m(...)` */
+
+#define _list_get_m(__list, dir, list, member) \
+({                                             \
+  __auto __list = (list);                      \
+  (!__list_get_is_head_m(dir, __list))         \
+    ? __list_get_m(dir, __list, member)        \
+    : nullptr;                                 \
+})
+
+#define _list_entry_get_m(__list, __entry, dir, list, entry, member) \
+({                                                                   \
+  __auto __list  = (list);                                           \
+  __auto __entry = (entry);                                          \
+  (!__list_entry_get_is_head_m(dir, __list, __entry, member))        \
+    ? __list_entry_get_m(dir, __entry, member)                       \
+    : nullptr;                                                       \
+})
+
+#define _list_remove_m(__list, __entry, list, entry, member)    \
+({                                                              \
+  __auto __list  = (list);                                      \
+  __auto __entry = (entry);                                     \
+  static_assert(is_compatible_types(type_of(*__entry),          \
+                                    __list_entry_type(__list)), \
+                "type mismatch in list_remove_m");              \
+  __list_entry_unlink_m(__entry, member);                       \
+})
+
+#define _list_insert_m(__list, __entry, dir, list, entry, member) \
+({                                                                \
+  __auto __list  = (list);                                        \
+  __auto __entry = (entry);                                       \
+  static_assert(is_compatible_types(type_of(*__entry),            \
+                                    __list_entry_type(__list)),   \
+                "type mismatch in list_insert_m");                \
+  __list_insert_m(dir, __list, __entry, member);                  \
+  __entry;                                                        \
+})
+
+#define _list_emplace_m(__list, __entry, dir, list, member, init_list...) \
+({                                                                        \
+  __auto __list  = (list);                                                \
+  __auto __entry = make_alloc_v(__list_entry_type(__list), init_list);    \
+  if (__entry != nullptr)                                                 \
+    __list_insert_m(dir, __list, __entry, member);                        \
+  __entry;                                                                \
+})
+
+#define _list_extract_m(__list, __node, dir, list, member)       \
+({                                                               \
+  __auto __list = (list);                                        \
+  __auto __node = __list_extract_##dir(__list_self(__list));     \
+  (__node != nullptr)                                            \
+    ? __to_list_entry(__node, __list_entry_type(__list), member) \
+    : nullptr;                                                   \
+})
+
+#define _list_while_extract_m(__node, dir, entry, list, member) \
+  while (((entry) = _list_extract_m(UNISYM, __node, dir, list, member)))
+
+#define _list_clear_custom_m(__list, __entry, __entry_dtor,     \
+                             dir, list, entry_dtor, member)     \
+({                                                              \
+  __auto                     __list       = (list);             \
+  __list_entry_type(__list) *__entry      = nullptr;            \
+  __list_entry_dtor(__list)  __entry_dtor = (entry_dtor);       \
+  _list_while_extract_m(UNISYM, dir, __entry, __list, member) { \
+    if (__entry_dtor)                                           \
+      __entry_dtor(__entry);                                    \
+    free(__entry);                                              \
+  }                                                             \
+})
+
+#endif /*<< single-evaluation internals `_*_m(...)` */
+#if 1  /*>> member-dependent public `list_*_m(...)` */
 
 #define list_node_m(member) \
   struct __list_node member
@@ -231,75 +337,23 @@ __list_extract_next(struct __list_node *head)
 #define list_m(TEntry, member) \
   struct_list_m(, TEntry, member)
 
-#define __list_get_m(dir, list, member) \
-  __to_list_entry(__list_get(dir, list), \
-                  __list_entry_type(list), member)
-
-#define list_get_is_head_m(dir, list) \
-  (__list_self(list) == __list_get(dir, list))
-
 #define list_get_m(dir, list, member) \
-  (!list_get_is_head_m(dir, list)     \
-    ? __list_get_m(dir, list, member) \
-    : nullptr)                        \
+  _list_get_m(UNISYM, dir, list, member)
 
-#define __list_entry_get_m(dir, entry, member)          \
-  __to_list_entry(__list_entry_get(dir, entry, member), \
-                  type_of(0[entry]), member)
+#define list_entry_get_m(dir, list, entry, member) \
+  _list_entry_get_m(UNISYM, UNISYM, dir, list, entry, member)
 
-#define list_entry_get_is_head_m(dir, list, entry, member)      \
-  (!(entry) ||                                                  \
-   (__list_self(list) == __list_entry_get(dir, entry, member))) \
+#define list_remove_m(list, entry, member) \
+  _list_remove_m(UNISYM, UNISYM, list, entry, member)
 
-#define list_entry_get_m(dir, list, entry, member)     \
-  (!list_entry_get_is_head_m(dir, list, entry, member) \
-    ? __list_entry_get_m(dir, entry, member)           \
-    : nullptr)                                         \
-
-#define list_entry_unlink_m(entry, member) \
-  __list_node_unlink(__list_entry_member(entry, member))
-
-#define list_remove_m(list, entry, member)                     \
-({                                                             \
-  static_assert(is_compatible(entry,                           \
-                              __list_entry_type_holder(list)), \
-                "type mismatch in list_remove_m");             \
-  list_entry_unlink_m(entry, member);                          \
-})
-
-#define __list_insert_m(dir, list, entry, member)         \
-  __list_insert_##dir(__list_self(list),                  \
-                      __list_entry_member(entry, member))
-
-#define list_insert_m(dir, list, entry, member)                \
-({                                                             \
-  static_assert(is_compatible(entry,                           \
-                              __list_entry_type_holder(list)), \
-                "type mismatch in list_insert_m");             \
-  __list_insert_m(dir, list, entry, member);                   \
-})
-
-#define _list_emplace_m(__entry, dir, list, member, init_list...)    \
-({                                                                   \
-  __auto __entry = make_alloc_v(__list_entry_type(list), init_list); \
-  if (__entry != nullptr)                                            \
-    list_insert_m(dir, list, __entry, member);                       \
-  __entry;                                                           \
-})
+#define list_insert_m(dir, list, entry, member) \
+  _list_insert_m(UNISYM, UNISYM, dir, list, entry, member)
 
 #define list_emplace_m(dir, list, member, init_list...) \
-  _list_emplace_m(UNISYM, dir, list, member, init_list)
-
-#define _list_extract_m(__node, dir, list, member)              \
-({                                                             \
-  __auto __node = __list_extract_##dir(__list_self(list));     \
-  __node != nullptr                                            \
-    ? __to_list_entry(__node, __list_entry_type(list), member) \
-    : nullptr;                                                 \
-})
+  _list_emplace_m(UNISYM, UNISYM, dir, list, member, init_list)
 
 #define list_extract_m(dir, list, member) \
-  _list_extract_m(UNISYM, dir, list, member)
+  _list_extract_m(UNISYM, UNISYM, dir, list, member)
 
 #define list_for_each_m(dir, entry, list, member)             \
   for ((entry)  = list_get_m(dir, list, member);              \
@@ -314,22 +368,10 @@ __list_extract_next(struct __list_node *head)
        (tmp)   = list_entry_get_m(dir, list, entry, member))
 
 #define list_while_extract_m(dir, entry, list, member) \
-  while (((entry) = list_extract_m(dir, list, member)))
-
-#define __list_clear_custom_m(__entry, __entry_dtor,               \
-                              dir, list, entry_dtor, member)       \
-({                                                                 \
-  void (* __entry_dtor)(__list_entry_type(list) *) = (entry_dtor); \
-  __list_entry_type(list) *__entry;                                \
-  list_while_extract_m(dir, __entry, list, member) {               \
-    if (__entry_dtor)                                              \
-      __entry_dtor(__entry);                                       \
-    free(__entry);                                                 \
-  }                                                                \
-})
+  _list_while_extract_m(UNISYM, dir, entry, list, member)
 
 #define list_clear_custom_m(dir, list, entry_dtor, member) \
-  __list_clear_custom_m(UNISYM, UNISYM, dir, list, entry_dtor, member)
+  _list_clear_custom_m(UNISYM, UNISYM, UNISYM, dir, list, entry_dtor, member)
 
 #define list_clear_m(dir, list, member) \
   list_clear_custom_m(dir, list, nullptr, member)
@@ -340,6 +382,8 @@ __list_extract_next(struct __list_node *head)
 #define list_dtor_m(list, member) \
   list_clear_m(prev, list, member)
 
+#endif /*<< member-dependent public `list_*_m(...)` */
+#if 1  /*>> default-member public `list_*(...)` */
 
 #define __list_member_name                        __m_list_node
 #define list_node                                 list_node_m(__list_member_name)
@@ -353,50 +397,49 @@ __list_extract_next(struct __list_node *head)
     .prev = __list_self(list), \
   }
 
-#define list_ctor(list)                           __list_ctor  (__list_self(list))
-#define list_size(list)                           __list_size  (__list_self(list))
-#define list_empty(list)                          __list_empty (__list_self(list))
+#define list_ctor(list)                           __list_ctor           (__list_self(list))
+#define list_size(list)                           __list_size           (__list_self(list))
+#define list_empty(list)                          __list_empty          (__list_self(list))
 
-#define list_get_is_head(dir, list)               list_get_is_head_m(dir, list, __list_member_name)
-#define list_get(dir, list)                       list_get_m(dir, list, __list_member_name)
-#define list_first(list)                          list_get(next, list)
-#define list_last(list)                           list_get(prev, list)
+#define list_get(dir, list)                       list_get_m            (dir,  list, __list_member_name)
+#define list_first(list)                          list_get              (next, list)
+#define list_last(list)                           list_get              (prev, list)
 
-#define list_entry_get_is_head(dir, list, entry)  list_entry_get_is_head_m(dir, list, entry, __list_member_name)
-#define list_entry_get(dir, list, entry)          list_entry_get_m(dir, list, entry, __list_member_name)
-#define list_entry_next(list, entry)              list_entry_get(next, list, entry)
-#define list_entry_prev(list, entry)              list_entry_get(prev, list, entry)
-#define list_entry_unlink(entry)                  list_entry_unlink_m(entry, __list_member_name)
+#define list_entry_get(dir, list, entry)          list_entry_get_m      (dir,  list, entry, __list_member_name)
+#define list_entry_next(list, entry)              list_entry_get        (next, list, entry)
+#define list_entry_prev(list, entry)              list_entry_get        (prev, list, entry)
 
-#define list_insert(dir, list, entry)             list_insert_m(dir, list, entry, __list_member_name)
-#define list_insert_next(list, entry)             list_insert(next, list, entry)
-#define list_insert_prev(list, entry)             list_insert(prev, list, entry)
+#define list_insert(dir, list, entry)             list_insert_m         (dir,  list, entry, __list_member_name)
+#define list_insert_next(list, entry)             list_insert           (next, list, entry)
+#define list_insert_prev(list, entry)             list_insert           (prev, list, entry)
 
-#define list_remove(list, entry)                  list_remove_m(list, entry, __list_member_name)
+#define list_remove(list, entry)                  list_remove_m         (list, entry, __list_member_name)
 
-#define list_emplace(dir, list, init_list...)     list_emplace_m(dir, list, __list_member_name, init_list)
-#define list_emplace_next(list, init_list...)     list_emplace(next, list, init_list)
-#define list_emplace_prev(list, init_list...)     list_emplace(prev, list, init_list)
+#define list_emplace(dir, list, init_list...)     list_emplace_m        (dir,  list, __list_member_name, init_list)
+#define list_emplace_next(list, init_list...)     list_emplace          (next, list, init_list)
+#define list_emplace_prev(list, init_list...)     list_emplace          (prev, list, init_list)
 
-#define list_extract(dir, list)                   list_extract_m(dir, list, __list_member_name)
-#define list_extract_next(list)                   list_extract(next, list)
-#define list_extract_prev(list)                   list_extract(prev, list)
+#define list_extract(dir, list)                   list_extract_m        (dir,  list, __list_member_name)
+#define list_extract_next(list)                   list_extract          (next, list)
+#define list_extract_prev(list)                   list_extract          (prev, list)
 
-#define list_for_each(dir, entry, list)           list_for_each_m(dir, entry, list, __list_member_name)
-#define list_for_each_next(entry, list)           list_for_each(next, entry, list)
-#define list_for_each_prev(entry, list)           list_for_each(prev, entry, list)
+#define list_for_each(dir, entry, list)           list_for_each_m       (dir,  entry, list, __list_member_name)
+#define list_for_each_next(entry, list)           list_for_each         (next, entry, list)
+#define list_for_each_prev(entry, list)           list_for_each         (prev, entry, list)
 
-#define list_for_each_safe(dir, entry, tmp, list) list_for_each_safe_m(dir, entry, tmp, list, __list_member_name)
-#define list_for_each_next_safe(entry, tmp, list) list_for_each_safe(next, entry, tmp, list)
-#define list_for_each_prev_safe(entry, tmp, list) list_for_each_safe(prev, entry, tmp, list)
+#define list_for_each_safe(dir, entry, tmp, list) list_for_each_safe_m  (dir,  entry, tmp, list, __list_member_name)
+#define list_for_each_next_safe(entry, tmp, list) list_for_each_safe    (next, entry, tmp, list)
+#define list_for_each_prev_safe(entry, tmp, list) list_for_each_safe    (prev, entry, tmp, list)
 
-#define list_while_extract(dir, entry, list)      list_while_extract_m(dir, entry, list, __list_member_name)
-#define list_while_extract_next(entry, list)      list_while_extract(next, entry, list)
-#define list_while_extract_prev(entry, list)      list_while_extract(prev, entry, list)
+#define list_while_extract(dir, entry, list)      list_while_extract_m  (dir,  entry, list, __list_member_name)
+#define list_while_extract_next(entry, list)      list_while_extract    (next, entry, list)
+#define list_while_extract_prev(entry, list)      list_while_extract    (prev, entry, list)
 
-#define list_clear_custom(dir, list, entry_dtor)  list_clear_custom_m(dir, list, entry_dtor, __list_member_name)
-#define list_clear(dir, list)                     list_clear_m(dir, list, __list_member_name)
-#define list_dtor_custom(list, entry_dtor)        list_dtor_custom_m(list, entry_dtor, __list_member_name)
-#define list_dtor(list)                           list_dtor_m(list, __list_member_name)
+#define list_clear_custom(dir, list, entry_dtor)  list_clear_custom_m   (dir, list, entry_dtor, __list_member_name)
+#define list_clear(dir, list)                     list_clear_m          (dir, list,             __list_member_name)
 
+#define list_dtor_custom(list, entry_dtor)        list_dtor_custom_m    (list, entry_dtor, __list_member_name)
+#define list_dtor(list)                           list_dtor_m           (list,             __list_member_name)
+
+#endif /*<< default-member public `list_*(...)` */
 #endif // __VI_CONTAINERS__LIST_H

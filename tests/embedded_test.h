@@ -6,14 +6,14 @@
 
 #include "../compiler.h"
 
-typedef void (* __embedded_test_f)(void);
+typedef void (* __embedded_test_fn)(void);
 
 struct __embedded_test {
-  char              const *module;
-  __embedded_test_f        function;
-  char              const *function_name;
-  char              const *source_file_path;
-  u32                      source_file_line;
+  char               const *module;
+  __embedded_test_fn        function;
+  char               const *function_name;
+  char               const *source_file_path;
+  u32                       source_file_line;
 };
 
 #define __embedded_tests_tag                          embedded_tests

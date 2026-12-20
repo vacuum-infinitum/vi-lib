@@ -79,8 +79,6 @@ typedef double            f64;
 
 
 #define as(T, x)          ((T)(x))
-#define as_of(y, x)       as(type_of(y), x)
-
 #define as_u8(x)          as(u8, x)
 #define as_u16(x)         as(u16, x)
 #define as_u32(x)         as(u32, x)
@@ -100,29 +98,38 @@ typedef double            f64;
 #define as_f32(x)         as(f32, x)
 #define as_f64(x)         as(f64, x)
 
-#define as_bytes(x)       as(u8       *, x)
-#define as_const_bytes(x) as(u8 const *, x)
+#define as_bytes(x)         as(u8         *, x)
+#define as_const_bytes(x)   as(u8   const *, x)
+#define as_opaque(x)        as(void       *, x)
+#define as_const_opaque(x)  as(void const *, x)
 
-
-#ifndef __struct_group
-#define __struct_group(tag, name, attrs, members...) \
-  union {                                            \
-    struct     { members } attrs;                    \
-    struct tag { members } attrs name;               \
+#ifndef __union_group
+#define __union_group(tag, name, attrs, members...) \
+  union {                                           \
+    struct     { members } attrs;                   \
+    struct tag { members } attrs name;              \
   } attrs
 #endif
 
-#define struct_group(name, members...) \
-  __struct_group(/* no tag */, name, /* no attrs */, members)
+#define union_group(name, members...) \
+  __union_group(/* no tag */, name, /* no attrs */, members)
 
-#define struct_group_tagged(tag, name, members...) \
-  __struct_group(tag, name, /* no attrs */, members)
+#define union_group_tagged(tag, name, members...) \
+  __union_group(tag, name, /* no attrs */, members)
 
 
 #define bool2s(b) ((b) ? "true" : "false")
 #define char2s(c) (char[]){(c)}
-#define __npos    ((usize)(-1))
+#define __npos    as_usize(-1)
 
-typedef void (* __dtor_t)(void *);
+#define ctor_fn_type(T)       type_of(i32 (*)(T *))
+#define ctor_fn_type_of(x)    ctor_fn_type(type_of(x))
+typedef ctor_fn_type(void)    opaque_ctor_fn;
+#define as_opaque_ctor_fn(fn) as(opaque_ctor_fn, fn)
+
+#define dtor_fn_type(T)       type_of(void (*)(T *))
+#define dtor_fn_type_of(x)    dtor_fn_type(type_of(x))
+typedef dtor_fn_type(void)    opaque_dtor_fn;
+#define as_opaque_dtor_fn(fn) as(opaque_dtor_fn, fn)
 
 #endif // __VI_COMPILER__TYPES_H

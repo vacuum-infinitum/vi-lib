@@ -89,7 +89,7 @@ struct_span(string_view, char const);
 #define sv_idx_each(index, ch, sv)        span_idx_each(index, ch, sv)
 
 #define sv_pr_fmt                         "%.*s"
-#define sv_pr_arg(sv)                     (i32)(sv_size(sv)), sv_data(sv)
+#define sv_pr_arg(sv)                     as_i32(sv_size(sv)), sv_data(sv)
 
 __nodiscard static inline char *
 sv_to_cstr(struct string_view sv)
@@ -234,11 +234,11 @@ __sv_has_suffix(struct string_view sv, struct string_view sfx)
 
 static inline void
 sv_ltrim(struct string_view *sv)
-{ sv_lclip_while(sv, pch, isspace((u8)(*pch))); }
+{ sv_lclip_while(sv, pch, isspace(as_u8(*pch))); }
 
 static inline void
 sv_rtrim(struct string_view *sv)
-{ sv_rclip_while(sv, pch, isspace((u8)(*pch))); }
+{ sv_rclip_while(sv, pch, isspace(as_u8(*pch))); }
 
 static inline void
 sv_trim(struct string_view *sv)

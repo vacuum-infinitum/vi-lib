@@ -55,11 +55,12 @@
 
 #include <stdlib.h> /* abort */
 
+#if 1  /*>> internals `__*(...)` */
 
 #define __struct_opt(Tag, T) \
   struct Tag {               \
-    T    value;              \
-    bool engaged;            \
+    T    __m_opt_value;      \
+    bool __m_opt_engaged;    \
   }
 
 #define __opt(T) \
@@ -67,101 +68,114 @@
 
 #define __opt_init(_engaged, _value...) \
   {                                     \
-    .value   = _value,                  \
-    .engaged = _engaged,                \
+    .__m_opt_value   = _value,          \
+    .__m_opt_engaged = _engaged,        \
   }
 
-#define __opt_value(opt)      (opt)->value
+#define __opt_value(opt)      (opt)->__m_opt_value
 #define __opt_value_type(opt) type_of(__opt_value(opt))
 #define __opt_value_size(opt) size_of(__opt_value(opt))
 #define __opt_value_null(opt) null_v(__opt_value_type(opt))
-#define __opt_engaged(opt)    (opt)->engaged
+#define __opt_value_dtor(opt) dtor_fn_type(__opt_value_type(opt))
+#define __opt_engaged(opt)    (opt)->__m_opt_engaged
 
 #define __make_opt_value(opt, init_list...) \
   make_v(__opt_value_type(opt), init_list)
 
-#define struct_opt(Tag, T) __struct_opt(Tag, T)
-#define opt(T)             __opt(T)
+#endif /*<< internals `__*(...)` */
+#if 1  /*>> single-evaluation internals `_*(...)` */
 
-#define opt_empty(opt) \
-  (__opt_engaged(opt) == false)
+#define _opt_try_get(__opt, opt) \
+({                               \
+  __auto __opt = (opt);          \
+  __opt_engaged(__opt)           \
+    ? &__opt_value(__opt)        \
+    :  __opt_value_null(__opt);  \
+})
 
-#define opt_init(init_list...) \
-  __opt_init(true, init_list)
-
-#define make_opt_v(T, init_list...) \
-  (T) opt_init(init_list)
-
-#define null_opt() \
-  __opt_init(false, {})
-
-#define null_opt_v(T) \
-  make_v(T, .engaged = false)
-
-#define opt_try_get(opt)      \
-  (__opt_engaged(opt)         \
-    ? &__opt_value(opt)       \
-    :  __opt_value_null(opt))
-
-#define opt_get(opt)                                          \
-  (__opt_engaged(opt)                                         \
-    ? __opt_value(opt)                                        \
+#define _opt_get(__opt, opt)                                  \
+({                                                            \
+  __auto __opt = (opt);                                       \
+  __opt_engaged(__opt)                                        \
+    ? __opt_value(__opt)                                      \
     : (assert(false && "opt_get() called on empty optional"), \
        abort(),                                               \
-       __make_opt_value(opt, )))
+       __make_opt_value(__opt, ));                            \
+})
 
-#define opt_get_or(opt, value) \
-  (__opt_engaged(opt)          \
-    ? __opt_value(opt)         \
-    : (value))
+#define _opt_get_or(__opt, opt, value) \
+({                                     \
+  __auto __opt = (opt);                \
+  __opt_engaged(__opt)                 \
+    ? __opt_value(__opt)               \
+    : (value);                         \
+})
 
-#define opt_get_or_emplace(opt, init_list...) \
-  opt_get_or(opt, __make_opt_value(opt, init_list))
-
-
-#define _opt_assign(__value, opt, value)                   \
-do {                                                       \
-  __auto __value = (value);                                \
-  static_assert(is_compatible_types(__opt_value_type(opt), \
-                                    type_of(0[__value])),  \
-                "type mismatch in opt_assign()");          \
-  __opt_value(opt)   = *(__value);                         \
-  __opt_engaged(opt) = true;                               \
-} while (0)
-
-#define opt_assign(opt, value) \
-  _opt_assign(UNISYM, opt, value)
-
-#define opt_emplace(opt, init_list...)                   \
-do {                                                     \
-  __opt_value(opt)   = __make_opt_value(opt, init_list); \
-  __opt_engaged(opt) = true;                             \
-} while (0)
-
-#define opt_swap(opt1, opt2)                                 \
+#define _opt_assign(__opt, __value, opt, value)              \
 do {                                                         \
-  static_assert(is_compatible_types(__opt_value_type(opt1),  \
-                                    __opt_value_type(opt2)), \
-                "type mismatch in opt_swap()");              \
-  memswap(opt1, opt2, size_of(0[opt1]));                     \
+  __auto __opt   = (opt);                                    \
+  __auto __value = (value);                                  \
+  static_assert(is_compatible_types(__opt_value_type(__opt), \
+                                    type_of(*__value)),      \
+                "type mismatch in opt_assign()");            \
+  __opt_value(__opt)   = *(__value);                         \
+  __opt_engaged(__opt) = true;                               \
 } while (0)
 
-
-#define _opt_reset_custom(__value_dtor, opt, value_dtor)         \
-do {                                                             \
-  void (* __value_dtor)(__opt_value_type(opt) *) = (value_dtor); \
-  if (__opt_engaged(opt)) {                                      \
-    if (__value_dtor)                                            \
-      __value_dtor(&__opt_value(opt));                           \
-    memzero(&__opt_value(opt));                                  \
-    __opt_engaged(opt) = false;                                  \
-  }                                                              \
+#define _opt_emplace(__opt, opt, init_list...)               \
+do {                                                         \
+  __auto __opt = (opt);                                      \
+  __opt_value(__opt)   = __make_opt_value(__opt, init_list); \
+  __opt_engaged(__opt) = true;                               \
 } while (0)
 
-#define opt_reset_custom(opt, value_dtor) \
-  _opt_reset_custom(UNISYM, opt, value_dtor)
+#define _opt_swap(__opt1, __opt2, opt1, opt2)                  \
+do {                                                           \
+  __auto __opt1 = (opt1);                                      \
+  __auto __opt2 = (opt2);                                      \
+  static_assert(is_compatible_types(__opt_value_type(__opt1),  \
+                                    __opt_value_type(__opt2)), \
+                "type mismatch in opt_swap()");                \
+  memswap(__opt1, __opt2, size_of(*__opt1));                   \
+} while (0)
 
-#define opt_reset(opt) \
-  opt_reset_custom(opt, nullptr)
+#define _opt_reset_custom(__opt, __value_dtor, opt, value_dtor) \
+do {                                                            \
+  __auto                  __opt        = (opt);                 \
+  __opt_value_dtor(__opt) __value_dtor = (value_dtor);          \
+  if (__opt_engaged(__opt)) {                                   \
+    if (__value_dtor)                                           \
+      __value_dtor(&__opt_value(__opt));                        \
+    memzero(&__opt_value(__opt));                               \
+    __opt_engaged(__opt) = false;                               \
+  }                                                             \
+} while (0)
 
+#endif /*<< single-evaluation internals `_*(...)` */
+#if 1  /*>> public `opt_*(...)` */
+
+#define struct_opt(Tag, T)                    __struct_opt(Tag, T)
+#define opt(T)                                __opt(T)
+
+#define opt_empty(opt)                        (__opt_engaged(opt) == false)
+
+#define opt_init(init_list...)                __opt_init(true, init_list)
+#define make_opt_v(T, init_list...)           (T) opt_init(init_list)
+
+#define null_opt()                            __opt_init(false, {})
+#define null_opt_v(T)                         make_v(T, .engaged = false)
+
+#define opt_try_get(opt)                      _opt_try_get(UNISYM, opt)
+#define opt_get(opt)                          _opt_get(UNISYM, opt)
+#define opt_get_or(opt, value)                _opt_get_or(UNISYM, opt, value)
+#define opt_get_or_emplace(opt, init_list...) opt_get_or(opt, __make_opt_value(opt, init_list))
+
+#define opt_assign(opt, value)                _opt_assign(UNISYM, UNISYM, opt, value)
+#define opt_emplace(opt, init_list...)        _opt_emplace(UNISYM, opt, init_list)
+#define opt_swap(opt1, opt2)                  _opt_swap(UNISYM, UNISYM, opt1, opt2)
+
+#define opt_reset_custom(opt, value_dtor)     _opt_reset_custom(UNISYM, UNISYM, opt, value_dtor)
+#define opt_reset(opt)                        opt_reset_custom(opt, nullptr)
+
+#endif /*<< public `opt_*(...)` */
 #endif // __VI_CONTAINERS__OPTIONAL_H

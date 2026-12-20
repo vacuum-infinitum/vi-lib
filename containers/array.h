@@ -55,187 +55,199 @@
 #include "../compiler.h"
 #include "../memory.h"
 
-
-#define array_npos __npos
+#if 1  /*>> internals `__*(...)` */
 
 #define __struct_array(Tag, T) \
   struct Tag {                 \
-    T     *data;               \
-    usize  size;               \
-    usize  capacity;           \
+    T     *__m_array_data;     \
+    usize  __m_array_size;     \
+    usize  __m_array_capacity; \
   }
 
 #define __array(T) \
   __struct_array(, T)
 
-#define __array_data(arr)         (arr)->data
-#define __array_size(arr)         (arr)->size
-#define __array_capacity(arr)     (arr)->capacity
+#define __array_npos              __npos
+#define __array_data(arr)         (arr)->__m_array_data
+#define __array_size(arr)         (arr)->__m_array_size
+#define __array_capacity(arr)     (arr)->__m_array_capacity
 #define __array_entry_at(arr, i)  __array_data(arr)[i]
 #define __array_entry_type(arr)   type_of(__array_entry_at(arr, 0))
 #define __array_entry_size(arr)   size_of(__array_entry_at(arr, 0))
+#define __array_entry_dtor(arr)   dtor_fn_type(__array_entry_type(arr))
+#define __array_bytesize(arr)     (__array_size(arr) * __array_entry_size(arr))
 
 #define __array_it_at(arr, i)     &__array_entry_at(arr, i)
-#define __array_it_type(arr)      type_of(__array_it_at(arr, 0))
 #define __array_it_begin(arr)     __array_it_at(arr, 0)
 #define __array_it_end(arr)       __array_it_at(arr, __array_size(arr))
 #define __array_it_penult(arr)    __array_it_at(arr, __array_size(arr) - 1)
-#define __array_it_index(arr, it) (usize)((it) - __array_it_begin(arr))
+#define __array_it_index(arr, it) as_usize((it) - __array_it_begin(arr))
 
-#define _array_it_index(__it, arr, it)        \
-({                                            \
-  __array_entry_type(arr) const *__it = (it); \
-  assert(__it >= __array_it_begin(arr));      \
-  (__it < __array_it_end(arr)                 \
-    ? (usize)(__it - __array_it_begin(arr))   \
-    : array_npos);                            \
-})
-
-#define _array_assert_index(__i, arr, i) \
-({                                       \
-  usize __i = (i);                       \
-  assert(__i < __array_size(arr));       \
-  __i;                                   \
-})
-
-#define _array_assert_it_index(__i, arr, i) \
-({                                          \
-  usize __i = (i);                          \
-  assert(__i <= __array_size(arr));         \
-  __i;                                      \
-})
-
-#define __array_assert_index(arr, i) \
-  _array_assert_index(UNISYM, arr, i)
-
-#define __array_assert_it_index(arr, i) \
-  _array_assert_it_index(UNISYM, arr, i)
-
-
-#define _array_it_at(__i, arr, i)                         \
-({                                                        \
-  usize __i = __array_assert_it_index(arr, i);            \
-  __array_data(arr) ? __array_it_at(arr, __i) : nullptr;  \
-})
-
-typedef __array(void)           __array_void_t;
-#define __array_void_cast(arr) (__array_void_t *)(arr)
+typedef __array(void)             __opaque_array_t;
+#define __as_opaque_array(arr)    as(__opaque_array_t *, arr)
 
 typedef struct {
-  __array_void_t *array;
-  usize          entry_size;
+  __opaque_array_t *array;
+  usize             entry_size;
 } __array_info_t;
 
 #define __array_info(arr)        \
   make_v(__array_info_t,         \
-         __array_void_cast(arr), \
+         __as_opaque_array(arr), \
          __array_entry_size(arr))
 
 __nodiscard i32
 __array_ctor(__array_info_t info, usize capacity);
 
 void
-__array_clear(__array_info_t info, __dtor_t entry_dtor);
-
-#define _array_clear_custom(__entry_dtor, arr, entry_dtor)    \
-({                                                            \
-  void (* __entry_dtor)(__array_it_type(arr)) = (entry_dtor); \
-  __array_clear(__array_info(arr), (__dtor_t)(__entry_dtor)); \
-})
+__array_clear(__array_info_t info, opaque_dtor_fn entry_dtor);
 
 void
-__array_dtor(__array_info_t info, __dtor_t entry_dtor);
-
-#define _array_dtor_custom(__entry_dtor, arr, entry_dtor)     \
-({                                                            \
-  void (* __entry_dtor)(__array_it_type(arr)) = (entry_dtor); \
-  __array_dtor(__array_info(arr), (__dtor_t)(__entry_dtor));  \
-})
+__array_dtor(__array_info_t info, opaque_dtor_fn entry_dtor);
 
 __nodiscard i32
 __array_insert(__array_info_t info, usize ins_pos,
                void const *ins_data, usize ins_size);
 
-#define _array_insert(__ins_pos, __ins_data, __ins_size,     \
-                      arr, ins_pos, ins_data, ins_size)      \
-({                                                           \
-  usize                   __ins_pos  = (ins_pos);            \
-  decay_type_of(ins_data) __ins_data = (ins_data);           \
-  usize                   __ins_size = (ins_size);           \
-  static_assert(is_compatible_types(__array_entry_type(arr), \
-                                    type_of(0[__ins_data])), \
-                "type mismatch in array_insert()");          \
-  __array_insert(__array_info(arr), __ins_pos,               \
-                 __ins_data, __ins_size);                    \
+#endif /*<< internals `__*(...)` */
+#if 1  /*>> single-evaluation internals `_*(...)` */
+
+#define _array_bytesize(__arr, arr) \
+({                                  \
+  __auto __arr = (arr);             \
+  __array_bytesize(__arr);          \
 })
 
+#define _array_at(__arr, __i, arr, i) \
+(*({                                  \
+  __auto __arr = (arr);               \
+  usize  __i   = (i);                 \
+  assert(__i < __array_size(__arr));  \
+  __array_it_at(__arr, __i);          \
+}))
 
-#define struct_array(Tag, T)    __struct_array(Tag, T)
-#define array(T)                __array(T)
-#define array_data(arr)         __array_data(arr)
-#define array_size(arr)         __array_size(arr)
-#define array_capacity(arr)     __array_capacity(arr)
-#define array_empty(arr)        (__array_size(arr) == 0)
+#define _array_last(__arr, arr) \
+  _array_at(__arr, UNISYM, arr, __array_size(__arr) - 1)
 
-#define array_at(arr, i)        (__array_entry_at(arr, __array_assert_index(arr, i)))
-#define array_first(arr)        array_at(arr, 0)
-#define array_last(arr)         array_at(arr, __array_size(arr) - 1)
-
-#define array_it_at(arr, i)     _array_it_at(UNISYM, arr, i)
-#define array_it_begin(arr)     array_it_at(arr, 0)
-#define array_it_end(arr)       array_it_at(arr, __array_size(arr))
-#define array_it_penult(arr)    array_it_at(arr, __array_size(arr) - 1)
-#define array_it_index(arr, it) _array_it_index(UNISYM, arr, it)
-
-#define array_ctor_capped(arr, capacity) \
-  __array_ctor(__array_info(arr), capacity)
-
-#define array_ctor(arr) \
-  array_ctor_capped(arr, 0)
-
-#define array_dtor_custom(arr, entry_dtor) \
-  _array_dtor_custom(UNISYM, arr, entry_dtor)
-
-#define array_dtor(arr) \
-  array_dtor_custom(arr, nullptr)
-
-#define array_clear_custom(arr, entry_dtor) \
-  _array_clear_custom(UNISYM, arr, entry_dtor)
-
-#define array_clear(arr) \
-  array_clear_custom(arr, nullptr)
-
-#define array_insert(arr, ins_pos, ins_data, ins_size) \
-  _array_insert(UNISYM, UNISYM, UNISYM,                \
-                arr, ins_pos, ins_data, ins_size)
-
-#define array_push_back(arr, entry) \
-  array_insert(arr, __array_size(arr), entry, 1)
-
-#define array_push_front(arr, entry) \
-  array_insert(arr, 0, entry, 1)
-
-#define _array_emplace_back(__entry, arr, init_list...)        \
-({                                                             \
-  __auto __entry = make_v(__array_entry_type(arr), init_list); \
-  array_push_back(arr, &__entry) == 0                          \
-    ? __array_it_penult(arr)                                   \
-    : nullptr;                                                 \
+#define _array_it_at(__arr, __i, arr, i) \
+({                                       \
+  __auto __arr = (arr);                  \
+  usize  __i   = (i);                    \
+  assert(__i <= __array_size(__arr));    \
+  __array_data(__arr)                    \
+    ? __array_it_at(__arr, __i)          \
+    : nullptr;                           \
 })
 
-#define array_emplace_back(arr, init_list...) \
-  _array_emplace_back(UNISYM, arr, init_list)
+#define _array_it_end(__arr, arr) \
+  _array_it_at(__arr, UNISYM, arr, __array_size(__arr))
 
-#define _array_emplace_front(__entry, arr, init_list...)       \
-({                                                             \
-  __auto __entry = make_v(__array_entry_type(arr), init_list); \
-  array_push_front(arr, &__entry) == 0                         \
-    ? __array_it_begin(arr)                                    \
-    : nullptr;                                                 \
+#define _array_it_penult(__arr, arr) \
+  _array_it_at(__arr, UNISYM, arr, __array_size(__arr) - 1)
+
+#define _array_it_index(__arr, __it, arr, it)     \
+({                                                \
+  __auto                           __arr = (arr); \
+  __array_entry_type(__arr) const *__it  = (it);  \
+  assert(__it >= __array_it_begin(__arr));        \
+  (__it < __array_it_end(__arr))                  \
+    ? __array_it_index(__arr, __it)               \
+    : __array_npos;                               \
 })
 
-#define array_emplace_front(arr, init_list...) \
-  _array_emplace_front(UNISYM, arr, init_list)
+#define _array_clear_custom(__arr, __entry_dtor, arr, entry_dtor)      \
+({                                                                     \
+  __auto                    __arr        = (arr);                      \
+  __array_entry_dtor(__arr) __entry_dtor = (entry_dtor);               \
+  __array_clear(__array_info(__arr), as_opaque_dtor_fn(__entry_dtor)); \
+})
+
+#define _array_dtor_custom(__arr, __entry_dtor, arr, entry_dtor)      \
+({                                                                    \
+  __auto                    __arr        = (arr);                     \
+  __array_entry_dtor(__arr) __entry_dtor = (entry_dtor);              \
+  __array_dtor(__array_info(__arr), as_opaque_dtor_fn(__entry_dtor)); \
+})
+
+#define _array_insert(__arr, __ins_pos, __ins_data, __ins_size, \
+                      arr, ins_pos, ins_data, ins_size)         \
+({                                                              \
+  __auto                  __arr      = (arr);                   \
+  usize                   __ins_pos  = (ins_pos);               \
+  decay_type_of(ins_data) __ins_data = (ins_data);              \
+  usize                   __ins_size = (ins_size);              \
+  static_assert(is_compatible_types(__array_entry_type(__arr),  \
+                                    type_of(*__ins_data)),      \
+                "type mismatch in array_insert()");             \
+  __array_insert(__array_info(__arr), __ins_pos,                \
+                 __ins_data, __ins_size);                       \
+})
+
+#define _array_push_back(__arr, arr, entry)            \
+({                                                     \
+  __auto __arr = (arr);                                \
+  _array_insert(UNISYM, UNISYM, UNISYM, UNISYM,        \
+                __arr, __array_size(__arr), entry, 1); \
+})
+
+#define _array_emplace_back(__arr, __entry, arr, init_list...)   \
+({                                                               \
+  __auto __arr   = (arr);                                        \
+  __auto __entry = make_v(__array_entry_type(__arr), init_list); \
+  (0 == __array_insert(__array_info(__arr), __array_size(__arr), \
+                       &__entry, 1))                             \
+    ? __array_it_penult(__arr)                                   \
+    : nullptr;                                                   \
+})
+
+#define _array_emplace_front(__arr, __entry, arr, init_list...)  \
+({                                                               \
+  __auto __arr   = (arr);                                        \
+  __auto __entry = make_v(__array_entry_type(__arr), init_list); \
+  (0 == __array_insert(__array_info(__arr), 0,                   \
+                       &__entry, 1))                             \
+    ? __array_it_begin(__arr)                                    \
+    : nullptr;                                                   \
+})
+
+#endif /*<< single-evaluation internals `_*(...)` */
+#if 1  /*>> public `array_*(...)` */
+
+#define struct_array(Tag, T)                           __struct_array(Tag, T)
+#define array(T)                                       __array(T)
+
+#define array_npos                                     __array_npos
+#define array_data(arr)                                __array_data(arr)
+#define array_size(arr)                                __array_size(arr)
+#define array_capacity(arr)                            __array_capacity(arr)
+#define array_empty(arr)                               (__array_size(arr) == 0)
+#define array_bytesize(arr)                            _array_bytesize(UNISYM, arr)
+
+#define array_at(arr, i)                               _array_at(UNISYM, UNISYM, arr, i)
+#define array_first(arr)                               array_at(arr, 0)
+#define array_last(arr)                                _array_last(UNISYM, arr)
+
+#define array_it_at(arr, i)                            _array_it_at(UNISYM, UNISYM, arr, i)
+#define array_it_begin(arr)                            array_it_at(arr, 0)
+#define array_it_end(arr)                              _array_it_end(UNISYM, arr)
+#define array_it_penult(arr)                           _array_it_penult(UNISYM, arr)
+#define array_it_index(arr, it)                        _array_it_index(UNISYM, UNISYM, arr, it)
+
+#define array_ctor_capped(arr, capacity)               __array_ctor(__array_info(arr), capacity)
+#define array_ctor(arr)                                array_ctor_capped(arr, 0)
+
+#define array_dtor_custom(arr, entry_dtor)             _array_dtor_custom(UNISYM, UNISYM, arr, entry_dtor)
+#define array_dtor(arr)                                array_dtor_custom(arr, nullptr)
+
+#define array_clear_custom(arr, entry_dtor)            _array_clear_custom(UNISYM, UNISYM, arr, entry_dtor)
+#define array_clear(arr)                               array_clear_custom(arr, nullptr)
+
+#define array_insert(arr, ins_pos, ins_data, ins_size) _array_insert(UNISYM, UNISYM, UNISYM, UNISYM, arr, ins_pos, ins_data, ins_size)
+#define array_push_back(arr, entry)                    _array_push_back(UNISYM, arr, entry)
+#define array_push_front(arr, entry)                   array_insert(arr, 0, entry, 1)
+
+#define array_emplace_back(arr, init_list...)          _array_emplace_back(UNISYM, UNISYM, arr, init_list)
+#define array_emplace_front(arr, init_list...)         _array_emplace_front(UNISYM, UNISYM, arr, init_list)
 
 #define array_for_each(entry, arr)    \
   for ((entry) = array_it_begin(arr); \
@@ -249,6 +261,8 @@ __array_insert(__array_info_t info, usize ins_pos,
        (index)++,                         \
        (entry) = array_it_at(arr, index))
 
+#endif /*<< public `array_*(...)` */
+
 #include "../__implementation_config.h"
 #if USE_VI_LIB_IMPLEMENTATION
 #include <errno.h>
@@ -256,40 +270,46 @@ __array_insert(__array_info_t info, usize ins_pos,
 i32
 __array_ctor(__array_info_t info, usize capacity)
 {
+  __opaque_array_t *arr = info.array;
+
   assert(info.array);
   assert(info.entry_size);
 
-  memzero(info.array);
-
+  memzero(arr);
   if (!capacity)
     return 0;
 
-  info.array->data = reallocarray(nullptr, capacity, info.entry_size);
-  if (!info.array->data)
+  array_data(arr) = reallocarray(nullptr, capacity, info.entry_size);
+  if (!array_data(arr))
     return -errno;
 
-  info.array->capacity = capacity;
+  array_capacity(arr) = capacity;
   return 0;
 }
 
 void
-__array_clear(__array_info_t info, __dtor_t entry_dtor)
+__array_clear(__array_info_t info, opaque_dtor_fn entry_dtor)
+{
+  __opaque_array_t *arr = info.array;
+
+  assert(info.array);
+  assert(info.entry_size);
+
+  if (entry_dtor && array_size(arr) && array_data(arr))
+    for (usize i = 0; i < array_size(arr); ++i)
+      entry_dtor(&as_bytes(array_data(arr))[info.entry_size * i]);
+
+  array_size(arr) = 0;
+}
+
+void
+__array_dtor(__array_info_t info, opaque_dtor_fn entry_dtor)
 {
   assert(info.array);
   assert(info.entry_size);
 
-  if (entry_dtor && info.array->size && info.array->data)
-    for (usize i = 0; i < info.array->size; ++i)
-      entry_dtor(&as_bytes(info.array->data)[info.entry_size * i]);
-
-  info.array->size = 0;
-}
-
-void
-__array_dtor(__array_info_t info, __dtor_t entry_dtor)
-{
   __array_clear(info, entry_dtor);
-  setfree(info.array->data);
+  setfree(array_data(info.array));
   memzero(info.array);
 }
 
@@ -297,6 +317,7 @@ i32
 __array_insert(__array_info_t info, usize ins_pos,
                void const *ins_data, usize ins_size)
 {
+  __opaque_array_t *arr      = info.array;
   type_of(memmove) *shift_op = memmove;
   usize             new_size, new_capacity;
   void             *dst_data;
@@ -310,7 +331,7 @@ __array_insert(__array_info_t info, usize ins_pos,
     return 0;
 
   rc = compute_growth_pow2(info.entry_size,
-                           info.array->size, info.array->capacity,
+                           array_size(arr), array_capacity(arr),
                            ins_size, &new_size, &new_capacity);
   if (rc < 0)
     return rc;
@@ -322,16 +343,16 @@ __array_insert(__array_info_t info, usize ins_pos,
 
     shift_op = memcpy;
   } else {
-    dst_data = info.array->data;
+    dst_data = array_data(arr);
   }
 
-  ins_pos = min(ins_pos, info.array->size);
+  ins_pos = min(ins_pos, array_size(arr));
 
   /* shift overlapping entries */
-  if (ins_pos < info.array->size) {
-    shift_op(&as_bytes(dst_data)         [info.entry_size * (ins_pos + ins_size)],
-             &as_bytes(info.array->data) [info.entry_size * (ins_pos)],
-                                          info.entry_size * (info.array->size - ins_pos));
+  if (ins_pos < array_size(arr)) {
+    shift_op(&as_bytes(dst_data)        [info.entry_size * (ins_pos + ins_size)],
+             &as_bytes(array_data(arr)) [info.entry_size * (ins_pos)],
+                                         info.entry_size * (array_size(arr) - ins_pos));
   }
 
   /* copy new entries */
@@ -339,20 +360,20 @@ __array_insert(__array_info_t info, usize ins_pos,
          &as_bytes(ins_data) [info.entry_size * (0)],
                               info.entry_size * (ins_size));
 
-  if (dst_data != info.array->data) {
+  if (dst_data != array_data(arr)) {
     /* copy old entries in the front on reallocation */
     if (ins_pos > 0) {
-      memcpy(&as_bytes(dst_data)         [info.entry_size * (0)],
-             &as_bytes(info.array->data) [info.entry_size * (0)],
-                                          info.entry_size * (ins_pos));
+      memcpy(&as_bytes(dst_data)        [info.entry_size * (0)],
+             &as_bytes(array_data(arr)) [info.entry_size * (0)],
+                                         info.entry_size * (ins_pos));
     }
 
-    free(info.array->data);
-    info.array->data     = dst_data;
-    info.array->capacity = new_capacity;
+    free(array_data(arr));
+    array_data(arr)     = dst_data;
+    array_capacity(arr) = new_capacity;
   }
 
-  info.array->size = new_size;
+  array_size(arr) = new_size;
   return 0;
 }
 

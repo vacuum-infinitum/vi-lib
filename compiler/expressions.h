@@ -10,16 +10,9 @@
 #include "size_of.h"
 #include "assert.h"
 
-#define zero_v(T)    ((T) 0)
-#define one_v(T)     ((T) 1)
-#define pos0_v(T)    ((T)+0)
-#define neg0_v(T)    ((T)-0)
-#define pos1_v(T)    ((T)+1)
-#define neg1_v(T)    ((T)-1)
-#define null_v(T)    zero_v(T *)
-#define flag_v(T, v) (one_v(T) << (v))
-
-#define noop()       zero_v(void)
+#define zero_v(T) ((T)(0))
+#define null_v(T) zero_v(T *)
+#define noop()    zero_v(void)
 
 /* https://en.cppreference.com/w/c/language/compound_literal.html */
 #define make_v(T, init_list...) (T){ init_list }
@@ -38,10 +31,10 @@
 
 
 #define constexpr_switch(expr, ...) \
-  _Generic(&make_v0(char[1 + (INT_MAX / 2) + (expr)]), __VA_ARGS__)
+  _Generic(&make_v0(char[1 + (__INT_MAX__ / 2) + ((int)(expr))]), __VA_ARGS__)
 
 #define constexpr_case(expr, ...) \
-  char (*)[1 + (INT_MAX / 2) + (expr)]
+  char (*)[1 + (__INT_MAX__ / 2) + (expr)]
 
 #if __has_builtin(__builtin_choose_expr)
 #define constexpr_if(cond, __then, __else) \
@@ -57,9 +50,9 @@
 #define is_constexpr(expr) \
   __builtin_constant_p((expr))
 #else
-#define is_constexpr(expr)                                       \
-  _Generic((1 ? ((void *)((long)(expr) * 0l)) : &make_v0(char)), \
-           char *: 1,                                            \
+#define is_constexpr(expr)                                        \
+  _Generic((1 ? as_opaque(((long)(expr)) * 0l) : &make_v0(char)), \
+           char *: 1,                                             \
            void *: 0)
 #endif
 

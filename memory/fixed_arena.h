@@ -37,6 +37,9 @@ struct __fixed_arena_section {
 #define __fixed_arena_section_sentinel() \
   { nullptr, 0 }
 
+#define fixed_arena_section(__pptr, __size) \
+  { (__pptr), (__size) }
+
 struct __fixed_arena_section_group {
   usize                        const         type_size;
   usize                        const         alignment;
@@ -45,12 +48,6 @@ struct __fixed_arena_section_group {
 
 #define __fixed_arena_section_group_sentinel() \
   { 0, 0, nullptr }
-
-__nodiscard void *
-__fixed_arena_malloc(struct __fixed_arena_section_group const * const groups);
-
-#define fixed_arena_section(__pptr, __size) \
-  { (__pptr), (__size) }
 
 #define fixed_arena_group_custom(__type_size, __alignment, __sections...) \
   {                                                                       \
@@ -65,12 +62,30 @@ __fixed_arena_malloc(struct __fixed_arena_section_group const * const groups);
 #define fixed_arena_group(T, __sections...) \
   fixed_arena_group_custom(size_of(T), align_of(T), __sections)
 
-#define fixed_arena_malloc(__groups...)             \
-  __fixed_arena_malloc(                             \
-    (struct __fixed_arena_section_group const []) { \
-      __groups,                                     \
-      __fixed_arena_section_group_sentinel(),       \
+__nodiscard void *
+__fixed_arena_alloc(usize *out_size, bool zero,
+                    struct __fixed_arena_section_group const * const groups);
+
+
+#define fixed_arena_malloc_n(out_size, __groups...)   \
+  __fixed_arena_alloc((out_size), false,              \
+    (struct __fixed_arena_section_group const []) {   \
+      __groups,                                       \
+      __fixed_arena_section_group_sentinel(),         \
     })
+
+#define fixed_arena_calloc_n(out_size, __groups...)   \
+  __fixed_arena_alloc((out_size), true,               \
+    (struct __fixed_arena_section_group const []) {   \
+      __groups,                                       \
+      __fixed_arena_section_group_sentinel(),         \
+    })
+
+#define fixed_arena_malloc(__groups...) \
+  fixed_arena_malloc_n(nullptr, __groups)
+
+#define fixed_arena_calloc(__groups...) \
+  fixed_arena_calloc_n(nullptr, __groups)
 
 #include "../__implementation_config.h"
 #if USE_VI_LIB_IMPLEMENTATION
@@ -78,7 +93,8 @@ __fixed_arena_malloc(struct __fixed_arena_section_group const * const groups);
 #include <string.h>
 
 void *
-__fixed_arena_malloc(struct __fixed_arena_section_group const * const groups)
+__fixed_arena_alloc(usize *out_size, bool zero,
+                    struct __fixed_arena_section_group const * const groups)
 {
   struct __fixed_arena_section_group const *g;
   struct __fixed_arena_section       const *s;
@@ -104,15 +120,22 @@ __fixed_arena_malloc(struct __fixed_arena_section_group const * const groups)
   if (size == 0)
     return nullptr;
 
-  data = malloc(size);
+  /* Prefer `calloc()` over `malloc()` + `memset()` when zeroing: for large
+     allocations backed by anonymous `mmap()` pages, `calloc()` knows the kernel
+     already provides demand-zeroed pages and skips eager `memset()`, avoiding
+     upfront page faults and double-zeroing. */
+  data = zero ? calloc(1, size) : malloc(size);
   if (!data)
     return nullptr;
+
+  if (out_size)
+    *out_size = size;
 
   p = data;
   for (g = groups; g->sections != nullptr; ++g) {
     p = align_ptr(p, g->alignment);
     for (s = g->sections; s->pptr != nullptr; ++s) {
-      void *s_ptr = (s->size > 0) ? (void *)(p) : nullptr;
+      void *s_ptr = (s->size > 0) ? as_opaque(p) : nullptr;
       memcpy(s->pptr, &s_ptr, size_of(s_ptr));
       p += g->type_size * s->size;
     }

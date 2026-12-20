@@ -72,8 +72,8 @@ __embedded_tests_processor()
     if (source_location_len > source_location_len_max)
       source_location_len_max = source_location_len;
   }
-  function_name_len_max   = max(function_name_len_max,   (i32)(static_strlen("Test Function")));
-  source_location_len_max = max(source_location_len_max, (i32)(static_strlen("Source Location")));
+  function_name_len_max   = max(function_name_len_max,   as_i32(static_strlen("Test Function")));
+  source_location_len_max = max(source_location_len_max, as_i32(static_strlen("Source Location")));
   module_pad_len          = n_len_max + function_name_len_max + source_location_len_max - module_len_max + 5;
 
   fprintf(stderr, "embedded tests...\n");

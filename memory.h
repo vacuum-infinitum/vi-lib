@@ -10,8 +10,8 @@
 #include <stdlib.h>
 #include <memory.h>
 
-#define malloc_n_v(T, n)  ((T *)(malloc(size_of(T) * (usize)(n))))
-#define calloc_n_v(T, n)  ((T *)(calloc((usize)(n),  size_of(T))))
+#define malloc_n_v(T, n)  as(T *, reallocarray(nullptr, as_usize(n), size_of(T)))
+#define calloc_n_v(T, n)  as(T *, calloc(as_usize(n), size_of(T)))
 #define malloc_v(T)       malloc_n_v(T, 1)
 #define calloc_v(T)       calloc_n_v(T, 1)
 
@@ -54,19 +54,23 @@
 #define make_alloc_v(T, init_list...)    _make_alloc_v(UNISYM, T, init_list)
 #define make_alloc_at(ppx, init_list...) _make_alloc_at(UNISYM, ppx, init_list)
 
+#define _setfree(__ppx, ppx)           \
+({                                     \
+  __auto __ppx = (ppx);                \
+  assert(__ppx != nullptr);            \
+  (likely(*__ppx != nullptr))          \
+    ? (free(*__ppx), *__ppx = nullptr) \
+    : (*__ppx);                        \
+})
 
-#define memzero(x)      memset((x), 0, size_of_data_at(x))
-#define memzero_n(x, n) memset((x), 0, size_of(0[x]) * (usize)(n))
+#define setfree(px) \
+  _setfree(UNISYM, &(px))
+
+#define memzero(x)          memset((x), 0, size_of_data_at(x))
+#define memzero_n(x, n)     memset((x), 0, size_of(0[x]) * as_usize(n))
 
 #define mem_eq(m1, m2)      (0 == memcmp(m1, m2, size_of_data_at(m1)))
-#define mem_eq_n(m1, m2, n) (0 == memcmp(m1, m2, size_of(0[m1]) * (usize)(n)))
-
-/* wrapper for `free()`
-   that checks `x` before the call, and sets it to `nullptr` after */
-#define setfree(x)             \
-  (likely(x != nullptr)        \
-    ? (free(x), (x) = nullptr) \
-    : (x))
+#define mem_eq_n(m1, m2, n) (0 == memcmp(m1, m2, size_of(0[m1]) * as_usize(n)))
 
 __nodiscard void *
 memdup(void const *src, usize size);
