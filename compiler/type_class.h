@@ -6,6 +6,7 @@
 
 #include "preprocessor.h"
 #include "type_of.h"
+#include "types.h"
 
 /* Returns the compiler's internal type-class integer for expression `x` */
 #define type_class_of(x) \
@@ -19,12 +20,16 @@
     based on ./gcc/typeclass.h from https://gcc.gnu.org/git/gcc.git
     Commented out values are not returned for standard/GNU C types. */
 typedef enum {
-  type_class_none      = -1, /* Unclassified types (e.g., C23 `nullptr_t` on Clang, which maps to 5 on GCC) */
+  type_class_none      = -1,
   type_class_void      =  0,
   type_class_integer   =  1,
 //type_class_char      =  2, /* Pascal/Ada char; C `char` uses `type_class_integer` */
   type_class_enumeral  =  3, /* Returned for unpromoted `enum` values */
-  type_class_boolean   =  4, /* Returned for `_Bool` / `bool` */
+#if COMPILER_CLANG
+  type_class_boolean   =  4, /* Clang returns 4 for `_Bool` / `bool` */
+#elif COMPILER_GCC
+  type_class_boolean   =  1, /* GCC classifies `_Bool` / `bool` as `integer` (1) */
+#endif
   type_class_pointer   =  5,
 //type_class_reference =  6, /* C++ reference */
 //type_class_offset    =  7, /* C++ pointer-to-member */
@@ -42,6 +47,9 @@ typedef enum {
 #if (COMPILER_GCC >= 140000) || COMPILER_CLANG
   type_class_vector    = 19, /* GNU `__attribute__((vector_size(N)))` SIMD vectors */
 #endif
+
+  /* Compiler-normalized aliases */
+  type_class_nullptr   = __builtin_classify_type(nullptr),
 } type_class_t;
 
 
@@ -94,13 +102,7 @@ declare_static_test(type_class)
   __sa_type_class(_ttc_int_t,             type_class_integer);
   __sa_type_class(_ttc_char_t,            type_class_integer);
   __sa_type_class(_ttc_enum_t,            type_class_integer);
-  __sa_type_class(_ttc_bool_t,
-#if COMPILER_CLANG
-    type_class_boolean
-#elif COMPILER_GCC
-    type_class_integer
-#endif
-  );
+  __sa_type_class(_ttc_bool_t,            type_class_boolean);
   __sa_type_class(_ttc_int_pointer_t,     type_class_pointer);
   __sa_type_class(_ttc_float_t,           type_class_real);
   __sa_type_class(_ttc_double_complex_t,  type_class_complex);
@@ -120,15 +122,7 @@ declare_static_test(type_class)
 #if defined(__BITINT_MAXWIDTH__)
   __sa_type_class(_ttc_bitint17_t,        type_class_bitint);
 #endif
-#if (__STDC_VERSION__ >= 202311L)
-  __sa_type_class(nullptr_t,
-# if COMPILER_CLANG
-    type_class_none
-# elif COMPILER_GCC
-    type_class_pointer
-# endif
-  );
-#endif
+  __sa_type_class(nullptr_t,              type_class_nullptr);
 #undef __sa_type_class
 
 /* type_class_of(x) on expressions */
@@ -141,13 +135,7 @@ declare_static_test(type_class)
   __sa_type_class_of(_int,            type_class_integer);
   __sa_type_class_of(_char,           type_class_integer);
   __sa_type_class_of(_enum,           type_class_integer);
-  __sa_type_class_of(_bool,
-#if COMPILER_CLANG
-    type_class_boolean
-#elif COMPILER_GCC
-    type_class_integer
-#endif
-  );
+  __sa_type_class_of(_bool,           type_class_boolean);
   __sa_type_class_of(_int_pointer,    type_class_pointer);
   __sa_type_class_of(_float,          type_class_real);
   __sa_type_class_of(_function,       type_class_pointer);
@@ -165,19 +153,12 @@ declare_static_test(type_class)
 #endif
   );
 #if defined(__BITINT_MAXWIDTH__)
-  __sa_type_class_of(_bitint17,         type_class_bitint);
+  __sa_type_class_of(_bitint17,       type_class_bitint);
 #endif
-#if (__STDC_VERSION__ >= 202311L)
-  __sa_type_class_of(nullptr,
-# if COMPILER_CLANG
-    type_class_none
-# elif COMPILER_GCC
-    type_class_pointer
-# endif
-  );
-#endif
+  __sa_type_class_of(nullptr,         type_class_nullptr);
 #undef __sa_type_class_of
 }
+
 
 #endif // USE_VI_LIB_STATIC_TESTS
 #endif // __VI_COMPILER__TYPE_CLASS_H

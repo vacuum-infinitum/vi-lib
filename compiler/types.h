@@ -4,34 +4,32 @@
 #ifndef __VI_COMPILER__TYPES_H
 #define __VI_COMPILER__TYPES_H
 
-#if (__STDC_VERSION__ <= 201710L)
-# define __vi_need_bool
-# ifndef nullptr
-#  define __vi_need_nullptr
-# endif
-#endif
-
 #include "type_of.h"
 
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
 
-#ifdef __vi_need_bool
-#undef __vi_need_bool
+/* C23 keywords & standard library types compatibility for C17 (`< 202311L`):
+   - `bool`, `true`, `false` are native keywords in C23, requiring `<stdbool.h>`
+     in earlier standards.
+   - `nullptr_t` is provided by `<stddef.h>` in C23, whereas Clang and GCC < 13
+     omit it in `< C23` modes. GCC 13-15 (`[13.0, 16.0)`) prematurely exposed
+     `typedef typeof(nullptr) nullptr_t` in `<stddef.h>` under `-std=gnu17`,
+     causing `-Wshadow` redefinition errors if defined unconditionally, before
+     GCC 16+ reverted `<stddef.h>` in `< C23` to match Clang.
+   - Defining `nullptr` as `((nullptr_t)0)` after `nullptr_t` is resolved ensures
+     `nullptr` and `nullptr_t` share the exact same underlying type and
+     type class across all compilers and standards. */
+#if (__STDC_VERSION__ < 202311L)
 # include <stdbool.h>
-#endif
-
-#ifdef __vi_need_nullptr
-#undef __vi_need_nullptr
-# if !defined(nullptr)
-#  define nullptr NULL
+# if COMPILER_CLANG || (COMPILER_GCC && ((COMPILER_GCC < 130000) || (COMPILER_GCC >= 160000)))
+typedef typeof((void *)0) nullptr_t;
 # endif
-# if !(COMPILER_GCC >= 130000) && !(COMPILER_CLANG >= 160000)
-typedef type_of(nullptr) nullptr_t;
+# ifndef nullptr
+#  define nullptr ((nullptr_t)0)
 # endif
 #endif
-
 
 typedef uint8_t           u8;
 typedef uint16_t          u16;

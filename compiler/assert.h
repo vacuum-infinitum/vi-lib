@@ -30,9 +30,6 @@
 
 
 #define constexpr_assert(condition, message) \
-  ((int)(0 * size_of(struct { \
-    static_assert((condition), "" message); \
-    int satisfy_pedantic_struct; \
-  })))
+  ((int)(0 * sizeof(char[(condition) ? 1 : -1])))
 
 #endif // __VI_COMPILER__ASSERT_H
