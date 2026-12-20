@@ -26,7 +26,7 @@ pr_errln(char const * restrict format, ...)
   __format_printf(1, 2);
 
 
-#include "__implementation_config.h"
+#include "__implementation/config.h"
 #if USE_VI_LIB_IMPLEMENTATION
 #include "utility/string_builder.h"
 

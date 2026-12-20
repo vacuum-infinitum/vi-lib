@@ -12,7 +12,7 @@
 #define __VI_LIB_H
 
 /* build & implementation configuration (always first) */
-#include "__implementation_config.h"
+#include "__implementation/config.h"
 
 /* compiler abstractions, types, traits & math primitives */
 #include "compiler.h"
@@ -32,6 +32,6 @@
 #include "print.h"
 
 /* embedded section-based unit test runner (always last) */
-#include "tests/embedded_tests_processor.h"
+#include "__implementation/embedded_tests_processor.h"
 
 #endif // __VI_LIB_H

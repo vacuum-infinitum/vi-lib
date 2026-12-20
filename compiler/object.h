@@ -23,11 +23,11 @@
 #define object_size_at(px) \
   size_of(constexpr_if(is_bounded_array(px), px, *(px)))
 
-#include "../__implementation_config.h"
-#if USE_VI_LIB_STATIC_TESTS
-#include "../tests/static_test.h"
+#include "../__implementation/config.h"
+#if USE_VI_LIB_IMPLEMENTATION_STATIC_TESTS
+#include "../__implementation/static_test.h"
 
-declare_static_test(object_size)
+declare_implementation_static_test(object_size)
 {
   typedef unsigned short                 _tos_primitive_t;
   typedef struct { _tos_primitive_t x;

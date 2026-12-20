@@ -96,9 +96,9 @@ md4_hash(u8 digest[static MD_DIGEST_SIZE],
 }
 
 
-#if USE_VI_LIB_IMPLEMENTATION_TESTS
+#if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 
-declare_implementation_test(md4_hash)
+declare_implementation_embedded_test(md4_hash)
 {
   md_digest_test md4_test_data[] = {
     make_md_digest_test(

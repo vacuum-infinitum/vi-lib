@@ -272,7 +272,7 @@ __array_insert(__array_info_t info, usize ins_pos,
 
 #endif /*<< public `array_*(...)` */
 
-#include "../__implementation_config.h"
+#include "../__implementation/config.h"
 #if USE_VI_LIB_IMPLEMENTATION
 #include <errno.h>
 

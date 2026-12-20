@@ -4,16 +4,19 @@
 #ifndef __VI_TESTS__STATIC_TEST_H
 #define __VI_TESTS__STATIC_TEST_H
 
-#include "../__implementation_config.h"
-#if USE_VI_LIB_STATIC_TESTS
+#include "../compiler/preprocessor.h"
 #include "../compiler/attributes.h"
-#include "../compiler/assert.h"
+#include "../compiler/assert.h"       /* static_assert */
 
-#define declare_static_test(test_name) \
+#define __static_test_fn_symbol(__module, __name, __id) \
+  PASTE(PASTE(PASTE(__module, _static_test_fn_), __name), PASTE(_, __id))
+
+#define __declare_static_test(__module, __name, __id) \
   __unused \
-  __attr_error("static test function '"#test_name"' must not be called") \
   static inline void \
-  __static_test_##test_name(void)
+  __static_test_fn_symbol(__module, __name, __id)(void)
 
-#endif // USE_VI_LIB_STATIC_TESTS
+#define declare_static_test(__module, __name) \
+  __declare_static_test(__module, __name, __COUNTER__)
+
 #endif // __VI_TESTS__STATIC_TEST_H

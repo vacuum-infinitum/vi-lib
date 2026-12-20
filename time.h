@@ -71,7 +71,7 @@ msleep(u32 tvu_ms);
 extern_inline i32
 ssleep(u32 tvu_s);
 
-#include "__implementation_config.h"
+#include "__implementation/config.h"
 #if USE_VI_LIB_IMPLEMENTATION
 #include <unistd.h>
 #include <errno.h>

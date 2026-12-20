@@ -33,4 +33,4 @@ exec docker run --rm \
   -v "${_repo_dir}:/src:ro" \
   -w /src \
   "${_image}" \
-  ./tests/__self/run.sh "${_pass_args[@]}"
+  ./__implementation/selftest/run.sh "${_pass_args[@]}"

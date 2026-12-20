@@ -33,4 +33,6 @@
 
 #define UNISYM          UNIQUE(symbol)
 
+#define MANGLE(name)    __UNIQUE(name)
+
 #endif // __VI_COMPILER__PREPROCESSOR_H

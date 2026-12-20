@@ -169,15 +169,14 @@ else
 fi
 
 printf "=> summary\n"
-printf "=> %-4s : %-5s | %-5s | %s\n" "STAT" "CC" "STD" "MODE"
-printf "=> %s\n" "-----------------------------"
+printf "=> %-4s | %-5s | %-5s | %s\n" "STAT" "CC" "STD" "MODE"
 for _row in "${_rows[@]}"; do
   _stat="${_row%%:*}"
   _label="${_row#*:}"
   case "${_stat}" in
-    PASS) printf "=> %s%-4s%s : %s\n" "${_cg}" "${_stat}" "${_c0}" "${_label}" ;;
-    SKIP) printf "=> %s%-4s%s : %s\n" "${_cy}" "${_stat}" "${_c0}" "${_label}" ;;
-    FAIL) printf "=> %s%-4s%s : %s\n" "${_cr}" "${_stat}" "${_c0}" "${_label}" >&2 ;;
+    PASS) printf "=> %s%-4s%s | %s\n" "${_cg}" "${_stat}" "${_c0}" "${_label}"     ;;
+    SKIP) printf "=> %s%-4s%s | %s\n" "${_cy}" "${_stat}" "${_c0}" "${_label}"     ;;
+    FAIL) printf "=> %s%-4s%s | %s\n" "${_cr}" "${_stat}" "${_c0}" "${_label}" >&2 ;;
   esac
 done
 

@@ -87,7 +87,7 @@ __fixed_arena_alloc(usize *out_size, bool zero,
 #define fixed_arena_calloc(__groups...) \
   fixed_arena_calloc_n(nullptr, __groups)
 
-#include "../__implementation_config.h"
+#include "../__implementation/config.h"
 #if USE_VI_LIB_IMPLEMENTATION
 #include <stdlib.h>
 #include <string.h>
@@ -153,10 +153,10 @@ __fixed_arena_alloc(usize *out_size, bool zero,
   return data;
 }
 
-#if USE_VI_LIB_IMPLEMENTATION_TESTS
-#include "../tests/implementation_test.h"
+#if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
+#include "../__implementation/embedded_test.h"
 
-declare_implementation_test(fixed_arena)
+declare_implementation_embedded_test(fixed_arena)
 {
   void *arena = nullptr;
   u8   *bytes = (u8  *)0x1;

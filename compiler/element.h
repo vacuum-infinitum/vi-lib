@@ -24,12 +24,12 @@
 #define element_size_of(x) \
   element_size_v(type_of(x))
 
-#include "../__implementation_config.h"
-#if USE_VI_LIB_STATIC_TESTS
-#include "../tests/static_test.h"
+#include "../__implementation/config.h"
+#if USE_VI_LIB_IMPLEMENTATION_STATIC_TESTS
+#include "../__implementation/static_test.h"
 #include "type_traits.h"
 
-declare_static_test(element)
+declare_implementation_static_test(element)
 {
   typedef unsigned short                _te_primitive_t;
   typedef struct { _te_primitive_t x;

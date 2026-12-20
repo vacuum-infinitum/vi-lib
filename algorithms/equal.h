@@ -76,9 +76,9 @@
                        UNISYM, b2, UNISYM, e2)
 
 
-#if USE_VI_LIB_IMPLEMENTATION_TESTS
+#if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 
-declare_implementation_test(alg_equal)
+declare_implementation_embedded_test(alg_equal)
 {
   __test_alg_obj set1[] = { {1}, {2}, {1}, {2}, {1} };
   __test_alg_obj set2[] = { {1}, {2}, {1}, {2}, {1} };

@@ -39,7 +39,7 @@ compute_growth_pow2(
   usize sizeof1, usize  old_cnt, usize  old_cap,
   usize ext_cnt, usize *new_cnt, usize *new_cap);
 
-#include "../__implementation_config.h"
+#include "../__implementation/config.h"
 #if USE_VI_LIB_IMPLEMENTATION
 #include <errno.h>
 
@@ -246,11 +246,10 @@ compute_growth_pow2(
 }
 
 
-#if USE_VI_LIB_IMPLEMENTATION_TESTS
-#include "../tests/implementation_test.h"
+#if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
+#include "../__implementation/embedded_test.h"
 
-
-declare_implementation_test(compute_growth_exact)
+declare_implementation_embedded_test(compute_growth_exact)
 {
   usize new_cnt, new_cap;
   i32   rc;
@@ -278,7 +277,7 @@ declare_implementation_test(compute_growth_exact)
   expect_eq(rc, -EOVERFLOW);
 }
 
-declare_implementation_test(compute_growth_linear_bytes)
+declare_implementation_embedded_test(compute_growth_linear_bytes)
 {
   usize new_cnt, new_cap;
   i32   rc;
@@ -332,7 +331,7 @@ declare_implementation_test(compute_growth_linear_bytes)
   expect_eq(new_cap, 4096u);
 }
 
-declare_implementation_test(compute_growth_factor)
+declare_implementation_embedded_test(compute_growth_factor)
 {
   usize new_cnt, new_cap;
   i32   rc;
@@ -381,7 +380,7 @@ declare_implementation_test(compute_growth_factor)
   expect_eq(new_cap, 12u);
 }
 
-declare_implementation_test(compute_growth_pow2)
+declare_implementation_embedded_test(compute_growth_pow2)
 {
   usize new_cnt, new_cap;
   i32   rc;

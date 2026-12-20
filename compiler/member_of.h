@@ -52,11 +52,11 @@
       as(T       *, _container_of(UNISYM, ptr, T, member)))
 
 
-#include "../__implementation_config.h"
-#if USE_VI_LIB_STATIC_TESTS
-#include "../tests/static_test.h"
+#include "../__implementation/config.h"
+#if USE_VI_LIB_IMPLEMENTATION_STATIC_TESTS
+#include "../__implementation/static_test.h"
 
-declare_static_test(member_of)
+declare_implementation_static_test(member_of)
 {
   typedef struct {
     u8  first;

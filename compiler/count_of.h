@@ -20,11 +20,11 @@
   ((size_of(x) / size_of(*(x))) + __enforce_bounded_array(x))
 #endif
 
-#include "../__implementation_config.h"
-#if USE_VI_LIB_STATIC_TESTS
-#include "../tests/static_test.h"
+#include "../__implementation/config.h"
+#if USE_VI_LIB_IMPLEMENTATION_STATIC_TESTS
+#include "../__implementation/static_test.h"
 
-declare_static_test(count_of)
+declare_implementation_static_test(count_of)
 {
   typedef unsigned short                 _tco_primitive_t;
   typedef struct { _tco_primitive_t x;

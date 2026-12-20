@@ -85,7 +85,6 @@
 # endif
 #endif
 
-
 /* diagnostic & meta attributes (`__attr_` prefix) */
 
 #ifndef __attr_const
@@ -144,6 +143,14 @@
 
 #ifndef __used
 #define __used                          __attribute__((__used__))
+#endif
+
+#ifndef __retain
+# if __has_attribute(__retain__)
+#  define __retain                      __attribute__((__retain__))
+# else
+#  define __retain
+# endif
 #endif
 
 #ifndef __unused

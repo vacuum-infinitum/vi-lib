@@ -100,11 +100,11 @@
   make_signed_type(type_of(x))
 
 
-#include "../__implementation_config.h"
-#if USE_VI_LIB_STATIC_TESTS
-#include "../tests/static_test.h"
+#include "../__implementation/config.h"
+#if USE_VI_LIB_IMPLEMENTATION_STATIC_TESTS
+#include "../__implementation/static_test.h"
 
-declare_static_test(decay_type)
+declare_implementation_static_test(decay_type)
 {
   unsigned char            v                 = {0};
   type_of(v) const         vc                = {0};
@@ -176,7 +176,7 @@ declare_static_test(decay_type)
 #undef __sa_decay_type_of
 }
 
-declare_static_test(make_unsigned_signed_type_of)
+declare_implementation_static_test(make_unsigned_signed_type_of)
 {
   bool                     _b    = {0};
   char                     _c    = {0};

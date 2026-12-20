@@ -38,9 +38,9 @@
   __alg_once_for_each_n(x_i, b, UNISYM, n, expr)
 
 
-#if USE_VI_LIB_IMPLEMENTATION_TESTS
+#if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 
-declare_implementation_test(alg_for_each)
+declare_implementation_embedded_test(alg_for_each)
 {
   __test_alg_obj  set[] = { {1}, {2}, {3}, {4}, {5} };
   __test_alg_obj *b = set;

@@ -112,7 +112,7 @@ str_alg_rfind_not_of(char const *b1, char const *e1,
 #define str_range_pr_arg(b, e) as_i32(it_distance(b, e)), ((char const *)(b))
 
 
-#include "__implementation_config.h"
+#include "__implementation/config.h"
 #if USE_VI_LIB_IMPLEMENTATION
 #include <stdlib.h>
 #include <stdio.h>

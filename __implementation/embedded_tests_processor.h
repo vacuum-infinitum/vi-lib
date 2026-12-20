@@ -4,7 +4,7 @@
 #ifndef __VI_TESTS__EMBEDDED_TESTS_PROCESSOR_H
 #define __VI_TESTS__EMBEDDED_TESTS_PROCESSOR_H
 
-#include "../__implementation_config.h"
+#include "config.h"
 #if USE_VI_LIB_IMPLEMENTATION
 #include "embedded_test.h"
 #include "../string.h"

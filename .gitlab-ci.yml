@@ -19,9 +19,10 @@ test:
   image: debian:sid-slim
   rules:
     - changes:
-        - "**/*.{c,h}"
-        - tests/__self/run.sh
         - .gitlab-ci.yml
+        - __implementation/selftest/run.sh
+        - "**/*.{c,h}"
+        
   cache:
     key: "apt-toolchains"
     paths:
@@ -33,4 +34,4 @@ test:
         -o Dir::Cache::archives="${CI_PROJECT_DIR}/.apt-cache"
         gcc clang libc6-dev
   script:
-    - ./tests/__self/run.sh
+    - ./__implementation/selftest/run.sh

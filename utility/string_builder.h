@@ -61,7 +61,7 @@ sb_finalize(struct string_builder *sb);
 i32
 fwrite_sb(FILE *stream, struct string_builder *sb);
 
-#include "../__implementation_config.h"
+#include "../__implementation/config.h"
 #if USE_VI_LIB_IMPLEMENTATION
 #include <errno.h>
 #include <stdio_ext.h>
@@ -218,10 +218,10 @@ fwrite_sb(FILE *stream, struct string_builder *sb)
   return 0;
 }
 
-#if USE_VI_LIB_IMPLEMENTATION_TESTS
-#include "../tests/implementation_test.h"
+#if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
+#include "../__implementation/embedded_test.h"
 
-declare_implementation_test(string_builder)
+declare_implementation_embedded_test(string_builder)
 {
   struct string_builder  sb;
   struct string_view     sv;

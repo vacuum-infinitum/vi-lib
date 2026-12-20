@@ -41,7 +41,7 @@ from_xstring(
   u8          dst[static       restrict dst_size],
   char  const src[static const restrict dst_size * 2]);
 
-#include "../__implementation_config.h"
+#include "../__implementation/config.h"
 #if USE_VI_LIB_IMPLEMENTATION
 #include <ctype.h>
 
@@ -118,11 +118,10 @@ from_xstring(
   return true;
 }
 
+#if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
+#include "../__implementation/embedded_test.h"
 
-#if USE_VI_LIB_IMPLEMENTATION_TESTS
-#include "../tests/implementation_test.h"
-
-declare_implementation_test(to_xdigit)
+declare_implementation_embedded_test(to_xdigit)
 {
   expect_eq(to_xdigit1(0x0), '0');
   expect_eq(to_xdigit1(0x9), '9');
@@ -146,7 +145,7 @@ declare_implementation_test(to_xdigit)
   expect_mem_eq(buf, "ff");
 }
 
-declare_implementation_test(from_xdigit)
+declare_implementation_embedded_test(from_xdigit)
 {
   expect_eq(from_xdigit1('0'), 0x0u);
   expect_eq(from_xdigit1('9'), 0x9u);
@@ -162,7 +161,7 @@ declare_implementation_test(from_xdigit)
   expect_eq(from_xdigit2("FF"), 0xffu);
 }
 
-declare_implementation_test(to_xstring)
+declare_implementation_embedded_test(to_xstring)
 {
   u8   const src[]                     = { 0x00, 0x01, 0x7f, 0x80, 0xde, 0xad, 0xbe, 0xef, 0xff };
   char       dst[size_of(src) * 2 + 1] = {0};
@@ -178,7 +177,7 @@ declare_implementation_test(to_xstring)
   expect_eq(ch,   'Z');
 }
 
-declare_implementation_test(from_xstring)
+declare_implementation_embedded_test(from_xstring)
 {
   u8 const expected[]             = { 0x00, 0x01, 0x7f, 0x80, 0xde, 0xad, 0xbe, 0xef, 0xff };
   u8       dst[size_of(expected)] = {0};
@@ -210,7 +209,7 @@ declare_implementation_test(from_xstring)
   expect_eq(ch,   'Z');
 }
 
-declare_implementation_test(xstring_roundtrip)
+declare_implementation_embedded_test(xstring_roundtrip)
 {
   u8   src[256];
   u8   out[256]     = {0};
@@ -224,6 +223,6 @@ declare_implementation_test(xstring_roundtrip)
   expect_mem_eq(src, out);
 }
 
-#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #endif // USE_VI_LIB_IMPLEMENTATION
 #endif // __VI_UTILITY__XCONVERTER_H

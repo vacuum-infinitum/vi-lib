@@ -95,7 +95,7 @@ memdup(void const *src, usize size);
 void
 memswap(void *m1, void *m2, usize size);
 
-#include "__implementation_config.h"
+#include "__implementation/config.h"
 #if USE_VI_LIB_IMPLEMENTATION
 
 void *

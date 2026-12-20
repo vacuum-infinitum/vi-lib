@@ -135,9 +135,9 @@ md_hash(md_transform_fn transform, u8 digest[static MD_DIGEST_SIZE],
   md_ctx_fini(&ctx, digest);
 }
 
-#include "../../__implementation_config.h"
-#if USE_VI_LIB_IMPLEMENTATION_TESTS
-#include "../../tests/implementation_test.h"
+#include "../../__implementation/config.h"
+#if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
+#include "../../__implementation/embedded_test.h"
 
 typedef struct {
   char const *data;

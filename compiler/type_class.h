@@ -53,11 +53,11 @@ typedef enum {
 } type_class_t;
 
 
-#include "../__implementation_config.h"
-#if USE_VI_LIB_STATIC_TESTS
-#include "../tests/static_test.h"
+#include "../__implementation/config.h"
+#if USE_VI_LIB_IMPLEMENTATION_STATIC_TESTS
+#include "../__implementation/static_test.h"
 
-declare_static_test(type_class)
+declare_implementation_static_test(type_class)
 {
   typedef int                                  _ttc_int_t;
   typedef char                                 _ttc_char_t;

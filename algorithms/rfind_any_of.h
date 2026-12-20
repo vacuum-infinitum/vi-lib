@@ -58,9 +58,9 @@
   alg_rfind_any_of_eq(b1, e1, b2, e2, mem_eq)
 
 
-#if USE_VI_LIB_IMPLEMENTATION_TESTS
+#if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 
-declare_implementation_test(alg_rfind_any_of)
+declare_implementation_embedded_test(alg_rfind_any_of)
 {
   __test_alg_obj  set1[] = { {1}, {2}, {3}, {4}, {5},
                              {1}, {2}, {3}, {4}, {5},

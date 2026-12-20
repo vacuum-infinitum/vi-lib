@@ -73,9 +73,9 @@
   alg_rfind_eq(b, e, v, mem_eq)
 
 
-#if USE_VI_LIB_IMPLEMENTATION_TESTS
+#if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 
-declare_implementation_test(alg_rfind)
+declare_implementation_embedded_test(alg_rfind)
 {
   __test_alg_obj  set[] = { {1}, {2}, {3}, {4}, {5},
                             {1}, {2}, {3}, {4}, {5},

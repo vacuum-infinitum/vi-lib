@@ -41,9 +41,9 @@ do {                                      \
   it_advance_while(i, -1, bound, cond)
 
 
-#include "../__implementation_config.h"
-#if USE_VI_LIB_IMPLEMENTATION_TESTS
-#include "../tests/implementation_test.h"
+#include "../__implementation/config.h"
+#if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
+#include "../__implementation/embedded_test.h"
 
 typedef struct {
   i32 a;
