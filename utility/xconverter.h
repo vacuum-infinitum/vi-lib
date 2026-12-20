@@ -2,9 +2,26 @@
 #define __VI_LIB_UTILITY__XCONVERTER_H
 
 #include "../compiler.h"
+
+u8
+from_xdigit1(char const ch);
+
+u8
+from_xdigit2(char const chs[static const 2]);
+
+void
+to_xstring(size_t src_size, u8   const src[static const restrict src_size],
+                            char       dst[static       restrict src_size * 2]);
+
+bool
+from_xstring(size_t dst_size, u8         dst[static       restrict dst_size],
+                              char const src[static const restrict dst_size * 2]);
+
+#include "../__implementation_config.h"
+#if USE_VI_LIB_IMPLEMENTATION
 #include <ctype.h>
 
-static inline u8
+u8
 from_xdigit1(char const ch)
 {
   if (isdigit(ch))            return ch - '0';
@@ -13,14 +30,14 @@ from_xdigit1(char const ch)
   unreachable();
 }
 
-static inline u8
+u8
 from_xdigit2(char const chs[static const 2])
 {
   return (from_xdigit1(chs[0]) << 4)
        | (from_xdigit1(chs[1]) << 0);
 }
 
-static inline void
+void
 to_xstring(size_t src_size, u8   const src[static const restrict src_size],
                             char       dst[static       restrict src_size * 2])
 {
@@ -36,7 +53,7 @@ to_xstring(size_t src_size, u8   const src[static const restrict src_size],
   } while (++s_it < s_it_e);
 }
 
-static inline bool
+bool
 from_xstring(size_t dst_size, u8         dst[static       restrict dst_size],
                               char const src[static const restrict dst_size * 2])
 {
@@ -58,4 +75,5 @@ from_xstring(size_t dst_size, u8         dst[static       restrict dst_size],
   return true;
 }
 
+#endif // USE_VI_LIB_IMPLEMENTATION
 #endif // __VI_LIB_UTILITY__XCONVERTER_H

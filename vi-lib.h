@@ -20,6 +20,8 @@
 
 #include "print.h"
 
+#include "utility/xconverter.h"
+
 #include "tests/embedded_tests_processor.h"
 
 #endif // __VI_LIB_H
