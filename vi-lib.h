@@ -20,6 +20,6 @@
 
 #include "print.h"
 
-#include "tests/implementation_tests_processor.h"
+#include "tests/embedded_tests_processor.h"
 
 #endif // __VI_LIB_H
