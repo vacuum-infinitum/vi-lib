@@ -48,3 +48,15 @@ https://github.com/emincin/code/tree/main/c
 https://dev.to/pauljlucas
 https://dev.to/pauljlucas/generic-in-c-i48
 https://dev.to/pauljlucas/advanced-c-preprocessor-macros-for-a-type-safe-varargs-substitute-2aog
+
+## rdtsc
+
+https://www.felixcloutier.com/documents/gcc-asm.html
+https://www.felixcloutier.com/x86/cpuid
+https://www.felixcloutier.com/x86/rdtsc
+https://www.felixcloutier.com/x86/rdtscp
+https://www.felixcloutier.com/x86/lfence
+https://www.felixcloutier.com/x86/sfence
+https://www.felixcloutier.com/x86/mfence
+https://developers.redhat.com/blog/2016/03/11/practical-micro-benchmarking-with-ltrace-and-sched
+https://github.com/google/benchmark.git 
