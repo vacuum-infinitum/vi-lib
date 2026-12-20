@@ -64,7 +64,7 @@
 #define __span_entry_size(span)   size_of(__span_entry_at(span, 0))
 #define __span_bytesize(span)     (__span_size(span) * __span_entry_size(span))
 
-#define __span_it_at(span, i)     &__span_entry_at(span, i)
+#define __span_it_at(span, i)     (__span_data(span) ? &__span_entry_at(span, i) : nullptr)
 #define __span_it_begin(span)     __span_it_at(span, 0)
 #define __span_it_end(span)       __span_it_at(span, __span_size(span))
 #define __span_it_penult(span)    __span_it_at(span, __span_size(span) - 1)
@@ -98,24 +98,33 @@ do {                              \
   __span_it_at(__span, __i);           \
 }))
 
-#define _span_last(__span, span) \
-  _span_at(__span, UNISYM, span, __span_size(__span) - 1)
+#define _span_last(__span, span)         \
+({                                       \
+  __auto __span = (span);                \
+  assert(__span_size(__span) > 0);       \
+  __span_entry_at(__span,                \
+    __span_size(__span) - 1);            \
+})
 
 #define _span_it_at(__span, __i, span, i) \
 ({                                        \
   __auto __span = (span);                 \
   usize  __i    = (i);                    \
   assert(__i <= __span_size(__span));     \
-  __span_data(__span)                     \
-    ? __span_it_at(__span, __i)           \
-    : nullptr;                            \
+  __span_it_at(__span, __i);              \
 })
 
 #define _span_it_end(__span, span) \
   _span_it_at(__span, UNISYM, span, __span_size(__span))
 
-#define _span_it_penult(__span, span) \
-  _span_it_at(__span, UNISYM, span, __span_size(__span) - 1)
+#define _span_it_penult(__span, span)    \
+({                                       \
+  __auto __span = (span);                \
+  assert(__span_size(__span) > 0);       \
+  (__span_size(__span) > 0)              \
+    ? __span_it_penult(__span)           \
+    : nullptr;                           \
+})
 
 #define _span_it_index(__span, __it, span, it)      \
 ({                                                  \
@@ -222,13 +231,13 @@ do {                                              \
   __span_rclip(__span, __count);                  \
 } while (0)
 
-#define _span_clip(__span, __count, span, count) \
-do {                                             \
-  __auto __span  = (span);                       \
-  usize  __count = (count);                      \
-  assert(__count * 2 <= __span_size(__span));    \
-  __span_lclip(__span, __count);                 \
-  __span_rclip(__span, __count);                 \
+#define _span_clip(__span, __count, span, count)    \
+do {                                                \
+  __auto __span  = (span);                          \
+  usize  __count = (count);                         \
+  assert(__count <= __span_size(__span) / 2);       \
+  __span_lclip(__span, __count);                    \
+  __span_rclip(__span, __count);                    \
 } while (0)
 
 #define _span_lclip_while(__span, span, x_i, cond) \
@@ -321,7 +330,7 @@ struct_span(u8_span,       u8);
        (entry) = span_it_begin(span);     \
        (index) < span_size(span);         \
        (index)++,                         \
-       (entry) = span_it_at(span, index))
+       (entry)++)
 
 #endif /*<< public `span_*(...)` */
 #endif // __VI_CONTAINERS__SPAN_H

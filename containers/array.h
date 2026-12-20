@@ -77,7 +77,7 @@
 #define __array_entry_dtor(arr)   dtor_fn_type(__array_entry_type(arr))
 #define __array_bytesize(arr)     (__array_size(arr) * __array_entry_size(arr))
 
-#define __array_it_at(arr, i)     &__array_entry_at(arr, i)
+#define __array_it_at(arr, i)     (__array_data(arr) ? &__array_entry_at(arr, i) : nullptr)
 #define __array_it_begin(arr)     __array_it_at(arr, 0)
 #define __array_it_end(arr)       __array_it_at(arr, __array_size(arr))
 #define __array_it_penult(arr)    __array_it_at(arr, __array_size(arr) - 1)
@@ -126,24 +126,33 @@ __array_insert(__array_info_t info, usize ins_pos,
   __array_it_at(__arr, __i);          \
 }))
 
-#define _array_last(__arr, arr) \
-  _array_at(__arr, UNISYM, arr, __array_size(__arr) - 1)
+#define _array_last(__arr, arr)         \
+({                                      \
+  __auto __arr = (arr);                 \
+  assert(__array_size(__arr) > 0);      \
+  __array_entry_at(__arr,               \
+    __array_size(__arr) - 1);           \
+})
 
 #define _array_it_at(__arr, __i, arr, i) \
 ({                                       \
   __auto __arr = (arr);                  \
   usize  __i   = (i);                    \
   assert(__i <= __array_size(__arr));    \
-  __array_data(__arr)                    \
-    ? __array_it_at(__arr, __i)          \
-    : nullptr;                           \
+  __array_it_at(__arr, __i);             \
 })
 
 #define _array_it_end(__arr, arr) \
   _array_it_at(__arr, UNISYM, arr, __array_size(__arr))
 
-#define _array_it_penult(__arr, arr) \
-  _array_it_at(__arr, UNISYM, arr, __array_size(__arr) - 1)
+#define _array_it_penult(__arr, arr)    \
+({                                      \
+  __auto __arr = (arr);                 \
+  assert(__array_size(__arr) > 0);      \
+  (__array_size(__arr) > 0)             \
+    ? __array_it_penult(__arr)          \
+    : nullptr;                          \
+})
 
 #define _array_it_index(__arr, __it, arr, it)     \
 ({                                                \
@@ -259,7 +268,7 @@ __array_insert(__array_info_t info, usize ins_pos,
        (entry) = array_it_begin(arr);     \
        (index) < array_size(arr);         \
        (index)++,                         \
-       (entry) = array_it_at(arr, index))
+       (entry)++)
 
 #endif /*<< public `array_*(...)` */
 

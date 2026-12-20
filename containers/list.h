@@ -211,7 +211,7 @@ __list_extract_next(struct __list_node *head)
     };                                    \
     struct {                              \
       TEntry *__entry_type_holder;        \
-      void   *__padding;                  \
+      void   *__entry_type_padding;       \
     };                                    \
   }; }
 
@@ -237,7 +237,7 @@ __list_extract_next(struct __list_node *head)
 
 #define __list_entry_get_m(dir, entry, member)          \
   __to_list_entry(__list_entry_get(dir, entry, member), \
-                  type_of(0[entry]), member)
+                  type_of(*(entry)), member)
 
 #define __list_entry_get_is_head_m(dir, list, entry, member) \
   (!(entry) ||                                               \

@@ -12,14 +12,14 @@
 //    swapping (`opt_swap`), and optional custom destruction (`opt_reset_custom`).
 //
 // Example:
-//  struct entry {
+//  typedef struct entry {
 //    i32   code;
 //    char *name;
-//  };
+//  } entry_t;
 //
-//  typedef struct_opt(entry_opt, struct entry) entry_opt_t;
+//  typedef struct_opt(entry_opt, entry_t) entry_opt_t;
 //
-//  static void entry_dtor(struct entry *e) { free(e->name); }
+//  static void entry_dtor(entry_t *e) { free(e->name); }
 //
 //  static entry_opt_t
 //  find_entry(bool found)
@@ -32,13 +32,13 @@
 //
 //  // 1. Checked pointer access via `opt_try_get`
 //  entry_opt_t res = find_entry(true);
-//  struct entry *p;
+//  entry_t *p;
 //  if ((p = opt_try_get(&res)))
 //    pr_outln("found: %d - %s", p->code, p->name);
 //
-//  // 2. Fallback access on an empty optional
+//  // 2. Populate on demand if empty via `opt_get_or_emplace`
 //  entry_opt_t empty = null_opt();
-//  struct entry fallback = opt_get_or_emplace(&empty, .code = 0, .name = "none");
+//  entry_t fallback = opt_get_or_emplace(&empty, .code = 0, .name = "none");
 //  pr_outln("fallback: %d - %s", fallback.code, fallback.name);
 //
 //  // 3. Re-populate in place and destroy cleanly via custom destructor
@@ -66,10 +66,15 @@
 #define __opt(T) \
   __struct_opt(, T)
 
-#define __opt_init(_engaged, _value...) \
-  {                                     \
-    .__m_opt_value   = _value,          \
-    .__m_opt_engaged = _engaged,        \
+#define __opt_init_engaged(init_list...) \
+  {                                      \
+    .__m_opt_value   = init_list,        \
+    .__m_opt_engaged = true,             \
+  }
+
+#define __opt_init_empty()    \
+  {                           \
+    .__m_opt_engaged = false, \
   }
 
 #define __opt_value(opt)      (opt)->__m_opt_value
@@ -100,7 +105,7 @@
     ? __opt_value(__opt)                                      \
     : (assert(false && "opt_get() called on empty optional"), \
        abort(),                                               \
-       __make_opt_value(__opt, ));                            \
+       lval_v(__opt_value_type(__opt)));                      \
 })
 
 #define _opt_get_or(__opt, opt, value) \
@@ -110,6 +115,7 @@
     ? __opt_value(__opt)               \
     : (value);                         \
 })
+
 
 #define _opt_assign(__opt, __value, opt, value)              \
 do {                                                         \
@@ -128,6 +134,14 @@ do {                                                         \
   __opt_value(__opt)   = __make_opt_value(__opt, init_list); \
   __opt_engaged(__opt) = true;                               \
 } while (0)
+
+#define _opt_get_or_emplace(__opt, opt, init_list...) \
+({                                                    \
+  __auto __opt = (opt);                               \
+  if (!__opt_engaged(__opt))                          \
+    _opt_emplace(__opt, __opt, init_list);            \
+  __opt_value(__opt);                                 \
+})
 
 #define _opt_swap(__opt1, __opt2, opt1, opt2)                  \
 do {                                                           \
@@ -159,16 +173,16 @@ do {                                                            \
 
 #define opt_empty(opt)                        (__opt_engaged(opt) == false)
 
-#define opt_init(init_list...)                __opt_init(true, init_list)
+#define opt_init(init_list...)                __opt_init_engaged(init_list)
 #define make_opt_v(T, init_list...)           (T) opt_init(init_list)
 
-#define null_opt()                            __opt_init(false, {})
-#define null_opt_v(T)                         make_v(T, .engaged = false)
+#define null_opt()                            __opt_init_empty()
+#define null_opt_v(T)                         (T) null_opt()
 
 #define opt_try_get(opt)                      _opt_try_get(UNISYM, opt)
 #define opt_get(opt)                          _opt_get(UNISYM, opt)
 #define opt_get_or(opt, value)                _opt_get_or(UNISYM, opt, value)
-#define opt_get_or_emplace(opt, init_list...) opt_get_or(opt, __make_opt_value(opt, init_list))
+#define opt_get_or_emplace(opt, init_list...) _opt_get_or_emplace(UNISYM, opt, init_list)
 
 #define opt_assign(opt, value)                _opt_assign(UNISYM, UNISYM, opt, value)
 #define opt_emplace(opt, init_list...)        _opt_emplace(UNISYM, opt, init_list)

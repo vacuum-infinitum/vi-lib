@@ -8,29 +8,45 @@
 #include "assert.h"
 #include "type_traits.h"
 
-#define __enforce_static_array(x) \
-  static_assert_expr(is_static_array(x), "static array expected")
+#define __enforce_bounded_array(x) \
+  constexpr_assert( \
+    is_bounded_array(x), \
+    "bounded array (T[N]) expected")
 
 #if (__STDC_VERSION__ > 202311L)
 # define count_of(x) _Countof(x)
 #else
 # define count_of(x) \
-  ((size_of(x) / size_of(0[x])) + __enforce_static_array(x))
+  ((size_of(x) / size_of(*(x))) + __enforce_bounded_array(x))
 #endif
 
 #include "../__implementation_config.h"
 #if USE_VI_LIB_STATIC_TESTS
+#include "../tests/static_test.h"
 
-static inline void
-__vi_test_count_of()
+declare_static_test(count_of)
 {
-  i32                      v;
-  struct { type_of(v) v; } s;
-  type_of(v)               v_a[42];
-  type_of(s)               s_a[42];
+  typedef unsigned short                 _tco_primitive_t;
+  typedef struct { _tco_primitive_t x;
+                   _tco_primitive_t y; } _tco_composite_t;
 
-  static_assert(count_of(v_a) == 42, "");
-  static_assert(count_of(s_a) == 42, "");
+  __unused _tco_primitive_t        v_a[42]       = {0};
+  __unused _tco_primitive_t const  vc_a[42]      = {0};
+  __unused _tco_primitive_t        v_a_a[16][42] = {0};
+
+  __unused _tco_composite_t        s_a[42]       = {0};
+  __unused _tco_composite_t const  sc_a[42]      = {0};
+  __unused _tco_composite_t        s_a_a[16][42] = {0};
+
+  static_assert(count_of(v_a)     == 42, "");
+  static_assert(count_of(vc_a)    == 42, "");
+  static_assert(count_of(v_a_a)   == 16, "");
+  static_assert(count_of(*v_a_a)  == 42, "");
+
+  static_assert(count_of(s_a)     == 42, "");
+  static_assert(count_of(sc_a)    == 42, "");
+  static_assert(count_of(s_a_a)   == 16, "");
+  static_assert(count_of(*s_a_a)  == 42, "");
 }
 
 #endif // USE_VI_LIB_STATIC_TESTS

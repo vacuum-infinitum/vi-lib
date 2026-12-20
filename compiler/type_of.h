@@ -6,8 +6,8 @@
 // Features:
 //  - `type_of(x)` mapped to C23 `typeof` or GNU `__typeof__`, accepting
 //    both type names and expressions while preserving cvr and `_Atomic` qualifiers.
-//  - `type_of_unqual(x)` / `type_of_unqual_at(x)` map to C23 `typeof_unqual` or
-//    `__typeof_unqual__` (GCC 14+ / Clang 19+) to strip top-level qualifiers without
+//  - `type_of_unqual(x)`  map to C23 `typeof_unqual` or `__typeof_unqual__` 
+//    (GCC 14+ / Clang 19+) to strip top-level qualifiers without
 //    decaying arrays; older C17 compilers fall back to comma-expression lvalue
 //    conversion (`__typeof__((void)0, (x))`), which also decays arrays/functions.
 //  - `__auto` maps to C23 `auto` when `__STDC_VERSION__ >= 202311L` and GNU
@@ -18,11 +18,11 @@
 #ifndef __VI_COMPILER__TYPE_OF_H
 #define __VI_COMPILER__TYPE_OF_H
 
+#include "preprocessor.h"
+
 #if (__STDC_VERSION__ < 202311L)
 # define type_of(x)          __typeof__(x)
-# if defined(__clang__) && (__clang_major__ >= 19)
-#  define type_of_unqual(x)  __typeof_unqual__(x)
-# elif defined(__GNUC__) && !defined(__clang__) && (__GNUC__ >= 14)
+# if (COMPILER_CLANG >= 190000) || (COMPILER_GCC >= 140000)
 #  define type_of_unqual(x)  __typeof_unqual__(x)
 # else
 #  define type_of_unqual(x)  __typeof__((void)0, (x))

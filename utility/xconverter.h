@@ -1,8 +1,8 @@
 // Copyright (c) 2026 vacuum-infinitum
 // SPDX-License-Identifier: MIT
 
-#ifndef __VI_LIB_UTILITY__XCONVERTER_H
-#define __VI_LIB_UTILITY__XCONVERTER_H
+#ifndef __VI_UTILITY__XCONVERTER_H
+#define __VI_UTILITY__XCONVERTER_H
 
 #include "../compiler.h"
 
@@ -79,4 +79,4 @@ from_xstring(usize dst_size, u8         dst[static       restrict dst_size],
 }
 
 #endif // USE_VI_LIB_IMPLEMENTATION
-#endif // __VI_LIB_UTILITY__XCONVERTER_H
+#endif // __VI_UTILITY__XCONVERTER_H

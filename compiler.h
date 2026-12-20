@@ -4,8 +4,9 @@
 #ifndef __VI_COMPILER_H
 #define __VI_COMPILER_H
 
-/* preprocessor, diagnostics, attributes & branch hints */
+/* preprocessor, compile-time expressions, diagnostics, attributes & branch hints */
 #include "compiler/preprocessor.h"
+#include "compiler/expressions.h"
 #include "compiler/diagnostics.h"
 #include "compiler/attributes.h"
 #include "compiler/control_flow.h"
@@ -20,20 +21,20 @@
 #include "compiler/types.h"
 #include "compiler/source_location.h"
 
-/* assertions, compound literals & utility statements */
-#include "compiler/expressions.h"
+/* assertions & utility statements */
 #include "compiler/assert.h"
 #include "compiler/discard.h"
 
-/* compile-time type classification, _Generic groups, traits & limits */
+/* compile-time type classification, value constructors, _Generic groups, traits & limits */
 #include "compiler/type_class.h"
+#include "compiler/values.h"
 #include "compiler/type_generics.h"
 #include "compiler/type_traits.h"
 #include "compiler/type_limits.h"
 
-/* data-size, array-count & struct-member introspection */
-#include "compiler/type_of_data.h"
-#include "compiler/size_of_data.h"
+/* element/object size, array-count & struct-member introspection */
+#include "compiler/element.h"
+#include "compiler/object.h"
 #include "compiler/count_of.h"
 #include "compiler/member_of.h"
 

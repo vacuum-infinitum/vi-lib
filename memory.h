@@ -66,11 +66,11 @@
 #define setfree(px) \
   _setfree(UNISYM, &(px))
 
-#define memzero(x)          memset((x), 0, size_of_data_at(x))
-#define memzero_n(x, n)     memset((x), 0, size_of(0[x]) * as_usize(n))
+#define memzero(x)          memset((x), 0, object_size_at(x))
+#define memzero_n(x, n)     memset((x), 0, size_of(*(x)) * as_usize(n))
 
-#define mem_eq(m1, m2)      (0 == memcmp(m1, m2, size_of_data_at(m1)))
-#define mem_eq_n(m1, m2, n) (0 == memcmp(m1, m2, size_of(0[m1]) * as_usize(n)))
+#define mem_eq(m1, m2)      (0 == memcmp(m1, m2, object_size_at(m1)))
+#define mem_eq_n(m1, m2, n) (0 == memcmp(m1, m2, size_of(*(m1)) * as_usize(n)))
 
 __nodiscard void *
 memdup(void const *src, usize size);

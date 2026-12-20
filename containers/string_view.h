@@ -27,7 +27,7 @@
 //  }
 //
 //  if (sv_has_prefix(&line, "key")) {
-//    char *cstr = sv_to_cstr(line); // heap-allocated null-terminated copy
+//    char *cstr = sv_to_cstr(&line); // heap-allocated null-terminated copy
 //    free(cstr);
 //  }
 
@@ -88,21 +88,30 @@ struct_span(string_view, char const);
 #define sv_for_each(ch, sv)               span_for_each(ch, sv)
 #define sv_idx_each(index, ch, sv)        span_idx_each(index, ch, sv)
 
+
+#define _sv_pr_arg(__sv, sv)              \
+({                                        \
+  __auto __sv = (sv);                     \
+  assert(sv_size(__sv) <= __INT_MAX__);   \
+  as_i32(sv_size(__sv));                  \
+}), sv_data(sv)
+
 #define sv_pr_fmt                         "%.*s"
-#define sv_pr_arg(sv)                     as_i32(sv_size(sv)), sv_data(sv)
+#define sv_pr_arg(sv)                     _sv_pr_arg(UNISYM, sv)
+
 
 __nodiscard static inline char *
-sv_to_cstr(struct string_view sv)
+sv_to_cstr(struct string_view const *sv)
 {
   char *str;
 
-  str = malloc(sv_size(&sv) + 1);
+  str = malloc(sv_size(sv) + 1);
   if (!str)
     return nullptr;
 
-  if (sv_size(&sv) > 0)
-    memcpy(str, sv_data(&sv), sv_size(&sv));
-  str[sv_size(&sv)] = '\0';
+  if (sv_size(sv) > 0)
+    memcpy(str, sv_data(sv), sv_size(sv));
+  str[sv_size(sv)] = '\0';
 
   return str;
 }

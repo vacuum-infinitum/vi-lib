@@ -119,7 +119,7 @@ typedef double            f64;
 
 
 #define bool2s(b) ((b) ? "true" : "false")
-#define char2s(c) (char[]){(c)}
+#define char2s(c) ((char[]){(c)})
 #define __npos    as_usize(-1)
 
 #define ctor_fn_type(T)       type_of(i32 (*)(T *))

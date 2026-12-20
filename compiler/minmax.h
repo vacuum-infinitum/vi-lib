@@ -5,47 +5,64 @@
 #define __VI_COMPILER__MINMAX_H
 
 #include "preprocessor.h"
-#include "expressions.h"
 #include "type_of.h"
+#include "size_of.h"
+#include "expressions.h"
+#include "assert.h"
 
-#define __minmax_op_min <
-#define __minmax_op_max >
+#define __is_signed_positive_constexpr(x) \
+  (is_constexpr(x) && \
+    (_Generic((x) + 0, \
+      signed       int: (x), \
+      signed      long: (x), \
+      signed long long: (x), \
+               default: -1) >= 0))
+
+#define __cmp_classify(x) \
+  (_Generic((x) + 0, \
+    unsigned       int: (1), \
+    unsigned      long: (1), \
+    unsigned long long: (1), \
+      signed       int: (__is_signed_positive_constexpr(x) ? 2 : -1), \
+      signed      long: (__is_signed_positive_constexpr(x) ? 2 : -1), \
+      signed long long: (__is_signed_positive_constexpr(x) ? 2 : -1), \
+               default: (4)))
+
+#define __cmp_typecheck(x, y) \
+  ((__cmp_classify(x) + __cmp_classify(y)) != 0)
+
+#define __cmp_op_lt <
+#define __cmp_op_gt >
 
 #define __minmax(op, x, y) \
-  ((x) __minmax_op_##op (y) ? (x) : (y))
+  ((x) __cmp_op_##op (y) ? (x) : (y))
 
-#define __minmax_once(op, __x, x, __y, y) \
+
+#define _minmax(__x, __y, T, op, x, y) \
+({ \
+  static_assert(__cmp_typecheck(x, y), \
+                #op"("#x", "#y") signedness error"); \
+  T __x = (x); T __y = (y); \
+  __minmax(op, __x, __y); \
+})
+
+#define minmax(op, x, y) \
+  _minmax(UNISYM, UNISYM, type_of(1 ? (x) : (y)), op, x, y)
+
+#define min(x, y) minmax(lt, x, y)
+#define max(x, y) minmax(gt, x, y)
+
+
+#define _minmax_as(T, __x, __y, op, x, y) \
 ({                                        \
-  __auto __x = (x);                       \
-  __auto __y = (y);                       \
+  T __x = (x); T __y = (y);               \
   __minmax(op, __x, __y);                 \
 })
 
-#define __minmax_constexpr(op, x, y) \
-  constexpr_or((x) - (y),            \
-               __minmax(op, x, y),   \
-               __minmax_once(op, UNISYM, x, UNISYM, y))
+#define minmax_as(T, op, x, y) \
+  _minmax_as(T, UNISYM, UNISYM, op, x, y)
 
-#define min(x, y) __minmax_constexpr(min, x, y)
-#define max(x, y) __minmax_constexpr(max, x, y)
-
-
-#define __clamp(v, l, h) \
-  ((v) >= (h) ? (h) : ((v) <= (l) ? (l) : (v)))
-
-#define __clamp_once(__v, v, __l, l, __h, h) \
-({                                           \
-  __auto __v = (v);                          \
-  __auto __l = (l);                          \
-  __auto __h = (h);                          \
-  __clamp(__v, __l, __h);                    \
-})
-
-#define __clamp_constexpr(v, l, h) \
-  constexpr_or((v) - (l) + (h),    \
-               __clamp(v, l, h),   \
-               __clamp_once(UNISYM, v, UNISYM, l, UNISYM, h))
-
-#define clamp(v, l, h) __clamp_constexpr(v, l, h)
+#define min_as(T, x, y) minmax_as(T, lt, x, y)
+#define max_as(T, x, y) minmax_as(T, gt, x, y)
 
 #endif // __VI_COMPILER__MINMAX_H

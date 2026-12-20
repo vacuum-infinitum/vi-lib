@@ -4,59 +4,59 @@
 #ifndef __VI_COMPILER__EXPRESSIONS_H
 #define __VI_COMPILER__EXPRESSIONS_H
 
-#include "preprocessor.h"
-#include "control_flow.h"
-#include "type_of.h"
-#include "size_of.h"
-#include "assert.h"
+/* Maps every 32-bit `int` in [INT_MIN, INT_MAX] to a positive array size [1, 2^32]
+    without signed integer overflow. */
+#define __constexpr_case_size(expr) \
+  (1ull + (unsigned long long)((long long)(int)(expr) - (long long)(-__INT_MAX__ - 1)))
 
-#define zero_v(T) ((T)(0))
-#define null_v(T) zero_v(T *)
-#define noop()    zero_v(void)
-
-/* https://en.cppreference.com/w/c/language/compound_literal.html */
-#define make_v(T, init_list...) (T){ init_list }
-#define make_v0(T)              make_v(T, 0)
-
-#define _make_at(__px, px, init_list...)     \
-({                                           \
-  __auto __px = (px);                        \
-  assert(__px != nullptr);                   \
-  *__px = make_v(type_of(*__px), init_list); \
-  __px;                                      \
-})
-
-#define make_at(px, init_list...) \
-  _make_at(UNISYM, px, init_list)
-
-
+/* Compile-time constant switch using `_Generic` pointer-to-array matching.
+    `expr` must be an Integer Constant Expression (ICE) in `int` range.
+    Usage:
+      constexpr_switch(<ICE-expression>,
+        constexpr_case(-1): bar,
+        constexpr_case( 0): foo,
+        default:            baz) */
 #define constexpr_switch(expr, ...) \
-  _Generic(&make_v0(char[1 + (__INT_MAX__ / 2) + ((int)(expr))]), __VA_ARGS__)
+  _Generic((char (*)[__constexpr_case_size(expr)])0, __VA_ARGS__)
 
-#define constexpr_case(expr, ...) \
-  char (*)[1 + (__INT_MAX__ / 2) + (expr)]
+#define constexpr_case(expr) \
+  char (*)[__constexpr_case_size(expr)]
 
-#if __has_builtin(__builtin_choose_expr)
-#define constexpr_if(cond, __then, __else) \
-  __builtin_choose_expr((cond), (__then), (__else))
-#else
-#define constexpr_if(cond, __then, __else) \
-  constexpr_switch(!!(cond),               \
-    constexpr_case(1): (__then),           \
-    constexpr_case(0): (__else))
-#endif
 
-#if __has_builtin(__builtin_constant_p)
+#define constexpr_if(cond, then_expr, else_expr) \
+  __builtin_choose_expr((cond), (then_expr), (else_expr))
+
+
+/* Evaluates to 1 if `expr` is a true C Integer Constant Expression (ICE), or 0 otherwise.
+   Why `__builtin_constant_p` is NOT used:
+     1. Optimizer deferral: At -O1 and above, GCC defers resolving `__builtin_constant_p`
+        on local variables until optimization passes (in case inlining or constant
+        propagation later folds them). Because its value is unknown during frontend
+        parsing, using it inside `static_assert` or file-scope initializers fails in
+        release builds ("expression in static assertion is not constant") even when it
+        passed at -O0.
+     2. Semantic mismatch: `__builtin_constant_p` accepts non-ICE values (such as
+        floating-point literals or optimizer-folded variables), whereas C constant
+        contexts strictly require an Integer Constant Expression.
+
+   How this `_Generic` idiom works (Martin Uecker's null-pointer-constant trick):
+     - `((long long)(expr)) * 0ll`: Casts `expr` to the widest standard signed integer,
+       avoiding 64-to-32 truncation warnings on LLP64/32-bit targets) and multiplies by 0ll.
+       If `expr` is a true ICE, this expression is itself an ICE with value 0 - which C
+              defines as a valid null pointer constant when cast to `(void *)`.
+       If `expr` is a runtime variable, `(void *)0ll` is NOT a null pointer constant; it
+              is merely a runtime `void *` expression that happens to evaluate to zero.
+     - Ternary type resolution (`1 ? (void *)... : (char *)1`):
+       Per C11 6.5.15p6, if one branch of `?:` is a null pointer constant and the other
+       is a pointer to an object type (`char *`), the result takes the object pointer
+       type (`char *`). Otherwise, `void *` dominates and the result type is `void *`.
+     - `_Generic` dispatch: Inspects the static type of the ternary expression at parse
+       time without evaluating it—returning 1 for `char *` (ICE) and 0 for `void *`
+       (non-ICE) identically across all optimization levels (-O0 through -O3).
+
+   Constraint: `expr` must be an integer type (passing floats or pointers is a syntax error). */
 #define is_constexpr(expr) \
-  __builtin_constant_p((expr))
-#else
-#define is_constexpr(expr)                                        \
-  _Generic((1 ? as_opaque(((long)(expr)) * 0l) : &make_v0(char)), \
-           char *: 1,                                             \
-           void *: 0)
-#endif
-
-#define constexpr_or(expr, if_const, if_not) \
-  constexpr_if(is_constexpr(expr), if_const, if_not)
+  _Generic((1 ? ((void *)(((long long)(expr)) * 0ll)) : ((char *)1)), \
+           void *: 0, char *: 1)
 
 #endif // __VI_COMPILER__EXPRESSIONS_H

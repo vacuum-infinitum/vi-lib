@@ -4,35 +4,35 @@
 #ifndef __VI_COMPILER__ASSERT_H
 #define __VI_COMPILER__ASSERT_H
 
+#include "preprocessor.h"
 #include "attributes.h"
 #include "size_of.h"
 #include <assert.h>
 
-#define __decl_error_function(name, message) \
-  extern void name (void) __attr_error(message) __noreturn
-
 #ifndef __OPTIMIZE__
-# define __compile_time_assert(cond, message, name) \
-  do {                                              \
-    __decl_error_function(name, message);           \
-    if (!(cond)) name();                            \
+# define __compile_time_assert(condition, message, prefix, suffix) \
+  do { \
+    __noreturn extern void prefix##suffix(void) \
+      __attr_error(message); \
+    if (!(condition)) \
+      prefix##suffix(); \
   } while(0)
 #else
-# define __compile_time_assert(cond, message, name) \
-  do {} while(0)
+# define __compile_time_assert(condition, message, prefix, suffix) \
+  ((void)(condition))
 #endif
 
-#define _compile_time_assert(cond, message, prefix, suffix) \
-  __compile_time_assert(cond, message, prefix ## suffix)
+#define _compile_time_assert(condition, message, prefix, suffix) \
+	__compile_time_assert(condition, message, prefix, suffix)
 
-#define compile_time_assert(cond, message) \
-  _compile_time_assert(cond, message, __compile_time_assert_, __COUNTER__)
+#define compile_time_assert(condition, message) \
+  _compile_time_assert(condition, message, __compiletime_assert_, __COUNTER__)
 
-#ifdef __OPTIMIZE__
-# define static_assert_expr(cond, message) (0)
-#else
-# define static_assert_expr(cond, message) \
-  ((int)(size_of(struct{ static_assert((cond), "" message); })))
-#endif
+
+#define constexpr_assert(condition, message) \
+  ((int)(0 * size_of(struct { \
+    static_assert((condition), "" message); \
+    int satisfy_pedantic_struct; \
+  })))
 
 #endif // __VI_COMPILER__ASSERT_H

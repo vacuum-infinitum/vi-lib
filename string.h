@@ -13,9 +13,9 @@
 #define static_strlen(s) \
   (count_of(s) - 1)
 
-#define any_strlen(s)               \
-  constexpr_if(is_static_array(s),  \
-               size_of_data(s) - 1, \
+#define any_strlen(s)                 \
+  constexpr_if(is_bounded_array(s),   \
+               object_size_at(s) - 1, \
                strlen(s))
 
 __nodiscard static always_inline bool
@@ -274,8 +274,9 @@ str_alg_compare(char const *b1, char const *e1,
 {
   isize const s1 = e1 - b1;
   isize const s2 = e2 - b2;
+  usize const n  = as_usize(min(s1, s2));
 
-  i32 rc = memcmp(b1, b2, min(s1, s2));
+  i32 rc = (n > 0) ? memcmp(b1, b2, n) : 0;
   if (rc != 0) return rc;
   if (s1 < s2) return -1;
   if (s1 > s2) return  1;

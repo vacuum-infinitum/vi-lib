@@ -5,19 +5,22 @@
 #define __VI_COMPILER__PREPROCESSOR_H
 
 #if defined(__clang__)
-# define COMPILER_CLANG  1
+# ifndef COMPILER_CLANG
+#  define COMPILER_CLANG (__clang_major__ * 10000 + __clang_minor__ * 100 + __clang_patchlevel__)
+# endif
 #elif defined(__GNUC__)
-# define COMPILER_GCC    1
+# ifndef COMPILER_GCC
+#  define COMPILER_GCC   (__GNUC__ * 10000 + __GNUC_MINOR__ * 100 + __GNUC_PATCHLEVEL__)
+# endif
 #endif
 
 #ifndef COMPILER_CLANG
-#define COMPILER_CLANG   0
+# define COMPILER_CLANG  0
 #endif
 
 #ifndef COMPILER_GCC
-#define COMPILER_GCC     0
+# define COMPILER_GCC    0
 #endif
-
 
 #define __STRFY(x)      #x
 #define STRFY(x)        __STRFY(x)

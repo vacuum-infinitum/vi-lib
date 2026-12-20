@@ -34,7 +34,7 @@ __sb_append_data(struct string_builder * restrict sb,
                  void const * restrict data, usize size, usize count);
 
 #define sb_append_data(sb, data, count) \
-  __sb_append_data((sb), (data), size_of_data_at(data), count)
+  __sb_append_data((sb), (data), object_size_at(data), count)
 
 __nodiscard i32
 sb_vappend(struct string_builder * restrict sb,
@@ -206,7 +206,16 @@ i32
 fwrite_sb(FILE *stream, struct string_builder *sb)
 {
   struct string_view sv = sb_view(sb);
-  return fwrite(sv_data(&sv), 1, sv_size(&sv), stream);
+  usize              written;
+
+  if (sv_empty(&sv))
+    return 0;
+
+  written = fwrite(sv_data(&sv), 1, sv_size(&sv), stream);
+  if (written != sv_size(&sv))
+    return -EIO;
+
+  return 0;
 }
 
 #if USE_VI_LIB_IMPLEMENTATION_TESTS
@@ -264,6 +273,7 @@ __test_string_builder()
   assert(sv_size(&sv) == n);
   assert(sv_is_equal(&sv, "Hello World!"));
 
+  free(s);
   sb_dtor(&sb);
 }
 implementation_test(__test_string_builder);

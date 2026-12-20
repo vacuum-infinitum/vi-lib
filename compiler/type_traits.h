@@ -5,30 +5,44 @@
 #define __VI_COMPILER__TYPE_TRAITS_H
 
 #include "expressions.h"
+#include "type_of.h"
+#include "size_of.h"
+#include "values.h"
 #include "types.h"
 #include "type_class.h"
 #include "type_generics.h"
 
 #if __has_builtin(__builtin_types_compatible_p)
-/* Not named as `is_same_types(T1, T2)`
-   because `compatible types != same types`.
+/* Not named as `is_same_types(T1, T2)` because `compatible types != same types`.
    Read this: https://en.cppreference.com/w/c/language/compatible_type.html */
-# define is_compatible_types(T1, T2) __builtin_types_compatible_p(T1, T2)
-#else
 # define is_compatible_types(T1, T2) \
-    _Generic(make_v0(T1), T2:        \
-    _Generic(make_v0(T2), T1: 1,     \
-             default: 0),            \
-             default: 0)
+  __builtin_types_compatible_p(T1, T2)
+#else
+/* Compares pointers `(T1 *)0` and `T2 *` so top-level cv-qualifiers,
+   array bounds, function types, incomplete structs, and `void` are all
+   preserved without lvalue conversion or compound-literal instantiation */
+# define is_compatible_types(T1, T2) \
+    _Generic((T1 *)0, T2 *: 1, default: 0)
 #endif
 
-#define is_compatible(x, y)       is_compatible_types(type_of(x), type_of(y))
+#define is_compatible(x, y) \
+  is_compatible_types(type_of(x), type_of(y))
 
-#define is_static_array(x)        !is_compatible(x, &0[x])
-#define is_static_array_type(T)   is_static_array(make_v0(T))
+
+/* True only when `T` is a constant-size array `T[N]` (excludes pointers and VLAs) */
+#define is_bounded_array_type(T) \
+  constexpr_if( \
+    type_class(T) == type_class_pointer, \
+      is_constexpr(size_of(T)) && \
+        !is_compatible_types(T, type_of(&*lval_pointer_v(T))), \
+      false)
+
+#define is_bounded_array(x) \
+  is_bounded_array_type(type_of(x))
+
 
 #define __is_type_in_generic_group(group, T) \
-  in_generic_typegroup(group, make_v0(T))
+  in_generic_typegroup(group, lval_v(T))
 
 #define is_signed_type(T)         __is_type_in_generic_group(GTG_SIGNED,         T)
 #define is_unsigned_type(T)       __is_type_in_generic_group(GTG_UNSIGNED,       T)
@@ -42,45 +56,45 @@
 #define is_floating_point(x)      is_floating_point_type(type_of(x))
 #define is_arithmetic(x)          is_arithmetic_type(type_of(x))
 
-#define decay_type(T)             type_of((noop(), make_v0(T)))
+
+#define __is_signed_type(T)       (((T)(-1)) < ((T)(1)))
+#define __is_unsigned_type(T)     (((T)(-1)) > ((T)(1)))
+#define __is_signed(x)            __is_signed_type(type_of(x))
+#define __is_unsigned(x)          __is_unsigned_type(type_of(x))
+
+
+#define decay_type(T)             type_of((noop(), lval_v(T)))
 #define decay_type_of(x)          decay_type(type_of(x))
 
-#define make_pointer_v0(T)                                \
-  constexpr_if(type_class(T) == type_class_pointer,       \
-                make_v0(T), /* pointer unchanged      */  \
-               &make_v0(T)  /* address of not pointer */)
 
-#define make_pointer_of(x) \
-  make_pointer_v0(type_of(x))
-
-#define make_unsigned_type(T)              \
-  type_of(_Generic(                        \
-    make_v0(decay_type(T)),                \
-      default: make_v0(decay_type(T)),     \
-      bool:    make_v0(unsigned char),     \
-      char:    make_v0(unsigned char),     \
-      __generic_typegroup_signed(,         \
-        make_v0(unsigned char),            \
-        make_v0(unsigned short),           \
-        make_v0(unsigned int),             \
-        make_v0(unsigned long),            \
-        make_v0(unsigned long long))))
+#define make_unsigned_type(T)         \
+  type_of(_Generic(                   \
+    lval_v(decay_type(T)),            \
+      default: lval_v(decay_type(T)), \
+      bool:    zero_v(unsigned char), \
+      char:    zero_v(unsigned char), \
+      __generic_typegroup_signed(,    \
+        zero_v(unsigned char),        \
+        zero_v(unsigned short),       \
+        zero_v(unsigned int),         \
+        zero_v(unsigned long),        \
+        zero_v(unsigned long long))))
 
 #define make_unsigned_type_of(x) \
   make_unsigned_type(type_of(x))
 
-#define make_signed_type(T)                \
-  type_of(_Generic(                        \
-    make_v0(decay_type(T)),                \
-      default: make_v0(decay_type(T)),     \
-      bool:    make_v0(signed char),       \
-      char:    make_v0(signed char),       \
-      __generic_typegroup_unsigned(,       \
-        make_v0(signed char),              \
-        make_v0(signed short),             \
-        make_v0(signed int),               \
-        make_v0(signed long),              \
-        make_v0(signed long long))))
+#define make_signed_type(T)           \
+  type_of(_Generic(                   \
+    lval_v(decay_type(T)),            \
+      default: lval_v(decay_type(T)), \
+      bool:    zero_v(signed char),   \
+      char:    zero_v(signed char),   \
+      __generic_typegroup_unsigned(,  \
+        zero_v(signed char),          \
+        zero_v(signed short),         \
+        zero_v(signed int),           \
+        zero_v(signed long),          \
+        zero_v(signed long long))))
 
 #define make_signed_type_of(x) \
   make_signed_type(type_of(x))
@@ -88,10 +102,9 @@
 
 #include "../__implementation_config.h"
 #if USE_VI_LIB_STATIC_TESTS
-#include "assert.h"
+#include "../tests/static_test.h"
 
-static inline void
-__test_decay_type_of()
+declare_static_test(decay_type)
 {
   unsigned char            v                 = {0};
   type_of(v) const         vc                = {0};
@@ -123,10 +136,12 @@ __test_decay_type_of()
   type_of(s)      (* const s_pc_a)  [42]     = {0};
   type_of(s) const(* const sc_pc_a) [42]     = {0};
 
-#define __sa_decay_type_of(x, T)            \
-  static_assert(is_compatible(              \
-                &make_v0(decay_type_of(x)), \
-                &make_v0(T)), "")
+#define __sa_decay_type_of(x, T) \
+  static_assert(                 \
+    is_compatible_types(         \
+      decay_type_of(x) *,        \
+      type_of(T) *),             \
+    #x " expected " #T)
 
   __sa_decay_type_of(v,        type_of(v)           );
   __sa_decay_type_of(vc,       type_of(v)           );
@@ -161,8 +176,7 @@ __test_decay_type_of()
 #undef __sa_decay_type_of
 }
 
-static inline void
-__test_make_unsigned_signed_type_of()
+declare_static_test(make_unsigned_signed_type_of)
 {
   bool                     _b    = {0};
   char                     _c    = {0};
@@ -181,10 +195,18 @@ __test_make_unsigned_signed_type_of()
   unsigned int const       _uic  = {0};
 
 #define __sa_make_unsigned_type_of(x, T) \
-  static_assert(is_compatible_types(make_unsigned_type_of(x), T), "")
+  static_assert(                         \
+    is_compatible_types(                 \
+      make_unsigned_type_of(x),          \
+      T),                                \
+    #x " expected " #T)
 
 #define __sa_make_signed_type_of(x, T) \
-  static_assert(is_compatible_types(make_signed_type_of(x),   T), "")
+  static_assert(                       \
+    is_compatible_types(               \
+      make_signed_type_of(x),          \
+      T),                              \
+    #x " expected " #T)
 
   __sa_make_unsigned_type_of(_b,   unsigned char);
   __sa_make_unsigned_type_of(_c,   unsigned char);

@@ -4,7 +4,7 @@
 #ifndef __VI_COMPILER__TYPE_LIMITS_H
 #define __VI_COMPILER__TYPE_LIMITS_H
 
-#include "expressions.h"
+#include "values.h"
 #include "type_generics.h"
 
 #include <limits.h> /* limits for integral       */
@@ -34,16 +34,16 @@
 #define ULONG_LONG_MIN 0ULL
 #endif
 
-#define _GenericArithemtic(T, b, c, sc, ss, si, sl, sll, uc, us, ui, ul, ull, f, d, ld) \
-  _GenericTypeGroup(GTG_ARITHMETIC, make_v0(T), b, c, sc, ss, si, sl, sll, uc, us, ui, ul, ull, f, d, ld)
+#define _GenericArithmetic(T, b, c, sc, ss, si, sl, sll, uc, us, ui, ul, ull, f, d, ld) \
+  _GenericTypeGroup(GTG_ARITHMETIC, lval_v(T), b, c, sc, ss, si, sl, sll, uc, us, ui, ul, ull, f, d, ld)
 
 #define type_radix_v(T)                                      \
-  _GenericArithemtic(T,                                      \
+  _GenericArithmetic(T,                                      \
     /* integral       */ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, \
     /* floating point */ FLT_RADIX, FLT_RADIX, FLT_RADIX)
 
 #define type_min_v(T)                                           \
-  _GenericArithemtic(T,                                         \
+  _GenericArithmetic(T,                                         \
      BOOL_MIN,                                                  \
      CHAR_MIN,                                                  \
     SCHAR_MIN,  SHRT_MIN,  INT_MIN,  LONG_MIN,  LONG_LONG_MIN,  \
@@ -51,7 +51,7 @@
       FLT_MIN,   DBL_MIN, LDBL_MIN)
 
 #define type_max_v(T)                                           \
-  _GenericArithemtic(T,                                         \
+  _GenericArithmetic(T,                                         \
      BOOL_MAX,                                                  \
      CHAR_MAX,                                                  \
     SCHAR_MAX,  SHRT_MAX,  INT_MAX,  LONG_MAX,  LONG_LONG_MAX,  \
@@ -60,7 +60,7 @@
 
 
 #define _GenericFloatingPoint(T, f, l, ld) \
-  _GenericTypeGroup(GTG_FLOATING_POINT, make_v0(T), f, l, ld)
+  _GenericTypeGroup(GTG_FLOATING_POINT, lval_v(T), f, l, ld)
 
 #define fp_infinity()        INFINITY
 #define fp_nan()             NAN

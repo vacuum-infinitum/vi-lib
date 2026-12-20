@@ -10,7 +10,6 @@
 #include "type_of.h"
 #include "size_of.h"
 
-
 #if __has_builtin(__builtin_clzg)
 # define __bit_clz(x) \
   ((int)(__builtin_clzg((x))))
