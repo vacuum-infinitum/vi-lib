@@ -41,6 +41,8 @@ __vi_test_count_of()
   static_assert(count_of(v)   == 1,  "");
   static_assert(count_of(v_p) == 1,  "");
   static_assert(count_of(v_a) == 42, "");
+  static_assert(count_of(s)   == 1,  "");
+  static_assert(count_of(s_p) == 1,  "");
   static_assert(count_of(s_a) == 42, "");
 }
 
