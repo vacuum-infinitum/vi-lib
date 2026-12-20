@@ -37,11 +37,11 @@ __strcat_fast(char *dst, ...);
 #define strcat_fast(dst, ...) \
   __strcat_fast((dst), __VA_ARGS__, nullptr)
 
-__extern_inline ssize_t
+__extern_inline i32
 vfmtlen(char const *fmt, va_list ap)
   __format_printf(1, 0);
 
-ssize_t
+i32
 fmtlen(char const *fmt, ...)
   __format_printf(1, 2);
 
@@ -59,14 +59,14 @@ strfmt(char const *fmt, ...)
 char const *
 strstrnul(char const *haystack, char const *needle);
 
-int
-strtoumax_in_range(umax *dst, char const *str, int base, umax min, umax max);
+i32
+strtoumax_in_range(umax *dst, char const *str, i32 base, umax min, umax max);
 
-int
-strtoimax_in_range(imax *dst, char const *str, int base, imax min, imax max);
+i32
+strtoimax_in_range(imax *dst, char const *str, i32 base, imax min, imax max);
 
 
-int
+i32
 str_alg_compare(char const *b1, char const *e1,
                 char const *b2, char const *e2);
 
@@ -113,7 +113,7 @@ str_alg_rfind_not_of(char const *b1, char const *e1,
 })
 
 #define str_range_pr_fmt       "%.*s"
-#define str_range_pr_arg(b, e) (int)(it_distance(b, e)), ((char *)(b))
+#define str_range_pr_arg(b, e) (i32)(it_distance(b, e)), ((char *)(b))
 
 
 #include "__implementation_config.h"
@@ -127,9 +127,9 @@ str_alg_rfind_not_of(char const *b1, char const *e1,
 static char *
 __vstrcat_fast(char *dst, va_list ap)
 {
-  va_list     apc;
-  char const *arg;
-  size_t      arglen;
+  va_list        apc;
+  char    const *arg;
+  usize          arglen;
 
   va_copy(apc, ap);
   while ((arg = va_arg(apc, char const *))) {
@@ -155,17 +155,17 @@ __strcat_fast(char *dst, ...)
   return ret;
 }
 
-ssize_t
+i32
 vfmtlen(char const *fmt, va_list ap)
 {
   return vsnprintf(nullptr, 0, fmt, ap);
 }
 
-ssize_t
+i32
 fmtlen(char const *fmt, ...)
 {
   va_list ap;
-  ssize_t ret;
+  i32 ret;
 
   va_start(ap, fmt);
   ret = vfmtlen(fmt, ap);
@@ -179,8 +179,8 @@ vstrfmt(char const *fmt, va_list ap)
 {
   va_list  apc;
   char    *ret;
-  ssize_t  len;
-  size_t   ret_size;
+  i32      len;
+  usize    ret_size;
 
   va_copy(apc, ap);
   len = vfmtlen(fmt, apc);
@@ -188,7 +188,7 @@ vstrfmt(char const *fmt, va_list ap)
   if (len < 0)
     return nullptr;
 
-  ret_size = (size_t)(len) + 1;
+  ret_size = (usize)(len) + 1;
   ret = malloc(ret_size);
   if (!ret)
     return nullptr;
@@ -230,8 +230,8 @@ strstrnul(char const *trg, char const *key)
   return trg;
 }
 
-int
-strtoumax_in_range(umax *dst, char const *str, int base, umax min, umax max)
+i32
+strtoumax_in_range(umax *dst, char const *str, i32 base, umax min, umax max)
 {
   char *end = nullptr;
   umax  tmp;
@@ -250,8 +250,8 @@ strtoumax_in_range(umax *dst, char const *str, int base, umax min, umax max)
   return 0;
 }
 
-int
-strtoimax_in_range(imax *dst, char const *str, int base, imax min, imax max)
+i32
+strtoimax_in_range(imax *dst, char const *str, i32 base, imax min, imax max)
 {
   char *end = nullptr;
   imax  tmp;
@@ -270,14 +270,14 @@ strtoimax_in_range(imax *dst, char const *str, int base, imax min, imax max)
   return 0;
 }
 
-int
+i32
 str_alg_compare(char const *b1, char const *e1,
                 char const *b2, char const *e2)
 {
-  ptrdiff_t const s1 = e1 - b1;
-  ptrdiff_t const s2 = e2 - b2;
+  isize const s1 = e1 - b1;
+  isize const s2 = e2 - b2;
 
-  int rc = memcmp(b1, b2, min(s1, s2));
+  i32 rc = memcmp(b1, b2, min(s1, s2));
   if (rc != 0) return rc;
   if (s1 < s2) return -1;
   if (s1 > s2) return  1;

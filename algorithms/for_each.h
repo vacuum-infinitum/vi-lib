@@ -25,9 +25,9 @@
 
 #define __alg_once_for_each_n(x_i, b, __n, n, expr) \
 ({                                                  \
-  __auto    x_i = (b);                              \
-  ptrdiff_t __n = (n);                              \
-  __auto    __e = x_i + __n;                        \
+  __auto  x_i = (b);                                \
+  isize   __n = (n);                                \
+  __auto  __e = x_i + __n;                          \
   __alg_for_each(x_i, __e, expr);                   \
 })
 
@@ -47,8 +47,8 @@ __test_alg_for_each()
   __test_alg_obj *b = set;
   __test_alg_obj *e = b + count_of(set);
   __test_alg_obj *r;
-  size_t          n;
-  int             v;
+  usize           n;
+  i32             v;
 
   v = 0;
   r = alg_for_each(b, e, i, { v += i->a; });

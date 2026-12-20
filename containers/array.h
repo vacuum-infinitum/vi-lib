@@ -12,9 +12,9 @@
 
 #define __struct_array(Tag, T) \
   struct Tag {                 \
-    T      *data;              \
-    size_t  size;              \
-    size_t  capacity;          \
+    T     *data;               \
+    usize  size;               \
+    usize  capacity;           \
   }
 
 #define __array(T) \
@@ -32,20 +32,20 @@
 #define __array_it_begin(arr)     __array_it_at(arr, 0)
 #define __array_it_end(arr)       __array_it_at(arr, __array_size(arr))
 #define __array_it_penult(arr)    __array_it_at(arr, __array_size(arr) - 1)
-#define __array_it_index(arr, it) (size_t)((it) - __array_it_begin(arr))
+#define __array_it_index(arr, it) (usize)((it) - __array_it_begin(arr))
 
-#define _array_it_index(__it, arr, it)       \
-({                                           \
-  __array_it_type(arr) __it = (it);          \
-  assert(__it >= __array_it_begin(arr));     \
-  (__it < __array_it_end(arr)                \
-    ? (size_t)(__it - __array_it_begin(arr)) \
-    : __array_npos);                         \
+#define _array_it_index(__it, arr, it)      \
+({                                          \
+  __array_it_type(arr) __it = (it);         \
+  assert(__it >= __array_it_begin(arr));    \
+  (__it < __array_it_end(arr)               \
+    ? (usize)(__it - __array_it_begin(arr)) \
+    : __array_npos);                        \
 })
 
 #define _array_assert_index(__i, arr, i) \
 ({                                       \
-  size_t __i = (i);                      \
+  usize __i = (i);                       \
   assert(__i <= __array_size(arr));      \
   __i;                                   \
 })
@@ -61,7 +61,7 @@ typedef __array(void)           __array_void_t;
 
 typedef struct {
   __array_void_t *array;
-  size_t          entry_size;
+  usize          entry_size;
 } __array_info_t;
 
 #define __array_info(arr)           \
@@ -69,8 +69,8 @@ typedef struct {
             __array_void_cast(arr), \
             __array_entry_size(arr))
 
-int
-__array_ctor(__array_info_t info, size_t capacity);
+i32
+__array_ctor(__array_info_t info, usize capacity);
 
 void
 __array_clear(__array_info_t info, __dtor_t entry_dtor);
@@ -90,16 +90,16 @@ __array_dtor(__array_info_t info, __dtor_t entry_dtor);
   __array_dtor(__array_info(arr), (__dtor_t)(__entry_dtor));  \
 })
 
-int
-__array_insert(__array_info_t info, size_t ins_pos,
-               void *ins_data, size_t ins_size);
+i32
+__array_insert(__array_info_t info, usize ins_pos,
+               void *ins_data, usize ins_size);
 
 #define _array_insert(__ins_pos, __ins_data, __ins_size,  \
                       arr, ins_pos, ins_data, ins_size)   \
 ({                                                        \
-  size_t                  __ins_pos  = (ins_pos);         \
+  usize                  __ins_pos  = (ins_pos);         \
   decay_type_of(ins_data) __ins_data = (ins_data);        \
-  size_t                  __ins_size = (ins_size);        \
+  usize                  __ins_size = (ins_size);        \
   static_assert(is_compatible_types(__array_it_type(arr), \
                                     type_of(__ins_data)), \
                 "type mismatch in array_insert()");       \
@@ -189,8 +189,8 @@ __array_insert(__array_info_t info, size_t ins_pos,
 #if USE_VI_LIB_IMPLEMENTATION
 #include <errno.h>
 
-int
-__array_ctor(__array_info_t info, size_t capacity)
+i32
+__array_ctor(__array_info_t info, usize capacity)
 {
   assert(info.array);
   assert(info.entry_size);
@@ -215,7 +215,7 @@ __array_clear(__array_info_t info, __dtor_t entry_dtor)
   assert(info.entry_size);
 
   if (entry_dtor && info.array->size && info.array->data)
-    for (size_t i = 0; i < info.array->size; ++i)
+    for (usize i = 0; i < info.array->size; ++i)
       entry_dtor(&as_bytes(info.array->data)[info.entry_size * i]);
 
   info.array->size = 0;
@@ -229,14 +229,14 @@ __array_dtor(__array_info_t info, __dtor_t entry_dtor)
   memzero(info.array);
 }
 
-int
-__array_insert(__array_info_t info, size_t ins_pos,
-               void *ins_data, size_t ins_size)
+i32
+__array_insert(__array_info_t info, usize ins_pos,
+               void *ins_data, usize ins_size)
 {
   type_of(memmove) *shift_op = memmove;
-  size_t            new_size, new_capacity;
+  usize             new_size, new_capacity;
   void             *dst_data;
-  int               rc;
+  i32               rc;
 
   assert(info.array);
   assert(info.entry_size);

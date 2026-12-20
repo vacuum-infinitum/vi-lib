@@ -66,7 +66,7 @@ struct_span(string_view, char const);
        (ch)    = __span_it_at(sv, index))
 
 #define sv_pr_fmt     "%.*s"
-#define sv_pr_arg(sv) (int)(sv_size(sv)), sv_data(sv)
+#define sv_pr_arg(sv) (i32)(sv_size(sv)), sv_data(sv)
 
 static inline char *
 sv_to_cstr(struct string_view sv)
@@ -83,30 +83,30 @@ sv_to_cstr(struct string_view sv)
   return str;
 }
 
-static inline int
+static inline i32
 __sv_compare(struct string_view sv1, struct string_view sv2)
 {
   return str_alg_compare(sv_it_begin(&sv1), sv_it_end(&sv1),
                          sv_it_begin(&sv2), sv_it_end(&sv2));
 }
 
-static inline int
-__sv_sub_compare(struct string_view sv1, size_t p1, size_t n1,
+static inline i32
+__sv_sub_compare(struct string_view sv1, usize p1, usize n1,
                  struct string_view sv2)
 {
   return __sv_compare(sv_sub(&sv1, p1, n1), sv2);
 }
 
-static inline int
-__sv_sub_compare_sub(struct string_view sv1, size_t p1, size_t n1,
-                     struct string_view sv2, size_t p2, size_t n2)
+static inline i32
+__sv_sub_compare_sub(struct string_view sv1, usize p1, usize n1,
+                     struct string_view sv2, usize p2, usize n2)
 {
   return __sv_compare(sv_sub(&sv1, p1, n1),
                       sv_sub(&sv2, p2, n2));
 }
 
-static inline size_t
-__sv_find(struct string_view sv1, struct string_view sv2, size_t p1)
+static inline usize
+__sv_find(struct string_view sv1, struct string_view sv2, usize p1)
 {
   char const *it1;
 
@@ -119,8 +119,8 @@ __sv_find(struct string_view sv1, struct string_view sv2, size_t p1)
   return sv_it_index(&sv1, it1);
 }
 
-static inline size_t
-__sv_rfind(struct string_view sv1, struct string_view sv2, size_t p1)
+static inline usize
+__sv_rfind(struct string_view sv1, struct string_view sv2, usize p1)
 {
   char const *it1;
 
@@ -138,8 +138,8 @@ __sv_rfind(struct string_view sv1, struct string_view sv2, size_t p1)
   return sv_it_index(&sv1, it1);
 }
 
-static inline size_t
-__sv_find_any_of(struct string_view sv1, struct string_view sv2, size_t p1)
+static inline usize
+__sv_find_any_of(struct string_view sv1, struct string_view sv2, usize p1)
 {
   char const *it1;
 
@@ -152,8 +152,8 @@ __sv_find_any_of(struct string_view sv1, struct string_view sv2, size_t p1)
   return sv_it_index(&sv1, it1);
 }
 
-static inline size_t
-__sv_rfind_any_of(struct string_view sv1, struct string_view sv2, size_t p1)
+static inline usize
+__sv_rfind_any_of(struct string_view sv1, struct string_view sv2, usize p1)
 {
   char const *it1;
 
@@ -166,8 +166,8 @@ __sv_rfind_any_of(struct string_view sv1, struct string_view sv2, size_t p1)
   return sv_it_index(&sv1, it1);
 }
 
-static inline size_t
-__sv_find_not_of(struct string_view sv1, struct string_view sv2, size_t p1)
+static inline usize
+__sv_find_not_of(struct string_view sv1, struct string_view sv2, usize p1)
 {
   char const *it1;
 
@@ -180,8 +180,8 @@ __sv_find_not_of(struct string_view sv1, struct string_view sv2, size_t p1)
   return sv_it_index(&sv1, it1);
 }
 
-static inline size_t
-__sv_rfind_not_of(struct string_view sv1, struct string_view sv2, size_t p1)
+static inline usize
+__sv_rfind_not_of(struct string_view sv1, struct string_view sv2, usize p1)
 {
   char const *it1;
 

@@ -18,7 +18,7 @@ extern struct __embedded_test __embedded_tests_start[] __weak;
 extern struct __embedded_test __embedded_tests_stop[]  __weak;
 
 static __always_inline
-size_t
+usize
 __embedded_tests_count()
 {
   return __embedded_tests_stop - __embedded_tests_start;
@@ -26,12 +26,12 @@ __embedded_tests_count()
 
 static __always_inline
 struct __embedded_test *
-__embedded_test_at(size_t i)
+__embedded_test_at(usize i)
 {
   return &__embedded_tests_start[i];
 }
 
-static int
+static i32
 __embedded_test_cmp(void const *arg1, void const *arg2)
 {
   struct __embedded_test const *t1 = arg1;
@@ -42,38 +42,38 @@ __embedded_test_cmp(void const *arg1, void const *arg2)
 static void __constructor(102)
 __embedded_tests_processor()
 {
-  size_t const count = __embedded_tests_count();
+  usize const count = __embedded_tests_count();
   if (!count)
     return;
 
   qsort(__embedded_tests_start, count, size_of_at(__embedded_tests_start), __embedded_test_cmp);
 
-  int n_len_max = 0;
-  for (size_t c = count; c; c /= 10)
+  i32 n_len_max = 0;
+  for (usize c = count; c; c /= 10)
     ++n_len_max;
 
-  int module_len_max          = 0;
-  int function_name_len_max   = 0;
-  int source_location_len_max = 0;
-  int module_pad_len          = 0;
-  for (size_t i = 0; i < count; ++i) {
+  i32 module_len_max          = 0;
+  i32 function_name_len_max   = 0;
+  i32 source_location_len_max = 0;
+  i32 module_pad_len          = 0;
+  for (usize i = 0; i < count; ++i) {
     struct __embedded_test *test = __embedded_test_at(i);
 
-    int module_len = strlen(test->module);
+    i32 module_len = strlen(test->module);
     if (module_len > module_len_max)
       module_len_max = module_len;
 
-    int function_name_len = strlen(test->function_name);
+    i32 function_name_len = strlen(test->function_name);
     if (function_name_len > function_name_len_max)
       function_name_len_max = function_name_len;
 
-    int source_location_len = snprintf(nullptr, 0, "%s:%u",
+    i32 source_location_len = snprintf(nullptr, 0, "%s:%u",
                                        test->source_file_path, test->source_file_line);
     if (source_location_len > source_location_len_max)
       source_location_len_max = source_location_len;
   }
-  function_name_len_max   = max(function_name_len_max,   (int)(static_strlen("Test Function")));
-  source_location_len_max = max(source_location_len_max, (int)(static_strlen("Source Location")));
+  function_name_len_max   = max(function_name_len_max,   (i32)(static_strlen("Test Function")));
+  source_location_len_max = max(source_location_len_max, (i32)(static_strlen("Source Location")));
   module_pad_len          = n_len_max + function_name_len_max + source_location_len_max - module_len_max + 5;
 
   fprintf(stderr, "embedded tests...\n");
@@ -86,7 +86,7 @@ __embedded_tests_processor()
     return;
 
   char const *last_module = nullptr;
-  for (size_t i = 0; i < count; ++i) {
+  for (usize i = 0; i < count; ++i) {
     struct __embedded_test *test = __embedded_test_at(i);
 
     if (!last_module || strcmp(last_module, test->module)) {

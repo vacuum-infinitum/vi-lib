@@ -10,12 +10,6 @@
 #include <limits.h> /* limits for integral       */
 #include <float.h>  /* limits for floating point */
 
-/* If <limits.h> didn't provide SIZE_MAX
-   it must be in <stdint.h> */
-#ifndef SIZE_MAX
-# include <stdint.h>
-#endif
-
 #ifndef BOOL_MIN
 #define BOOL_MIN 0
 #endif

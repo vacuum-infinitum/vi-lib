@@ -78,11 +78,11 @@ __list_ctor(struct __list_node *head)
   __list_node_link_self(head);
 }
 
-static inline size_t
+static inline usize
 __list_size(struct __list_node *head)
 {
   struct __list_node *node;
-  size_t              size = 0;
+  usize               size = 0;
 
   assert(!__list_node_is_orphan(head));
 

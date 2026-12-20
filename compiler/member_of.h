@@ -15,7 +15,7 @@
 #ifdef offsetof
 # define offset_of(T, member) offsetof(T, member)
 #else
-# define offset_of(T, member) ((size_t)(&member_of_v(T, member)))
+# define offset_of(T, member) ((usize)(&member_of_v(T, member)))
 #endif
 
 #define container_of(ptr, T, member)                          \

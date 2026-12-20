@@ -11,8 +11,8 @@
 
 #define __struct_span(Tag, T) \
   struct Tag {                \
-    T      *data;             \
-    size_t  size;             \
+    T     *data;              \
+    usize  size;              \
   }
 
 __struct_span(u8_const_span, u8 const);
@@ -40,18 +40,18 @@ __struct_span(u8_span,       u8);
 #define __span_it_end(span)       __span_it_at(span, __span_size(span))
 #define __span_it_penult(span)    __span_it_at(span, __span_size(span) - 1)
 
-#define _span_it_index(__it, span, it)       \
-({                                           \
-  __span_it_type(span) __it = (it);          \
-  assert(__it >= __span_it_begin(span));     \
-  (__it < __span_it_end(span)                \
-    ? (size_t)(__it - __span_it_begin(span)) \
-    : __span_npos);                          \
+#define _span_it_index(__it, span, it)      \
+({                                          \
+  __span_it_type(span) __it = (it);         \
+  assert(__it >= __span_it_begin(span));    \
+  (__it < __span_it_end(span)               \
+    ? (usize)(__it - __span_it_begin(span)) \
+    : __span_npos);                         \
 })
 
 #define _span_assert_index(__i, span, i) \
 ({                                       \
-  size_t __i = (i);                      \
+  usize __i = (i);                       \
   assert(__i <= __span_size(span));      \
   __i;                                   \
 })
@@ -81,7 +81,7 @@ __struct_span(u8_span,       u8);
 #define span_init(data, size)                   __span_init(data, size)
 #define span_init_empty()                       __span_init(nullptr, 0)
 #define span_init_array(array)                  __span_init(array, count_of_static_array(array))
-#define span_init_range(begin, end)             __span_init(begin, ((size_t)((end) - (begin))))
+#define span_init_range(begin, end)             __span_init(begin, ((usize)((end) - (begin))))
 #define span_init_other(other)                  __span_init(__span_data(other), __span_size(other))
 
 #define emplace_span_v(T, data, size)           (T) span_init(data, size)
@@ -110,7 +110,7 @@ __struct_span(u8_span,       u8);
 #define _span_assign(__data, __size, span, data, size)    \
 ({                                                        \
   decay_type_of(data) __data = (data);                    \
-  size_t              __size = (size);                    \
+  usize               __size = (size);                    \
   static_assert(is_compatible_types(__span_it_type(span), \
                                     type_of(__data)),     \
                 "type mismatch in span_assign()");        \
@@ -120,19 +120,19 @@ __struct_span(u8_span,       u8);
 
 #define span_assign(span, data, size)       _span_assign(UNISYM, UNISYM, span, data, size)
 #define span_assign_array(span, array)      span_assign(span, array, count_of_static_array(array))
-#define span_assign_range(span, begin, end) span_assign(span, begin, ((size_t)((end) - (begin))))
+#define span_assign_range(span, begin, end) span_assign(span, begin, ((usize)((end) - (begin))))
 #define span_assign_other(span, other)      span_assign(span, __span_data(other), __span_size(other))
 
 #define _span_lsub(__count, span, count)                            \
 ({                                                                  \
-  size_t __count = (count);                                         \
+  usize __count = (count);                                          \
   assert(__count <= __span_size(span));                             \
   emplace_span_v(type_of_at(span), __span_it_begin(span), __count); \
 })
 
 #define _span_rsub(__count, span, count)        \
 ({                                              \
-  size_t __count = (count);                     \
+  usize __count = (count);                      \
   assert(__count <= __span_size(span));         \
   emplace_span_v(type_of_at(span),              \
                  __span_it_end(span) - __count, \
@@ -141,8 +141,8 @@ __struct_span(u8_span,       u8);
 
 #define _span_sub(__offset, __count, span, offset, count) \
 ({                                                        \
-  size_t __offset = (offset);                             \
-  size_t __count = (count);                               \
+  usize __offset = (offset);                              \
+  usize __count = (count);                                \
   assert(__offset <= __span_size(span));                  \
   assert(__count == __span_npos                           \
       || __count <= __span_size(span) - __offset);        \
@@ -170,21 +170,21 @@ do {                              \
 
 #define _span_lclip(__count, span, count) \
 ({                                        \
-  size_t __count = (count);               \
+  usize __count = (count);               \
   assert(__count <= __span_size(span));   \
   __span_lclip(span, __count);            \
 })
 
 #define _span_rclip(__count, span, count) \
 ({                                        \
-  size_t __count = (count);               \
+  usize __count = (count);               \
   assert(__count <= __span_size(span));   \
   __span_rclip(span, __count);            \
 })
 
 #define _span_clip(__count, span, count)    \
 ({                                          \
-  size_t __count = (count);                 \
+  usize __count = (count);                 \
   assert(__count * 2 <= __span_size(span)); \
   __span_lclip(span, count);                \
   __span_rclip(span, count);                \

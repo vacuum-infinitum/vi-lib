@@ -9,19 +9,19 @@
 #include <errno.h>
 #include <stdio.h>
 
-int
+i32
 pr_out(char const * restrict format, ...)
   __format_printf(1, 2);
 
-int
+i32
 pr_err(char const * restrict format, ...)
   __format_printf(1, 2);
 
-int
+i32
 pr_outln(char const * restrict format, ...)
   __format_printf(1, 2);
 
-int
+i32
 pr_errln(char const * restrict format, ...)
   __format_printf(1, 2);
 
@@ -30,12 +30,12 @@ pr_errln(char const * restrict format, ...)
 #if USE_VI_LIB_IMPLEMENTATION
 #include "utility/string_builder.h"
 
-int
+i32
 pr_out(char const * restrict format, ...)
 {
   struct string_builder sb;
   va_list               ap;
-  int                   rc;
+  i32                   rc;
 
   rc = sb_ctor(&sb);
   if (rc < 0)
@@ -54,12 +54,12 @@ __sb_dtor:
   return rc;
 }
 
-int
+i32
 pr_err(char const * restrict format, ...)
 {
   struct string_builder sb;
   va_list               ap;
-  int                   rc;
+  i32                   rc;
 
   rc = sb_ctor(&sb);
   if (rc < 0)
@@ -78,12 +78,12 @@ __sb_dtor:
   return rc;
 }
 
-int
+i32
 pr_outln(char const * restrict format, ...)
 {
   struct string_builder sb;
   va_list               ap;
-  int                   rc;
+  i32                   rc;
 
   rc = sb_ctor(&sb);
   if (rc < 0)
@@ -106,12 +106,12 @@ __sb_dtor:
   return rc;
 }
 
-int
+i32
 pr_errln(char const * restrict format, ...)
 {
   struct string_builder sb;
   va_list               ap;
-  int                   rc;
+  i32                   rc;
 
   rc = sb_ctor(&sb);
   if (rc < 0)

@@ -9,7 +9,7 @@
 #define __alg_find_sub_if(i1, e1, i2, e2, cond) \
 ({                                              \
   __label__   __return;                         \
-  ptrdiff_t   __d1, __d2;                       \
+  isize       __d1, __d2;                       \
   type_of(i1) __m1, __ss;                       \
   type_of(i2) __b2;                             \
   __alg_assert_range(i1, e1);                   \

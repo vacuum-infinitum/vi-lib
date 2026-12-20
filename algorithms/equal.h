@@ -24,9 +24,9 @@
   __label__ __return;                   \
   __alg_assert_range(b1, e1);           \
   __alg_assert_range(b2, e2);           \
-  ptrdiff_t __d1 = it_distance(b1, e1); \
-  ptrdiff_t __d2 = it_distance(b2, e2); \
-  bool      __r  = false;               \
+  isize __d1 = it_distance(b1, e1);     \
+  isize __d2 = it_distance(b2, e2);     \
+  bool  __r  = false;                   \
   if (__d1 != __d2)                     \
     goto __return;                      \
   __r = mem_eq_n(b1, b2, __d1);         \

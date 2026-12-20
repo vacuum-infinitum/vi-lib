@@ -21,7 +21,7 @@ Header-only utility library for C17/C23 projects, inspired by [stb single-file p
 ## Requirements
 
 - **Compiler:** GCC or Clang with `-std=gnu17` (or C23) support.
-- **Platform:** Linux / POSIX (uses `<bits/types.h>`, `open_memstream`, `reallocarray`, and `clock_nanosleep`).
+- **Platform:** Linux / POSIX (uses `open_memstream`, `reallocarray`, and `clock_nanosleep`).
 
 ## Usage
 

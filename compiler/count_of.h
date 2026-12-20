@@ -33,7 +33,7 @@
 static inline void
 __vi_test_count_of()
 {
-  int                      v;
+  i32                      v;
   type_of(v)              *v_p;
   type_of(v)               v_a[42];
 

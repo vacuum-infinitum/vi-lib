@@ -8,7 +8,7 @@
 
 #define __alg_count_if(i, e, cond) \
 ({                                 \
-  ptrdiff_t __c = 0;               \
+  isize __c = 0;                   \
   __alg_assert_range(i, e);        \
   __alg_diag_push();               \
   for (; i != e; ++i)              \
@@ -50,7 +50,7 @@ __test_alg_count()
   __test_alg_obj *b = set;
   __test_alg_obj *e = b + count_of(set);
   __test_alg_obj  t;
-  size_t          r;
+  usize           r;
 
   r = alg_count_if(b, e, o, { o->a == 0; });
   assert(r == 0);

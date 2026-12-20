@@ -7,38 +7,39 @@
 #include "../compiler.h"
 #include "../memory.h"
 #include "../containers/string_view.h"
+#include <stdio.h>
 
 struct string_builder {
   FILE  *stream;
   char  *data;
-  size_t size;
+  usize  size;
 };
 
-int
+i32
 sb_ctor(struct string_builder *sb);
 
-int
+i32
 sb_ctor_locking(struct string_builder *sb);
 
 void
 sb_dtor(struct string_builder *sb);
 
-int
+i32
 sb_append_char(struct string_builder *sb, char c);
 
-int
+i32
 __sb_append_data(struct string_builder * restrict sb,
-                 void const * restrict data, size_t size, size_t count);
+                 void const * restrict data, usize size, usize count);
 
 #define sb_append_data(sb, data, count) \
   __sb_append_data((sb), (data), size_of_data_at(data), count)
 
-int
+i32
 sb_vappend(struct string_builder * restrict sb,
            char const * restrict format, va_list ap)
   __format_printf(2, 0);
 
-int
+i32
 sb_append(struct string_builder * restrict sb,
           char const * restrict format, ...)
   __format_printf(2, 3);
@@ -50,21 +51,20 @@ struct string_view
 sb_view(struct string_builder *sb);
 
 char *
-sb_finalize_n(struct string_builder *sb, size_t *size);
+sb_finalize_n(struct string_builder *sb, usize *size);
 
 __extern_inline char *
 sb_finalize(struct string_builder *sb);
 
-int
+i32
 fwrite_sb(FILE *stream, struct string_builder *sb);
 
 #include "../__implementation_config.h"
 #if USE_VI_LIB_IMPLEMENTATION
 #include <errno.h>
-#include <stdio.h>
 #include <stdio_ext.h>
 
-static inline int
+static inline i32
 __sb_ctor(struct string_builder *sb)
 {
   sb->data   = nullptr;
@@ -76,10 +76,10 @@ __sb_ctor(struct string_builder *sb)
   return 0;
 }
 
-int
+i32
 sb_ctor(struct string_builder *sb)
 {
-  int rc = __sb_ctor(sb);
+  i32 rc = __sb_ctor(sb);
   if (rc < 0)
     return rc;
 
@@ -97,10 +97,10 @@ sb_dtor(struct string_builder *sb)
   memzero(sb);
 }
 
-int
+i32
 sb_ctor_locking(struct string_builder *sb)
 {
-  int rc = __sb_ctor(sb);
+  i32 rc = __sb_ctor(sb);
   if (rc < 0)
     return rc;
 
@@ -108,14 +108,14 @@ sb_ctor_locking(struct string_builder *sb)
   return 0;
 }
 
-static __always_inline int
+static __always_inline i32
 __sb_append_result(struct string_builder *sb)
 {
   assert(sb->stream);
   return ferror(sb->stream) ? -1 : 0;
 }
 
-int
+i32
 sb_append_char(struct string_builder *sb, char c)
 {
   assert(sb->stream);
@@ -123,16 +123,16 @@ sb_append_char(struct string_builder *sb, char c)
   return __sb_append_result(sb);
 }
 
-int
+i32
 __sb_append_data(struct string_builder * restrict sb,
-                 void const * restrict data, size_t size, size_t count)
+                 void const * restrict data, usize size, usize count)
 {
   assert(sb->stream);
   fwrite(data, size, count, sb->stream);
   return __sb_append_result(sb);
 }
 
-int
+i32
 sb_vappend(struct string_builder * restrict sb,
            char const * restrict format, va_list ap)
 {
@@ -145,12 +145,12 @@ sb_vappend(struct string_builder * restrict sb,
   return __sb_append_result(sb);
 }
 
-int
+i32
 sb_append(struct string_builder * restrict sb,
           char const * restrict format, ...)
 {
   va_list ap;
-  int     rc;
+  i32     rc;
   assert(sb->stream);
 
   va_start(ap, format);
@@ -180,7 +180,7 @@ sb_view(struct string_builder *sb)
 }
 
 char *
-sb_finalize_n(struct string_builder *sb, size_t *size)
+sb_finalize_n(struct string_builder *sb, usize *size)
 {
   char *data;
   assert(sb->stream);
@@ -200,7 +200,7 @@ sb_finalize(struct string_builder *sb)
   return sb_finalize_n(sb, nullptr);
 }
 
-int
+i32
 fwrite_sb(FILE *stream, struct string_builder *sb)
 {
   struct string_view sv = sb_view(sb);
@@ -216,8 +216,8 @@ __test_string_builder()
   struct string_builder  sb;
   struct string_view     sv;
   char                  *s;
-  size_t                 n;
-  int                    r;
+  usize                  n;
+  i32                    r;
 
   sb_ctor(&sb);
 

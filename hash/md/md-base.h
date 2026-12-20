@@ -43,7 +43,7 @@ md_ctx_init(md_ctx *ctx, md_transform transform)
 }
 
 static inline void
-md_ctx_push(md_ctx *ctx, u8 const *data, size_t size)
+md_ctx_push(md_ctx *ctx, u8 const *data, usize size)
 {
   u32 const used = ctx->count & 0x3f;
   u32 const free = size_of(ctx->block) - used;
@@ -99,7 +99,7 @@ md_ctx_fini(md_ctx *ctx, u8 digest[static MD_DIGEST_SIZE])
 
 static inline void
 md_hash(md_transform transform, u8 digest[static MD_DIGEST_SIZE],
-        void const *data, size_t size)
+        void const *data, usize size)
 {
   md_ctx ctx;
   md_ctx_init(&ctx, transform);
@@ -113,7 +113,7 @@ md_hash(md_transform transform, u8 digest[static MD_DIGEST_SIZE],
 
 typedef struct {
   char const *data;
-  size_t      size;
+  usize       size;
   u8          digest[MD_DIGEST_SIZE];
 } md_digest_test;
 
@@ -121,11 +121,11 @@ typedef struct {
   { (_data), (size_of(_data) - 1), { _digest } }
 
 static void
-__test_md_hash(md_transform transform, md_digest_test *tests, size_t count)
+__test_md_hash(md_transform transform, md_digest_test *tests, usize count)
 {
   md_digest_test *test;
   u8              digest[MD_DIGEST_SIZE];
-  size_t          i;
+  usize           i;
 
   for (i = 0; i < count; ++i) {
     test = &tests[i];

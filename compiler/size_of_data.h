@@ -24,7 +24,7 @@
 static inline void
 __test_size_of_data()
 {
-  int                      v;
+  i32                      v;
   type_of(v)              *v_p;
   type_of(v)               v_a[42];
 

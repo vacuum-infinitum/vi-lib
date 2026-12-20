@@ -13,12 +13,12 @@ u8
 from_xdigit2(char const chs[static const 2]);
 
 void
-to_xstring(size_t src_size, u8   const src[static const restrict src_size],
-                            char       dst[static       restrict src_size * 2]);
+to_xstring(usize src_size, u8   const src[static const restrict src_size],
+                           char       dst[static       restrict src_size * 2]);
 
 bool
-from_xstring(size_t dst_size, u8         dst[static       restrict dst_size],
-                              char const src[static const restrict dst_size * 2]);
+from_xstring(usize dst_size, u8         dst[static       restrict dst_size],
+                             char const src[static const restrict dst_size * 2]);
 
 #include "../__implementation_config.h"
 #if USE_VI_LIB_IMPLEMENTATION
@@ -41,8 +41,8 @@ from_xdigit2(char const chs[static const 2])
 }
 
 void
-to_xstring(size_t src_size, u8   const src[static const restrict src_size],
-                            char       dst[static       restrict src_size * 2])
+to_xstring(usize src_size, u8   const src[static const restrict src_size],
+                           char       dst[static       restrict src_size * 2])
 {
   static char const __0x[16] __nonstring = "0123456789abcdef";
 
@@ -57,8 +57,8 @@ to_xstring(size_t src_size, u8   const src[static const restrict src_size],
 }
 
 bool
-from_xstring(size_t dst_size, u8         dst[static       restrict dst_size],
-                              char const src[static const restrict dst_size * 2])
+from_xstring(usize dst_size, u8         dst[static       restrict dst_size],
+                             char const src[static const restrict dst_size * 2])
 {
   u8         *d_it   = dst;
   char const *s_it   = src;

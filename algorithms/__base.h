@@ -22,7 +22,7 @@ do {                                      \
 
 
 #define it_distance(b, e) \
-  ((ptrdiff_t)((e) - (b)))
+  ((isize)((e) - (b)))
 
 #define it_advance_while(i, n, bound, cond) \
 ({                                          \
@@ -46,7 +46,7 @@ do {                                      \
 #include "../tests/implementation_test.h"
 
 typedef struct {
-  int a;
+  i32 a;
 } __test_alg_obj;
 
 static bool

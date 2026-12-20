@@ -10,14 +10,14 @@
 #include <memory.h>
 
 void *
-memdup(void const *src, size_t size);
+memdup(void const *src, usize size);
 
 void
-memswap(void *m1, void *m2, size_t size);
+memswap(void *m1, void *m2, usize size);
 
-int
-compute_growth_pow2(size_t sizeof1, size_t  old_cnt, size_t  old_cap,
-                    size_t ext_cnt, size_t *new_cnt, size_t *new_cap);
+i32
+compute_growth_pow2(usize sizeof1, usize  old_cnt, usize  old_cap,
+                    usize ext_cnt, usize *new_cnt, usize *new_cap);
 
 #define malloc_v(T) \
   ((T *)(malloc(size_of(T))))
@@ -79,7 +79,7 @@ compute_growth_pow2(size_t sizeof1, size_t  old_cnt, size_t  old_cap,
 #include <errno.h>
 
 void *
-memdup(void const *src, size_t size)
+memdup(void const *src, usize size)
 {
   void *dst;
 
@@ -95,7 +95,7 @@ memdup(void const *src, size_t size)
 }
 
 void
-memswap(void *m1, void *m2, size_t size)
+memswap(void *m1, void *m2, usize size)
 {
   u8 *p = m1;
   u8 *q = m2;
@@ -120,13 +120,13 @@ memswap(void *m1, void *m2, size_t size)
   }
 }
 
-int
-compute_growth_pow2(size_t sizeof1, size_t  old_cnt, size_t  old_cap,
-                    size_t ext_cnt, size_t *new_cnt, size_t *new_cap)
+i32
+compute_growth_pow2(usize sizeof1, usize  old_cnt, usize  old_cap,
+                    usize ext_cnt, usize *new_cnt, usize *new_cap)
 {
-  size_t max_cap = SIZE_MAX / sizeof1;
-  size_t tmp_cnt = old_cnt + ext_cnt;
-  size_t tmp_cap;
+  usize max_cap = SIZE_MAX / sizeof1;
+  usize tmp_cnt = old_cnt + ext_cnt;
+  usize tmp_cap;
 
   if (tmp_cnt < old_cnt)
     /* new length overflows on calculation */
