@@ -26,10 +26,14 @@
 #include "compiler/assert.h"
 #include "compiler/discard.h"
 
-/* compile-time type classification, value constructors, _Generic groups, traits & limits */
-#include "compiler/type_class.h"
+/* compound-literal object constructors */
 #include "compiler/values.h"
+
+/* compile-time type classification, _Generic groups, traits & limits */
 #include "compiler/type_generics.h"
+#include "compiler/type_traits_primitives.h"
+#include "compiler/type_compatibility.h"
+#include "compiler/type_class.h"
 #include "compiler/type_traits.h"
 #include "compiler/type_limits.h"
 

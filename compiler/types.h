@@ -24,7 +24,7 @@
 #if (__STDC_VERSION__ < 202311L)
 # include <stdbool.h>
 # if COMPILER_CLANG || (COMPILER_GCC && ((COMPILER_GCC < 130000) || (COMPILER_GCC >= 160000)))
-typedef typeof((void *)0) nullptr_t;
+typedef type_of((void *)0) nullptr_t;
 # endif
 # ifndef nullptr
 #  define nullptr ((nullptr_t)0)

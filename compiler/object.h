@@ -13,7 +13,13 @@
 /* Byte size of the underlying object for type `T`
     (`sizeof(T)` for values/bounded arrays, `sizeof(*T)` for pointers). */
 #define object_size_v(T) \
-  size_of(constexpr_if(is_bounded_array_type(T), lval_v(T), *lval_pointer_v(T)))
+  size_of( \
+    constexpr_if( \
+      is_bounded_array_type(T) \
+      , lval_v(T) \
+      , *promote_to_lval_pointer_v(T) \
+    ) \
+  )
 
 #define object_size_of(x) \
   object_size_v(type_of(x))
@@ -85,5 +91,5 @@ declare_implementation_static_test(object_size)
 }
 
 
-#endif // USE_VI_LIB_STATIC_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_STATIC_TESTS
 #endif // __VI_COMPILER__OBJECT_H

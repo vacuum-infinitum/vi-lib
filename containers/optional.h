@@ -117,15 +117,15 @@
 })
 
 
-#define _opt_assign(__opt, __value, opt, value)              \
-do {                                                         \
-  __auto __opt   = (opt);                                    \
-  __auto __value = (value);                                  \
-  static_assert(is_compatible_types(__opt_value_type(__opt), \
-                                    type_of(*__value)),      \
-                "type mismatch in opt_assign()");            \
-  __opt_value(__opt)   = *(__value);                         \
-  __opt_engaged(__opt) = true;                               \
+#define _opt_assign(__opt, __value, opt, value)           \
+do {                                                      \
+  __auto __opt   = (opt);                                 \
+  __auto __value = (value);                               \
+  static_assert(compatible_types(__opt_value_type(__opt), \
+                                 type_of(*__value)),      \
+                "type mismatch in opt_assign()");         \
+  __opt_value(__opt)   = *(__value);                      \
+  __opt_engaged(__opt) = true;                            \
 } while (0)
 
 #define _opt_emplace(__opt, opt, init_list...)               \
@@ -143,14 +143,14 @@ do {                                                         \
   __opt_value(__opt);                                 \
 })
 
-#define _opt_swap(__opt1, __opt2, opt1, opt2)                  \
-do {                                                           \
-  __auto __opt1 = (opt1);                                      \
-  __auto __opt2 = (opt2);                                      \
-  static_assert(is_compatible_types(__opt_value_type(__opt1),  \
-                                    __opt_value_type(__opt2)), \
-                "type mismatch in opt_swap()");                \
-  mem_swap(__opt1, __opt2, size_of(*__opt1));                  \
+#define _opt_swap(__opt1, __opt2, opt1, opt2)               \
+do {                                                        \
+  __auto __opt1 = (opt1);                                   \
+  __auto __opt2 = (opt2);                                   \
+  static_assert(compatible_types(__opt_value_type(__opt1),  \
+                                 __opt_value_type(__opt2)), \
+                "type mismatch in opt_swap()");             \
+  mem_swap(__opt1, __opt2, size_of(*__opt1));               \
 } while (0)
 
 #define _opt_reset_custom(__opt, __value_dtor, opt, value_dtor) \

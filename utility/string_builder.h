@@ -167,7 +167,7 @@ sb_clear(struct string_builder *sb)
   assert(sb->stream);
 
   if (sb->data)
-    memset(sb->data, '\0', sb->size);
+    mem_set(sb->data, '\0', sb->size);
 
   rewind(sb->stream);
   fflush(sb->stream);
@@ -276,6 +276,6 @@ declare_implementation_embedded_test(string_builder)
   sb_dtor(&sb);
 }
 
-#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #endif // USE_VI_LIB_IMPLEMENTATION
 #endif // __VI_UTILITY__STRING_BUILDER_H

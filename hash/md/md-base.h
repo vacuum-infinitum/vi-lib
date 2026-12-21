@@ -65,17 +65,17 @@ md_ctx_push(md_ctx *ctx, void const *data, usize const size)
 
   ctx->count += bytes_size;
   if (block_free > bytes_size) {
-    memcpy(block + block_size - block_free, bytes, bytes_size);
+    mem_copy(block + block_size - block_free, bytes, bytes_size);
     return;
   }
 
-  memcpy(block + block_size - block_free, bytes, block_free);
+  mem_copy(block + block_size - block_free, bytes, block_free);
   ctx->transform(ctx->state, ctx->block);
 
   bytes      += block_free;
   bytes_size -= block_free;
   while (bytes_size >= block_size) {
-    memcpy(block, bytes, block_size);
+    mem_copy(block, bytes, block_size);
     ctx->transform(ctx->state, ctx->block);
 
     bytes      += block_size;
@@ -83,7 +83,7 @@ md_ctx_push(md_ctx *ctx, void const *data, usize const size)
   }
 
   if (bytes_size > 0)
-    memcpy(block, bytes, bytes_size);
+    mem_copy(block, bytes, bytes_size);
 }
 
 static inline void
@@ -108,19 +108,19 @@ md_ctx_fini(md_ctx *ctx, u8 digest[static MD_DIGEST_SIZE])
   *pad++ = 0x80;
   if (block_free < count_size) {
     if (block_free > 0)
-      memset(pad, 0x00, block_free);
+      mem_set(pad, 0x00, block_free);
 
     ctx->transform(ctx->state, ctx->block);
     pad        = block;
     block_free = block_size;
   }
-  memset(pad, 0x00, block_free - count_size);
+  mem_set(pad, 0x00, block_free - count_size);
 
   ctx->block[14] = as_u32(ctx->count <<  3);
   ctx->block[15] = as_u32(ctx->count >> 29);
   ctx->transform(ctx->state, ctx->block);
 
-  memcpy(digest, ctx->state, state_size);
+  mem_copy(digest, ctx->state, state_size);
   mem_zero(ctx);
 }
 
@@ -168,7 +168,7 @@ __test_md_verify(char const *mode, usize idx, md_digest_test const *test,
   char got_hex[MD_DIGEST_SIZE * 2 + 1];
   char exp_hex[MD_DIGEST_SIZE * 2 + 1];
 
-  if (likely(memcmp(actual, test->digest, MD_DIGEST_SIZE) == 0))
+  if (likely(mem_compare(actual, test->digest, MD_DIGEST_SIZE) == 0))
     return;
 
   __test_md_hex(actual,       got_hex);
@@ -215,5 +215,5 @@ __test_md_hash(md_transform_fn transform, md_digest_test const *tests, usize cou
   }
 }
 
-#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #endif // __VI_MD_BASE_H

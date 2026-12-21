@@ -42,7 +42,7 @@
                              eq)
 
 #define alg_contains_sub_mem_eq(b1, e1, b2, e2) \
-  alg_contains_sub_eq(b1, e1, b2, e2, mem_eq)
+  alg_contains_sub_eq(b1, e1, b2, e2, mem_equal)
 
 
 #if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
@@ -80,5 +80,5 @@ declare_implementation_embedded_test(alg_contains_sub)
   expect_true(r);
 }
 
-#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #endif // __VI_ALGORITHM__CONTAINS_SUB_H

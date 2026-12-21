@@ -157,5 +157,5 @@ declare_implementation_embedded_test(md5_hash)
   __test_md_hash(md5_transform, md5_test_data, count_of(md5_test_data));
 }
 
-#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #endif // __VI_MD5_H

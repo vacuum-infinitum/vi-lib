@@ -7,42 +7,42 @@
 #include "expressions.h"
 #include "type_of.h"
 #include "size_of.h"
-#include "values.h"
 #include "types.h"
-#include "type_class.h"
 #include "type_generics.h"
+#include "type_traits_primitives.h"
+#include "type_compatibility.h"
+#include "type_class.h"
 
-#if __has_builtin(__builtin_types_compatible_p)
-/* Not named as `is_same_types(T1, T2)` because `compatible types != same types`.
-   Read this: https://en.cppreference.com/w/c/language/compatible_type.html */
-# define is_compatible_types(T1, T2) \
-  __builtin_types_compatible_p(T1, T2)
-#else
-/* Compares pointers `(T1 *)0` and `T2 *` so top-level cv-qualifiers,
-   array bounds, function types, incomplete structs, and `void` are all
-   preserved without lvalue conversion or compound-literal instantiation */
-# define is_compatible_types(T1, T2) \
-    _Generic((T1 *)0, T2 *: 1, default: 0)
-#endif
+/* produces an unevaluated lvalue of pointer/array type `T` if `T` already decays
+   to `type_class_pointer` (`U *` or `U[N]`), or `type_of(T) *` otherwise. */
+#define promote_to_lval_pointer_v(T) \
+  constexpr_if( \
+    type_classified_as(T, type_class_pointer) \
+    , lval_v(T) \
+    , lval_pointer_v(T) \
+  )
 
-#define is_compatible(x, y) \
-  is_compatible_types(type_of(x), type_of(y))
+#define promote_to_lval_pointer_of(x) \
+  promote_to_lval_pointer_v(type_of(x))
 
+#define __is_bounded_array_type(T) \
+  (!compatible_types(T, type_of(&*promote_to_lval_pointer_v(T))))
 
 /* True only when `T` is a constant-size array `T[N]` (excludes pointers, VLAs, and `void`) */
 #define is_bounded_array_type(T) \
   constexpr_if( \
-    is_compatible_types(type_of(T) *, void const volatile *), \
-      false, \
-      constexpr_if( \
-        type_class(T) == type_class_pointer, \
-          is_constexpr(size_of(T)) && \
-            !is_compatible_types(T, type_of(&*lval_pointer_v(T))), \
-          false))
+    compatible_types(T, void) \
+    , false \
+    , constexpr_if( \
+        type_classified_as(T, type_class_pointer) \
+        , is_constexpr(size_of(T)) \
+          && __is_bounded_array_type(T) \
+        , false \
+      ) \
+  )
 
 #define is_bounded_array(x) \
   is_bounded_array_type(type_of(x))
-
 
 #define __is_type_in_generic_group(group, T) \
   in_generic_typegroup(group, lval_v(T))
@@ -103,147 +103,224 @@
   make_signed_type(type_of(x))
 
 
+#define __pointee_type(TPointer) \
+  type_of(*nonnull_lval_v(TPointer))
+
+#define __offset_if_pointee_to_const(TPointee) \
+  (compatible_types(TPointee *, TPointee const *))
+
+#define __offset_if_pointee_to_volatile(TPointee) \
+  (compatible_types(TPointee *, TPointee volatile *) * 2)
+
+#define ___copy_pointer_cv(__pointer_t, __pointee_t, __target_t, TPointer, TTarget) \
+  type_of(*({                                                                       \
+    typedef TPointer                    __pointer_t __unused;                       \
+    typedef __pointee_type(__pointer_t) __pointee_t __unused;                       \
+    typedef TTarget                     __target_t  __unused;                       \
+    constexpr_switch(                                                               \
+      (__offset_if_pointee_to_const(__pointee_t)                                    \
+      +__offset_if_pointee_to_volatile(__pointee_t))                                \
+      , constexpr_case(/* 0 + 2 * 0 */ 0): zero_v(__target_t                *)      \
+      , constexpr_case(/* 1 + 2 * 0 */ 1): zero_v(__target_t const          *)      \
+      , constexpr_case(/* 0 + 2 * 1 */ 2): zero_v(__target_t       volatile *)      \
+      , constexpr_case(/* 1 + 2 * 1 */ 3): zero_v(__target_t const volatile *)      \
+    );                                                                              \
+  }))
+
+#define __copy_pointer_cv(TPointer, TTarget) \
+  ___copy_pointer_cv(UNITYPE, UNITYPE, UNITYPE, TPointer, TTarget)
+
+#define __copy_pointer_cv_of(px, TTarget) \
+  __copy_pointer_cv(type_of(px), TTarget)
+
+#define invoke_result_type(fn, args...) \
+  type_of(fn(args))
+
+#define _invoke_preserve_pointer_cv(__fnr_t, __dd_fnr_t, __cvd_fnr_t,  \
+                                    __fn, __px, fn, px, args...)       \
+({                                                                     \
+  __auto __fn = (fn);                                                  \
+  __auto __px = (px);                                                  \
+  typedef invoke_result_type(__fn, __px, ##args) __fnr_t     __unused; \
+  typedef decay_type_of(*lval_v(__fnr_t))        __dd_fnr_t  __unused; \
+  typedef __copy_pointer_cv_of(__px, __dd_fnr_t) __cvd_fnr_t __unused; \
+  as(__cvd_fnr_t *, __fn(__px, ##args));                               \
+})
+
+#define invoke_preserve_pointer_cv(fn, px, args...) \
+  _invoke_preserve_pointer_cv(UNITYPE, UNITYPE, UNITYPE, \
+                              UNISYM, UNISYM, fn, px, ##args)
+
+
 #include "../__implementation/config.h"
 #if USE_VI_LIB_IMPLEMENTATION_STATIC_TESTS
 #include "../__implementation/static_test.h"
 
 declare_implementation_static_test(decay_type)
 {
-  unsigned char            v                 = {0};
-  type_of(v) const         vc                = {0};
-  type_of(v)       *       v_p               = {0};
-  type_of(v) const *       vc_p              = {0};
-  type_of(v)       * const v_pc              = {0};
-  type_of(v) const * const vc_pc             = {0};
-  type_of(v)               v_a      [42]     = {0};
-  type_of(v) const         vc_a     [42]     = {0};
-  type_of(v)               v_a_a    [42][42] = {0};
-  type_of(v) const         vc_a_a   [42][42] = {0};
-  type_of(v)      (*       v_p_a)   [42]     = {0};
-  type_of(v) const(*       vc_p_a)  [42]     = {0};
-  type_of(v)      (* const v_pc_a)  [42]     = {0};
-  type_of(v) const(* const vc_pc_a) [42]     = {0};
+  typedef unsigned short                 _tdt_primitive_t;
+  typedef struct { _tdt_primitive_t x;
+                   _tdt_primitive_t y; } _tdt_composite_t;
 
-  struct { type_of(v) v; } s                 = {0};
-  type_of(s) const         sc                = {0};
-  type_of(s)       *       s_p               = {0};
-  type_of(s) const *       sc_p              = {0};
-  type_of(s)       * const s_pc              = {0};
-  type_of(s) const * const sc_pc             = {0};
-  type_of(s)               s_a      [42]     = {0};
-  type_of(s) const         sc_a     [42]     = {0};
-  type_of(s)               s_a_a    [42][42] = {0};
-  type_of(s) const         sc_a_a   [42][42] = {0};
-  type_of(s)      (*       s_p_a)   [42]     = {0};
-  type_of(s) const(*       sc_p_a)  [42]     = {0};
-  type_of(s)      (* const s_pc_a)  [42]     = {0};
-  type_of(s) const(* const sc_pc_a) [42]     = {0};
+#define __sa_decay_type_of(x, TExpected) \
+  static_assert(compatible_types(decay_type_of(x) *, type_of(TExpected) *), "")
 
-#define __sa_decay_type_of(x, T) \
-  static_assert(                 \
-    is_compatible_types(         \
-      decay_type_of(x) *,        \
-      type_of(T) *),             \
-    #x " expected " #T)
+#define __sa_decay_type_group(T)                      \
+  do {                                                \
+    __unused T               v                 = {0}; \
+    __unused T const         vc                = {0}; \
+    __unused T       *       v_p               = {0}; \
+    __unused T const *       vc_p              = {0}; \
+    __unused T       * const v_pc              = {0}; \
+    __unused T const * const vc_pc             = {0}; \
+    __unused T               v_a      [42]     = {0}; \
+    __unused T const         vc_a     [42]     = {0}; \
+    __unused T               v_a_a    [42][42] = {0}; \
+    __unused T const         vc_a_a   [42][42] = {0}; \
+    __unused T      (*       v_p_a)   [42]     = {0}; \
+    __unused T const(*       vc_p_a)  [42]     = {0}; \
+    __unused T      (* const v_pc_a)  [42]     = {0}; \
+    __unused T const(* const vc_pc_a) [42]     = {0}; \
+    \
+    __sa_decay_type_of(v,       T           );        \
+    __sa_decay_type_of(vc,      T           );        \
+    __sa_decay_type_of(v_p,     T       *   );        \
+    __sa_decay_type_of(vc_p,    T const *   );        \
+    __sa_decay_type_of(v_pc,    T       *   );        \
+    __sa_decay_type_of(vc_pc,   T const *   );        \
+    __sa_decay_type_of(v_a,     T       *   );        \
+    __sa_decay_type_of(vc_a,    T const *   );        \
+    __sa_decay_type_of(v_a_a,   T      (*)[]);        \
+    __sa_decay_type_of(vc_a_a,  T const(*)[]);        \
+    __sa_decay_type_of(v_p_a,   T      (*)[]);        \
+    __sa_decay_type_of(vc_p_a,  T const(*)[]);        \
+    __sa_decay_type_of(v_pc_a,  T      (*)[]);        \
+    __sa_decay_type_of(vc_pc_a, T const(*)[]);        \
+  } while (0)
 
-  __sa_decay_type_of(v,        type_of(v)           );
-  __sa_decay_type_of(vc,       type_of(v)           );
-  __sa_decay_type_of(v_p,      type_of(v)       *   );
-  __sa_decay_type_of(vc_p,     type_of(v) const *   );
-  __sa_decay_type_of(v_pc,     type_of(v)       *   );
-  __sa_decay_type_of(vc_pc,    type_of(v) const *   );
-  __sa_decay_type_of(v_a,      type_of(v)       *   );
-  __sa_decay_type_of(vc_a,     type_of(v) const *   );
-  __sa_decay_type_of(v_a_a,    type_of(v)      (*)[]);
-  __sa_decay_type_of(vc_a_a,   type_of(v) const(*)[]);
-  __sa_decay_type_of(v_p_a,    type_of(v)      (*)[]);
-  __sa_decay_type_of(vc_p_a,   type_of(v) const(*)[]);
-  __sa_decay_type_of(v_pc_a,   type_of(v)      (*)[]);
-  __sa_decay_type_of(vc_pc_a,  type_of(v) const(*)[]);
+  __sa_decay_type_group(_tdt_primitive_t);
+  __sa_decay_type_group(_tdt_composite_t);
 
-  __sa_decay_type_of(s,        type_of(s)           );
-  __sa_decay_type_of(sc,       type_of(s)           );
-  __sa_decay_type_of(s_p,      type_of(s)       *   );
-  __sa_decay_type_of(sc_p,     type_of(s) const *   );
-  __sa_decay_type_of(s_pc,     type_of(s)       *   );
-  __sa_decay_type_of(sc_pc,    type_of(s) const *   );
-  __sa_decay_type_of(s_a,      type_of(s)       *   );
-  __sa_decay_type_of(sc_a,     type_of(s) const *   );
-  __sa_decay_type_of(s_a_a,    type_of(s)      (*)[]);
-  __sa_decay_type_of(sc_a_a,   type_of(s) const(*)[]);
-  __sa_decay_type_of(s_p_a,    type_of(s)      (*)[]);
-  __sa_decay_type_of(sc_p_a,   type_of(s) const(*)[]);
-  __sa_decay_type_of(s_pc_a,   type_of(s)      (*)[]);
-  __sa_decay_type_of(sc_pc_a,  type_of(s) const(*)[]);
-
+#undef __sa_decay_type_group
 #undef __sa_decay_type_of
 }
 
 declare_implementation_static_test(make_unsigned_signed_type_of)
 {
-  bool                     _b    = {0};
-  char                     _c    = {0};
-  signed char              _sc   = {0};
-  unsigned char            _uc   = {0};
-  signed short int         _ss   = {0};
-  unsigned short int       _us   = {0};
-  signed int               _si   = {0};
-  unsigned int             _ui   = {0};
-  signed long int          _sl   = {0};
-  unsigned long int        _ul   = {0};
-  signed long long int     _sll  = {0};
-  unsigned long long int   _ull  = {0};
+#define __sa_signedness_pair(T, TUnsigned, TSigned)                            \
+  do {                                                                         \
+    __unused T _v = {0};                                                       \
+    static_assert(compatible_types(make_unsigned_type_of(_v), TUnsigned), ""); \
+    static_assert(compatible_types(make_signed_type_of(_v),   TSigned),   ""); \
+  } while (0)
 
-  signed int const         _sic  = {0};
-  unsigned int const       _uic  = {0};
+  __sa_signedness_pair(bool,                   unsigned char,          signed char);
+  __sa_signedness_pair(char,                   unsigned char,          signed char);
+  __sa_signedness_pair(signed char,            unsigned char,          signed char);
+  __sa_signedness_pair(unsigned char,          unsigned char,          signed char);
+  __sa_signedness_pair(signed short int,       unsigned short int,     signed short int);
+  __sa_signedness_pair(unsigned short int,     unsigned short int,     signed short int);
+  __sa_signedness_pair(signed int,             unsigned int,           signed int);
+  __sa_signedness_pair(unsigned int,           unsigned int,           signed int);
+  __sa_signedness_pair(signed long int,        unsigned long int,      signed long int);
+  __sa_signedness_pair(unsigned long int,      unsigned long int,      signed long int);
+  __sa_signedness_pair(signed long long int,   unsigned long long int, signed long long int);
+  __sa_signedness_pair(unsigned long long int, unsigned long long int, signed long long int);
 
-#define __sa_make_unsigned_type_of(x, T) \
-  static_assert(                         \
-    is_compatible_types(                 \
-      make_unsigned_type_of(x),          \
-      T),                                \
-    #x " expected " #T)
+  __sa_signedness_pair(signed int const,       unsigned int,           signed int);
+  __sa_signedness_pair(unsigned int const,     unsigned int,           signed int);
 
-#define __sa_make_signed_type_of(x, T) \
-  static_assert(                       \
-    is_compatible_types(               \
-      make_signed_type_of(x),          \
-      T),                              \
-    #x " expected " #T)
-
-  __sa_make_unsigned_type_of(_b,   unsigned char);
-  __sa_make_unsigned_type_of(_c,   unsigned char);
-  __sa_make_unsigned_type_of(_sc,  unsigned char);
-  __sa_make_unsigned_type_of(_uc,  unsigned char);
-  __sa_make_unsigned_type_of(_ss,  unsigned short int);
-  __sa_make_unsigned_type_of(_us,  unsigned short int);
-  __sa_make_unsigned_type_of(_si,  unsigned int);
-  __sa_make_unsigned_type_of(_ui,  unsigned int);
-  __sa_make_unsigned_type_of(_sl,  unsigned long int);
-  __sa_make_unsigned_type_of(_ul,  unsigned long int);
-  __sa_make_unsigned_type_of(_sll, unsigned long long int);
-  __sa_make_unsigned_type_of(_ull, unsigned long long int);
-  __sa_make_unsigned_type_of(_sic, unsigned int);
-  __sa_make_unsigned_type_of(_uic, unsigned int);
-
-  __sa_make_signed_type_of(_b,   signed char);
-  __sa_make_signed_type_of(_c,   signed char);
-  __sa_make_signed_type_of(_sc,  signed char);
-  __sa_make_signed_type_of(_uc,  signed char);
-  __sa_make_signed_type_of(_ss,  signed short int);
-  __sa_make_signed_type_of(_us,  signed short int);
-  __sa_make_signed_type_of(_si,  signed int);
-  __sa_make_signed_type_of(_ui,  signed int);
-  __sa_make_signed_type_of(_sl,  signed long int);
-  __sa_make_signed_type_of(_ul,  signed long int);
-  __sa_make_signed_type_of(_sll, signed long long int);
-  __sa_make_signed_type_of(_ull, signed long long int);
-  __sa_make_signed_type_of(_sic, signed int);
-  __sa_make_signed_type_of(_uic, signed int);
-
-#undef __sa_make_signed_type_of
-#undef __sa_make_unsigned_type_of
+#undef __sa_signedness_pair
 }
 
-#endif // USE_VI_LIB_STATIC_TESTS
+declare_implementation_static_test(copy_pointer_cv)
+{
+  typedef unsigned short                     _test_primitive_t __unused;
+  typedef struct { _test_primitive_t x, y; } _test_composite_t __unused;
+
+  __unused void                             * vp          = nullptr;
+  __unused void              const          * vpc         = nullptr;
+  __unused void                    volatile * vpv         = nullptr;
+  __unused void              const volatile * vpcv        = nullptr;
+
+  __unused _test_primitive_t                * xp          = nullptr;
+  __unused _test_primitive_t const          * xpc         = nullptr;
+  __unused _test_primitive_t       volatile * xpv         = nullptr;
+  __unused _test_primitive_t const volatile * xpcv        = nullptr;
+  __unused _test_primitive_t                  xa[2]       = {0};
+  __unused _test_primitive_t const            xac[2]      = {0};
+  __unused _test_primitive_t       volatile   xav[2]      = {0};
+  __unused _test_primitive_t const volatile   xacv[2]     = {0};
+  __unused _test_primitive_t                  xaa[2][2]   = {0};
+  __unused _test_primitive_t const            xaac[2][2]  = {0};
+  __unused _test_primitive_t       volatile   xaav[2][2]  = {0};
+  __unused _test_primitive_t const volatile   xaacv[2][2] = {0};
+
+  __unused _test_composite_t                * yp          = nullptr;
+  __unused _test_composite_t const          * ypc         = nullptr;
+  __unused _test_composite_t       volatile * ypv         = nullptr;
+  __unused _test_composite_t const volatile * ypcv        = nullptr;
+  __unused _test_composite_t                  ya[2]       = {0};
+  __unused _test_composite_t const            yac[2]      = {0};
+  __unused _test_composite_t       volatile   yav[2]      = {0};
+  __unused _test_composite_t const volatile   yacv[2]     = {0};
+  __unused _test_composite_t                  yaa[2][2]   = {0};
+  __unused _test_composite_t const            yaac[2][2]  = {0};
+  __unused _test_composite_t       volatile   yaav[2][2]  = {0};
+  __unused _test_composite_t const volatile   yaacv[2][2] = {0};
+
+#define __sa_copy_ptr_qual(px, TTo, TExpected) \
+  static_assert(compatible_types(__copy_pointer_cv_of(px, TTo) *, TExpected *), "")
+
+  /* `nullptr` */
+  __sa_copy_ptr_qual(nullptr, u8,                u8);
+  __sa_copy_ptr_qual(nullptr, void,              void);
+  __sa_copy_ptr_qual(nullptr, _test_composite_t, _test_composite_t);
+
+  /* `void *` variants */
+  __sa_copy_ptr_qual(vp,      u8,                u8);
+  __sa_copy_ptr_qual(vpc,     u8,                u8 const);
+  __sa_copy_ptr_qual(vpv,     u8,                u8       volatile);
+  __sa_copy_ptr_qual(vpcv,    u8,                u8 const volatile);
+
+  /* primitive pointers */
+  __sa_copy_ptr_qual(xp,      void,              void);
+  __sa_copy_ptr_qual(xpc,     void,              void const);
+  __sa_copy_ptr_qual(xpv,     void,              void       volatile);
+  __sa_copy_ptr_qual(xpcv,    void,              void const volatile);
+
+  /* primitive 1D arrays */
+  __sa_copy_ptr_qual(xa,      u8,                u8);
+  __sa_copy_ptr_qual(xac,     u8,                u8 const);
+  __sa_copy_ptr_qual(xav,     u8,                u8       volatile);
+  __sa_copy_ptr_qual(xacv,    u8,                u8 const volatile);
+
+  /* primitive 2D arrays */
+  __sa_copy_ptr_qual(xaa,     u8,                u8);
+  __sa_copy_ptr_qual(xaac,    u8,                u8 const);
+  __sa_copy_ptr_qual(xaav,    u8,                u8       volatile);
+  __sa_copy_ptr_qual(xaacv,   u8,                u8 const volatile);
+
+  /* composite pointers */
+  __sa_copy_ptr_qual(yp,      _test_primitive_t, _test_primitive_t);
+  __sa_copy_ptr_qual(ypc,     _test_primitive_t, _test_primitive_t const);
+  __sa_copy_ptr_qual(ypv,     _test_primitive_t, _test_primitive_t       volatile);
+  __sa_copy_ptr_qual(ypcv,    _test_primitive_t, _test_primitive_t const volatile);
+
+  /* composite 1D arrays */
+  __sa_copy_ptr_qual(ya,      void,              void);
+  __sa_copy_ptr_qual(yac,     void,              void const);
+  __sa_copy_ptr_qual(yav,     void,              void       volatile);
+  __sa_copy_ptr_qual(yacv,    void,              void const volatile);
+
+  /* composite 2D arrays */
+  __sa_copy_ptr_qual(yaa,     _test_primitive_t, _test_primitive_t);
+  __sa_copy_ptr_qual(yaac,    _test_primitive_t, _test_primitive_t const);
+  __sa_copy_ptr_qual(yaav,    _test_primitive_t, _test_primitive_t       volatile);
+  __sa_copy_ptr_qual(yaacv,   _test_primitive_t, _test_primitive_t const volatile);
+
+#undef __sa_copy_ptr_qual
+}
+
+#endif // USE_VI_LIB_IMPLEMENTATION_STATIC_TESTS
 #endif // __VI_COMPILER__TYPE_TRAITS_H

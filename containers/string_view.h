@@ -110,7 +110,7 @@ sv_to_cstr(struct string_view const *sv)
     return nullptr;
 
   if (sv_size(sv) > 0)
-    memcpy(str, sv_data(sv), sv_size(sv));
+    mem_copy(str, sv_data(sv), sv_size(sv));
   str[sv_size(sv)] = '\0';
 
   return str;

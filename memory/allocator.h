@@ -9,24 +9,45 @@
 #include <stdlib.h>
 
 __nodiscard static always_inline void *
-mem_alloc(usize size)
+__mem_alloc(usize size)
 { return malloc(size); }
 
-__nodiscard void *
-mem_alloc_n(usize count, usize size);
-
 __nodiscard static always_inline void *
-mem_zalloc(usize size)
+__mem_zalloc(usize size)
 { return calloc(1, size); }
 
-__nodiscard static always_inline void *
-mem_zalloc_n(usize count, usize size)
-{ return calloc(count, size); }
-
 static always_inline void
-mem_free(void *ptr)
+__mem_free(void *ptr)
 { free(ptr); }
 
+__nodiscard void *
+__mem_zalloc_via_alloc(usize size);
+
+#if defined(mem_alloc)
+# define __vi_has_custom_mem_alloc 1
+#else
+# define __vi_has_custom_mem_alloc 0
+# define mem_alloc(size) __mem_alloc(size)
+#endif
+
+#ifndef mem_zalloc
+# if __vi_has_custom_mem_alloc
+#  define mem_zalloc(size) __mem_zalloc_via_alloc(size)
+# else
+#  define mem_zalloc(size) __mem_zalloc(size)
+# endif
+#endif
+#undef __vi_has_custom_mem_alloc
+
+#ifndef mem_free
+# define mem_free(ptr) __mem_free(ptr)
+#endif
+
+void *
+mem_alloc_n(usize count, usize size);
+
+void *
+mem_zalloc_n(usize count, usize size);
 
 #define _mem_alloc_n_at(__ppx, ppx, n)          \
 ({                                              \
@@ -86,7 +107,17 @@ mem_free(void *ptr)
 
 #include "../__implementation/config.h"
 #if USE_VI_LIB_IMPLEMENTATION
+#include "operations.h"
 #include <errno.h>
+
+void *
+__mem_zalloc_via_alloc(usize size)
+{
+  void *ptr = mem_alloc(size);
+  if (likely(ptr != nullptr))
+    mem_set(ptr, 0, size);
+  return ptr;
+}
 
 void *
 mem_alloc_n(usize count, usize size)
@@ -99,6 +130,17 @@ mem_alloc_n(usize count, usize size)
   return mem_alloc(bytes);
 }
 
+void *
+mem_zalloc_n(usize count, usize size)
+{
+  usize bytes;
+  if (unlikely(__builtin_mul_overflow(count, size, &bytes))) {
+    errno = ENOMEM;
+    return nullptr;
+  }
+  return mem_zalloc(bytes);
+}
+
 #if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #include "../__implementation/embedded_test.h"
 
@@ -107,7 +149,7 @@ declare_implementation_embedded_test(mem_alloc_raw)
   /* `mem_alloc` & `mem_free` */
   u8 *raw = mem_alloc(16);
   assert_ne(raw, nullptr);
-  memset(raw, 0xAA, 16);
+  mem_set(raw, 0xAA, 16);
   expect_eq(raw[0],  0xAAu);
   expect_eq(raw[15], 0xAAu);
   mem_free(raw);

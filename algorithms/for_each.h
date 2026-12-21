@@ -61,5 +61,5 @@ declare_implementation_embedded_test(alg_for_each)
   expect_eq(v, 6);
 }
 
-#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #endif // __VI_ALGORITHM__FOR_EACH_H

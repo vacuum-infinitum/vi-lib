@@ -5,12 +5,10 @@
 #define __VI_COMPILER__TYPE_GENERICS_H
 
 #include "preprocessor.h"
-#include "types.h"
 
 #define __generic_select(T, expr)       T: (expr)
 #define __generic_default(expr)   default: (expr)
 
-#define __generic_select_nullptr(expr)            __generic_select(             nullptr_t, expr)
 #define __generic_select_bool(expr)               __generic_select(                  bool, expr)
 #define __generic_select_char(expr)               __generic_select(                  char, expr)
 #define __generic_select_signed_char(expr)        __generic_select(           signed char, expr)
@@ -26,11 +24,6 @@
 #define __generic_select_float(expr)              __generic_select(                 float, expr)
 #define __generic_select_double(expr)             __generic_select(                double, expr)
 #define __generic_select_long_double(expr)        __generic_select(           long double, expr)
-
-// TODO:
-// #define __generic_select_pointer(ctrl, expr)      __generic_select(type_of(*(ctrl)) *,      expr)
-// #define __generic_select_array(ctrl, expr)        __generic_select(type_of(*(ctrl))(*)[],   expr)
-// #define __generic_select_function(ctrl, expr)     __generic_select(type_of(ctrl) *,         expr)
 
 #if 1  //<< type group definitions
 #define GTG_SIGNED          signed
@@ -81,13 +74,13 @@
 
 #if 1  //>> _Generic wrappers for type groups
 #define _GenericTypeGroup(group, ctrl, exprs...) \
-  _Generic((ctrl),                               \
-           PASTE(__generic_typegroup_, group)(ctrl, exprs))
+  _Generic((ctrl) \
+    , PASTE(__generic_typegroup_, group)(ctrl, exprs))
 
 #define _GenericTypeGroupOr(group, ctrl, dflt, exprs...) \
-  _Generic((ctrl),                                       \
-           __generic_default(dflt),                      \
-           PASTE(__generic_typegroup_, group)(ctrl, exprs))
+  _Generic((ctrl) \
+    , __generic_default(dflt) \
+    , PASTE(__generic_typegroup_, group)(ctrl, exprs))
 
 #define _GenericTypeGroupExpand(group, ctrl, expr) \
   _GenericTypeGroup(PASTE(group, _expand), ctrl, expr)

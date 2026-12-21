@@ -14,10 +14,10 @@
 #define __alg_diag_pop()  \
   __diag_pop()
 
-#define __alg_assert_range(b, e)          \
-do {                                      \
-  static_assert(is_compatible(b, e), ""); \
-  assert((b) <= (e));                     \
+#define __alg_assert_range(b, e)       \
+do {                                   \
+  static_assert(compatible(b, e), ""); \
+  assert((b) <= (e));                  \
 } while (0)
 
 
@@ -55,5 +55,5 @@ __test_alg_obj_eq(__test_alg_obj const *lhs, __test_alg_obj const *rhs)
   return lhs->a == rhs->a;
 }
 
-#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #endif // __VI_ALGORITHM__ITERATOR_H

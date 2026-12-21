@@ -6,12 +6,12 @@
 
 #include "type_of.h"
 #include "size_of.h"
-#include "values.h"
+#include "type_traits.h"
 
 /* Unwraps one level of pointer (`T *`) or bounded array (`T[N]`) to its
     element type `T`; leaves non-pointer, non-array types unchanged. */
 #define element_type(T) \
-  type_of(*lval_pointer_v(T))
+  type_of(*promote_to_lval_pointer_v(T))
 
 #define element_type_of(x) \
   element_type(type_of(x))
@@ -54,7 +54,7 @@ declare_implementation_static_test(element)
   __unused _te_composite_t         s_a_a[42][42] = {0};
 
 #define __sa_element(x, T) \
-  static_assert(is_compatible_types(element_type_of(x), T), ""); \
+  static_assert(compatible_types(element_type_of(x), T), ""); \
   static_assert(element_size_of(x) == size_of(T), "")
 
   __sa_element(v,     _te_primitive_t);
@@ -77,5 +77,5 @@ declare_implementation_static_test(element)
 
 #undef __sa_element
 }
-#endif // USE_VI_LIB_STATIC_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_STATIC_TESTS
 #endif // __VI_COMPILER__ELEMENT_H

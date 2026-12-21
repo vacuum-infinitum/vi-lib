@@ -82,7 +82,7 @@
                          eq)
 
 #define alg_find_sub_mem_eq(b1, e1, b2, e2) \
-  alg_find_sub_eq(b1, e1, b2, e2, mem_eq)
+  alg_find_sub_eq(b1, e1, b2, e2, mem_equal)
 
 
 #if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
@@ -120,5 +120,5 @@ declare_implementation_embedded_test(alg_find_sub)
   expect_eq(r, &set1[1]);
 }
 
-#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #endif // __VI_ALGORITHM__FIND_SUB_H

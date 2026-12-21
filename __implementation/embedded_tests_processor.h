@@ -109,10 +109,10 @@ __embedded_test_rel_path(char const *abs_path, char const *cwd, usize cwd_len)
 
   char *p = rel;
   for (usize k = 0; k < up_cnt; ++k) {
-    memcpy(p, "../", 3);
+    mem_copy(p, "../", 3);
     p += 3;
   }
-  memcpy(p, sfx, sfx_len + 1);
+  mem_copy(p, sfx, sfx_len + 1);
   return rel;
 }
 

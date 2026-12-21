@@ -4,8 +4,7 @@
 #ifndef __VI_COMPILER__TYPE_LIMITS_H
 #define __VI_COMPILER__TYPE_LIMITS_H
 
-#include "values.h"
-#include "type_generics.h"
+#include "type_traits_primitives.h"
 
 #include <limits.h> /* limits for integral       */
 #include <float.h>  /* limits for floating point */

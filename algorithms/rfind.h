@@ -70,7 +70,7 @@
   __alg_once_rfind_eq(UNISYM, b, UNISYM, e, UNISYM, v, eq)
 
 #define alg_rfind_mem_eq(b, e, v) \
-  alg_rfind_eq(b, e, v, mem_eq)
+  alg_rfind_eq(b, e, v, mem_equal)
 
 
 #if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
@@ -100,5 +100,5 @@ declare_implementation_embedded_test(alg_rfind)
   expect_eq(r, &set[11]);
 }
 
-#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #endif // __VI_ALGORITHM__RFIND_H

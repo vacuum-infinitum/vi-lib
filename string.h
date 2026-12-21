@@ -53,7 +53,10 @@ strfmt(char const *fmt, ...)
 /* Behaves like `strstr()`, except on failure it returns a pointer to the
    haystack's null terminator instead of `nullptr` (analogous to `strchrnul()`). */
 __nodiscard char const *
-strstrnul(char const *haystack, char const *needle);
+__strstrnul(char const *haystack, char const *needle);
+
+#define strstrnul(haystack, needle) \
+  invoke_preserve_pointer_cv(__strstrnul, haystack, needle)
 
 __nodiscard i32
 strtoumax_in_range(umax *dst, char const *str, i32 base, umax lo, umax hi);
@@ -129,7 +132,7 @@ __vstrcat_fast(char *dst, va_list ap)
   va_copy(apc, ap);
   while ((arg = va_arg(apc, char const *))) {
     arglen = strlen(arg);
-    memcpy(dst, arg, arglen + 1);
+    mem_copy(dst, arg, arglen + 1);
     dst += arglen;
   }
   va_end(apc);
@@ -204,7 +207,7 @@ strfmt(char const *fmt, ...)
 }
 
 char const *
-strstrnul(char const *haystack, char const *needle)
+__strstrnul(char const *haystack, char const *needle)
 {
   char const *h, *n;
 
@@ -277,7 +280,7 @@ str_alg_compare(char const *b1, char const *e1,
   isize const s2 = e2 - b2;
   usize const n  = as_usize(min(s1, s2));
 
-  i32 rc = (n > 0) ? memcmp(b1, b2, n) : 0;
+  i32 rc = mem_compare(b1, b2, n);
   if (rc != 0) return rc;
   if (s1 < s2) return -1;
   if (s1 > s2) return  1;

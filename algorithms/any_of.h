@@ -40,5 +40,5 @@ declare_implementation_embedded_test(alg_any_of)
 }
 
 
-#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #endif // __VI_ALGORITHM__ANY_OF_H

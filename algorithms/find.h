@@ -61,7 +61,7 @@
   __alg_once_find_eq(UNISYM, b, UNISYM, e, UNISYM, v, eq)
 
 #define alg_find_mem_eq(b, e, v) \
-  alg_find_eq(b, e, v, mem_eq)
+  alg_find_eq(b, e, v, mem_equal)
 
 
 #if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
@@ -91,5 +91,5 @@ declare_implementation_embedded_test(alg_find)
   expect_eq(r, &set[1]);
 }
 
-#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #endif // __VI_ALGORITHM__FIND_H

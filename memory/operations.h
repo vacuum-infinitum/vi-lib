@@ -6,38 +6,89 @@
 
 #include "../compiler.h"
 
-#include <stdlib.h>
 #include <string.h>
 
-#define _mem_zero_n(__x, __n, x, n)                      \
-({                                                       \
-  __auto __x = (x);                                      \
-  usize  __n = as_usize(n);                              \
-  (__n > 0) ? memset(__x, 0, size_of(*__x) * __n) : __x; \
+static always_inline void *
+mem_copy(void * restrict dst, void const * restrict src, usize size)
+{
+  assert(dst != nullptr || size == 0);
+  assert(src != nullptr || size == 0);
+  return likely(size > 0) ? (memcpy)(dst, src, size) : dst;
+}
+
+static always_inline void *
+mem_move(void *dst, void const *src, usize size)
+{
+  assert(dst != nullptr || size == 0);
+  assert(src != nullptr || size == 0);
+  return likely(size > 0) ? (memmove)(dst, src, size) : dst;
+}
+
+static always_inline void *
+mem_set(void *dst, i32 val, usize size)
+{
+  assert(dst != nullptr || size == 0);
+  return likely(size > 0) ? (memset)(dst, val, size) : dst;
+}
+
+#define _mem_zero_n(__x, __n, x, n)     \
+({                                      \
+  __auto __x = (x);                     \
+  usize  __n = as_usize(n);             \
+  mem_set(__x, 0, size_of(*__x) * __n); \
 })
 
-#define _mem_eq_n(__m1, __m2, __n, m1, m2, n)                    \
-({                                                               \
-  __auto __m1 = (m1);                                            \
-  __auto __m2 = (m2);                                            \
-  usize  __n  = as_usize(n);                                     \
-  (__n == 0) || (0 == memcmp(__m1, __m2, size_of(*__m1) * __n)); \
-})
+#define mem_zero(x) \
+  mem_set((x), 0, object_size_at(x))
 
-/* no multiple evaluation of `m1` or `m2` because `object_size_at` is unevaluated */
-#define _mem_eq(m1, m2)                                   \
+#define mem_zero_n(x, n) \
+  _mem_zero_n(UNISYM, UNISYM, x, n)
+
+__nodiscard static always_inline i32
+mem_compare(void const *m1, void const *m2, usize size)
+{
+  assert(m1 != nullptr || size == 0);
+  assert(m2 != nullptr || size == 0);
+  return likely(size > 0) ? (memcmp)(m1, m2, size) : 0;
+}
+
+#define _mem_equal(m1, m2)                                \
 ({                                                        \
   static_assert(object_size_at(m1) == object_size_at(m2), \
-                "object size mismatch in mem_eq(); "      \
-                "use mem_eq_n() instead");                \
-  (0 == memcmp((m1), (m2), object_size_at(m1)));          \
+                "object size mismatch in mem_equal(); "   \
+                "use mem_equal_n() instead");             \
+  (0 == mem_compare((m1), (m2), object_size_at(m1)));     \
 })
 
-#define mem_zero(x)         memset((x), 0, object_size_at(x))
-#define mem_zero_n(x, n)    _mem_zero_n(UNISYM, UNISYM, x, n)
+#define _mem_equal_n(__m1, __m2, __n, m1, m2, n)        \
+({                                                      \
+  __auto __m1 = (m1);                                   \
+  __auto __m2 = (m2);                                   \
+  usize  __n  = as_usize(n);                            \
+  (0 == mem_compare(__m1, __m2, size_of(*__m1) * __n)); \
+})
 
-#define mem_eq(m1, m2)      _mem_eq(m1, m2)
-#define mem_eq_n(m1, m2, n) _mem_eq_n(UNISYM, UNISYM, UNISYM, m1, m2, n)
+#define mem_equal(m1, m2) \
+  _mem_equal(m1, m2)
+
+#define mem_equal_n(m1, m2, n) \
+  _mem_equal_n(UNISYM, UNISYM, UNISYM, m1, m2, n)
+
+__nodiscard static always_inline void *
+__mem_find(void const *ptr, i32 val, usize size)
+{
+  assert(ptr != nullptr || size == 0);
+  return likely(size > 0) ? (memchr)(ptr, val, size) : nullptr;
+}
+
+__nodiscard void *
+__mem_rfind(void const *ptr, i32 val, usize size);
+
+#define mem_find(ptr, val, size) \
+  invoke_preserve_pointer_cv(__mem_find, ptr, val, size)
+
+#define mem_rfind(ptr, val, size) \
+  invoke_preserve_pointer_cv(__mem_rfind, ptr, val, size)
 
 __nodiscard void *
 mem_dup(void const *src, usize size);
@@ -47,6 +98,24 @@ mem_swap(void *m1, void *m2, usize size);
 
 #include "../__implementation/config.h"
 #if USE_VI_LIB_IMPLEMENTATION
+#include "allocator.h"
+
+void *
+__mem_rfind(void const *ptr, i32 val, usize size)
+{
+  u8 const *p = ptr;
+  u8 const  v = as_u8(val);
+
+  assert(ptr != nullptr || size == 0);
+
+  while (size > 0) {
+    --size;
+    if (p[size] == v)
+      return as(void *, p + size);
+  }
+
+  return nullptr;
+}
 
 void *
 mem_dup(void const *src, usize size)
@@ -56,12 +125,11 @@ mem_dup(void const *src, usize size)
   if (!src || !size)
     return nullptr;
 
-  dst = malloc(size);
+  dst = mem_alloc(size);
   if (!dst)
     return nullptr;
 
-  dst = memcpy(dst, src, size);
-  return dst;
+  return mem_copy(dst, src, size);
 }
 
 void
@@ -75,23 +143,48 @@ mem_swap(void *m1, void *m2, usize size)
     return;
 
   while (size >= size_of(tmp)) {
-    memcpy(tmp, p, size_of(tmp));
-    memcpy(p,   q, size_of(tmp));
-    memcpy(q, tmp, size_of(tmp));
+    mem_copy(tmp, p, size_of(tmp));
+    mem_copy(p,   q, size_of(tmp));
+    mem_copy(q, tmp, size_of(tmp));
     p    += size_of(tmp);
     q    += size_of(tmp);
     size -= size_of(tmp);
   }
 
   if (size > 0) {
-    memcpy(tmp, p, size);
-    memcpy(p,   q, size);
-    memcpy(q, tmp, size);
+    mem_copy(tmp, p, size);
+    mem_copy(p,   q, size);
+    mem_copy(q, tmp, size);
   }
 }
 
 #if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #include "../__implementation/embedded_test.h"
+
+declare_implementation_embedded_test(mem_copy_move_set)
+{
+  u8 src[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
+  u8 dst[8] = { 0 };
+
+  /* zero-length calls with `nullptr` are safe no-ops (no UBSan nonnull error) */
+  expect_eq(mem_copy(nullptr, nullptr, 0), nullptr);
+  expect_eq(mem_move(nullptr, nullptr, 0), nullptr);
+  expect_eq(mem_set(nullptr, 0xff, 0),     nullptr);
+
+  /* `mem_copy` */
+  expect_eq(mem_copy(dst, src, size_of(src)), dst);
+  expect_mem_eq(dst, src);
+
+  /* overlapping `mem_move` (shift right by 2 bytes) */
+  expect_eq(mem_move(dst + 2, dst, 6), dst + 2);
+  u8 const expected_move[8] = { 1, 2, 1, 2, 3, 4, 5, 6 };
+  expect_mem_eq(dst, expected_move);
+
+  /* `mem_set` */
+  expect_eq(mem_set(dst, 0x5a, size_of(dst)), dst);
+  for (usize i = 0; i < count_of(dst); ++i)
+    expect_eq(dst[i], 0x5au);
+}
 
 declare_implementation_embedded_test(mem_zero)
 {
@@ -109,7 +202,7 @@ declare_implementation_embedded_test(mem_zero)
   expect_eq(buf[2], 3u);
   expect_eq(buf[3], 4u);
 
-  mem_zero_n(buf, 0); /* zero-count is a safe no-op */
+  mem_zero_n(buf, 0);
   expect_eq(buf[2], 3u);
   expect_eq(buf[3], 4u);
 
@@ -117,13 +210,13 @@ declare_implementation_embedded_test(mem_zero)
   for (usize i = 0; i < count_of(buf); ++i)
     expect_eq(buf[i], 0u);
 
-  /* 2. pointer to primitive (`T *`) */
+  /* 2. pointer to primitive */
   u64 val = 0x1122334455667788ull;
   mem_zero(&val);
   expect_eq(val, 0ull);
 
-  /* 3. pointer to composite (`struct T *`) */
-  item_t item = { .a = -42, .b = 0xDEADBEEFull };
+  /* 3. pointer to struct */
+  item_t item = { .a = -42, .b = 0xdeadbeefull };
   mem_zero(&item);
   expect_eq(item.a, 0);
   expect_eq(item.b, 0ull);
@@ -136,34 +229,33 @@ declare_implementation_embedded_test(mem_zero)
       expect_eq(grid[r][c], 0u);
 }
 
-declare_implementation_embedded_test(mem_eq)
+declare_implementation_embedded_test(mem_equal)
 {
   typedef struct {
     i32 a;
     u64 b;
   } item_t;
 
-  /* 1. bounded arrays (`mem_eq` & `mem_eq_n`) */
+  /* 1. bounded arrays (`mem_equal` & `mem_equal_n`) */
   u8 a[4] = { 0x10, 0x20, 0x30, 0x40 };
   u8 b[4] = { 0x10, 0x20, 0x30, 0x40 };
   u8 c[4] = { 0x10, 0x20, 0x30, 0xff };
 
-  expect_true(mem_eq(a, b));
-  expect_false(mem_eq(a, c));
-  expect_true(mem_eq_n(a, c, 3));
-  expect_false(mem_eq_n(a, c, 4));
-  expect_true(mem_eq_n(a, c, 0));
+  expect_true(mem_equal(a, b));
+  expect_false(mem_equal(a, c));
+  expect_true(mem_equal_n(a, c, 3));
+  expect_false(mem_equal_n(a, c, 4));
+  expect_true(mem_equal_n(a, c, 0));
 
-  /* 2. pointers to primitives (`T *`) */
+  /* 2. pointers to primitives */
   u64 x = 0x0102030405060708ull;
   u64 y = 0x0102030405060708ull;
   u64 z = 0x0102030405060709ull;
 
-  expect_true(mem_eq(&x, &y));
-  expect_false(mem_eq(&x, &z));
+  expect_true(mem_equal(&x, &y));
+  expect_false(mem_equal(&x, &z));
 
-  /* 3. pointers to composites (`struct T *`)
-        (zero-initialized first so padding bytes are deterministic) */
+  /* 3. pointers to structs (zeroed first so padding bytes are deterministic) */
   item_t s1, s2, s3;
   mem_zero(&s1);
   mem_zero(&s2);
@@ -173,12 +265,60 @@ declare_implementation_embedded_test(mem_eq)
   s2.a = 7; s2.b = 42ull;
   s3.a = 7; s3.b = 99ull;
 
-  expect_true(mem_eq(&s1, &s2));
-  expect_false(mem_eq(&s1, &s3));
+  expect_true(mem_equal(&s1, &s2));
+  expect_false(mem_equal(&s1, &s3));
 
   /* 4. mixed bounded array (`T[N]`) and pointer-to-array (`T (*)[N]`) */
-  expect_true(mem_eq(a, &b));
-  expect_false(mem_eq(&a, c));
+  expect_true(mem_equal(a, &b));
+  expect_false(mem_equal(&a, c));
+}
+
+declare_implementation_embedded_test(mem_find)
+{
+  u8       m_buf[4] = { 0x10, 0x20, 0x30, 0x40 };
+  u8 const c_buf[4] = { 0x10, 0x20, 0x30, 0x40 };
+
+  __unused __auto vx = mem_find(nullptr, 0x20, 0);
+  __unused __auto mx = mem_find(m_buf,   0x20, 0);
+  __unused __auto cx = mem_find(c_buf,   0x20, 0);
+
+  /* zero-length call with `nullptr` is a safe no-op */
+  expect_eq(mem_find(nullptr, 0x20, 0), nullptr);
+  expect_eq(mem_find(m_buf,   0x20, 0), nullptr);
+
+  /* buffer of `mutables` finds last occurrence and returns `void *` */
+  void *m_hit = mem_find(m_buf, 0x30, size_of(m_buf));
+  static_assert(compatible_types(type_of(m_hit), void *), "");
+  expect_eq(m_hit, &m_buf[2]);
+  expect_eq(mem_find(m_buf, 0xff, size_of(m_buf)), nullptr);
+
+  /* buffer of `constants` preserves constness and returns `void const *` */
+  __auto c_hit = mem_find(c_buf, 0x20, size_of(c_buf));
+  static_assert(compatible_types(type_of(c_hit), void const *), "");
+  expect_eq(c_hit, &c_buf[1]);
+  expect_eq(mem_find(c_buf, 0xff, size_of(c_buf)), nullptr);
+}
+
+declare_implementation_embedded_test(mem_rfind)
+{
+  u8       m_buf[5] = { 0x10, 0x20, 0x30, 0x20, 0x40 };
+  u8 const c_buf[5] = { 0x10, 0x20, 0x30, 0x20, 0x40 };
+
+  /* zero-length call with `nullptr` is a safe no-op */
+  expect_eq(mem_rfind(nullptr, 0x20, 0), nullptr);
+  expect_eq(mem_rfind(m_buf, 0x20, 0), nullptr);
+
+  /* buffer of `mutables` finds last occurrence and returns `void *` */
+  void *m_hit = mem_rfind(m_buf, 0x20, size_of(m_buf));
+  static_assert(compatible_types(type_of(m_hit), void *), "");
+  expect_eq(m_hit, &m_buf[3]);
+  expect_eq(mem_rfind(m_buf, 0xff, size_of(m_buf)), nullptr);
+
+  /* buffer of `constants` preserves constness and returns `void const *` */
+  __auto c_hit = mem_rfind(c_buf, 0x20, size_of(c_buf));
+  static_assert(compatible_types(type_of(c_hit), void const *), "");
+  expect_eq(c_hit, &c_buf[3]);
+  expect_eq(mem_rfind(c_buf, 0xff, size_of(c_buf)), nullptr);
 }
 
 declare_implementation_embedded_test(mem_dup)

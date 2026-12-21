@@ -9,8 +9,6 @@ header-only utility library for C17/C23 projects, inspired by [stb](https://gith
 
 ## structure
 
-## structure
-
 ```text
 vi-lib/
 ├── vi-lib.h                          # umbrella header pulling in all modules
@@ -25,14 +23,14 @@ vi-lib/
 │       ├── run.sh                    # builds & runs the parallel compiler/standard/mode test matrix
 │       └── docker_run.sh             # builds the Docker image on demand and executes run.sh inside it
 │
-├── compiler.h                        # attributes, diagnostics, reflection, traits, bit/align/minmax helpers
-├── compiler/                         # type_of, size_of, align_of, align_as, count_of, member_of, thread_local, etc.
+├── compiler.h                        # umbrella header for compiler abstractions, reflection, type traits & math primitives
+├── compiler/                         # type_of, size_of, align_of, count_of, member_of, type_class, type_traits, bit, align, minmax, etc.
 │   └── ...
 │
 ├── memory.h                          # umbrella header for memory management & raw byte operations
 ├── memory/
-│   ├── allocator.h                   # typed allocators & object constructors (mem_alloc*, mem_zalloc*, mem_make*, mem_free*)
-│   ├── operations.h                  # raw memory helpers (mem_zero, mem_eq, mem_dup, mem_swap)
+│   ├── allocator.h                   # overridable typed allocators & constructors (mem_alloc*, mem_zalloc*, mem_make*, mem_free*)
+│   ├── operations.h                  # safe memory primitives (mem_copy/move/set/compare/find/zero/equal/dup/swap)
 │   ├── fixed_arena.h                 # single-allocation aligned sub-buffer arena (fixed_arena_alloc/zalloc)
 │   └── growth_policy.h               # capacity growth policies (exact, cacheline, page, 1.5x, pow2)
 │
@@ -44,7 +42,7 @@ vi-lib/
 ├── algorithms/                       # for_each, count, equal, find*, rfind*, all_of, any_of, none_of, contains*
 │   └── ...
 │
-├── string.h                          # strfmt/vstrfmt, strcat_fast, strstrnul, bounded integer parsing, range trim
+├── string.h                          # strfmt/vstrfmt, strcat_fast, cv-preserving strstrnul, bounded integer parsing, range trim
 ├── time.h                            # clock_nanosleep wrappers (nsleep, usleep, msleep, ssleep)
 ├── print.h                           # formatted stdout/stderr helpers (pr_out, pr_err, pr_outln, pr_errln)
 │
@@ -76,7 +74,7 @@ vi-lib/
 
 ## example
 
-the example below allocates parallel `items` and `flags` buffers in a single `fixed_arena_calloc` call, searches the enabled entries over a `span` via `alg_find_if`, returns the matched item and its index in an `optional`, and formats the result using `string_view` and `string_builder`:
+the example below allocates parallel `items` and `flags` buffers in a single `fixed_arena_zalloc` call, searches the enabled entries over a `span` via `alg_find_if`, returns the matched item and its index in an `optional`, and formats the result using `string_view` and `string_builder`:
 
 ```c
 #define VI_LIB_IMPLEMENTATION
@@ -131,7 +129,7 @@ main(void)
   u8           *flags   = nullptr;
 
   /* carve one zero-initialized heap block into aligned parallel SoA buffers */
-  void *arena = fixed_arena_calloc(
+  void *arena = fixed_arena_zalloc(
     fixed_arena_group(item_t, { &items, n_items }),
     fixed_arena_group(u8,     { &flags, n_items }));
   if (!arena)

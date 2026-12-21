@@ -49,5 +49,5 @@ declare_implementation_static_test(count_of)
   static_assert(count_of(*s_a_a)  == 42, "");
 }
 
-#endif // USE_VI_LIB_STATIC_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_STATIC_TESTS
 #endif // __VI_COMPILER__COUNT_OF_H

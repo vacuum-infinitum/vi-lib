@@ -129,10 +129,10 @@ __fixed_arena_alloc(usize *out_size, bool zero,
   if (size == 0)
     return nullptr;
 
-  /* Prefer `mem_zalloc()` (`calloc()`) over `mem_alloc()` + `memset()` when
+  /* Prefer `mem_zalloc()` (`calloc()`) over `mem_alloc()` + `mem_set()` when
      zeroing: for large allocations backed by anonymous `mmap()` pages, `calloc()`
      knows the kernel already provides demand-zeroed pages and skips eager
-     `memset()`, avoiding upfront page faults and double-zeroing. */
+     `mem_set()`, avoiding upfront page faults and double-zeroing. */
   data = zero ? mem_zalloc(size) : mem_alloc(size);
   if (!data)
     return nullptr;
@@ -145,7 +145,7 @@ __fixed_arena_alloc(usize *out_size, bool zero,
     p = align_ptr(p, g->alignment);
     for (s = g->sections; s->pptr != nullptr; ++s) {
       void *s_ptr = (s->size > 0) ? as_opaque(p) : nullptr;
-      memcpy(s->pptr, &s_ptr, size_of(s_ptr));
+      mem_copy(s->pptr, &s_ptr, size_of(s_ptr));
       p += g->type_size * s->size;
     }
   }
@@ -201,10 +201,10 @@ declare_implementation_embedded_test(fixed_arena)
     expect_eq(cache[i], 0u);
 
   /* verify non-overlapping writes across sections */
-  memset(bytes, 0xAA, 3);
+  mem_set(bytes, 0xAA, 3);
   for (usize i = 0; i < 4; ++i)
     quads[i] = 0x1122334455667788ull;
-  memset(cache, 0x55, 16);
+  mem_set(cache, 0x55, 16);
 
   expect_eq(bytes[0], 0xAAu);
   expect_eq(bytes[2], 0xAAu);

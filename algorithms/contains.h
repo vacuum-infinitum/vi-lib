@@ -32,7 +32,7 @@
   __alg_contains_eq_impl(b, UNISYM, e, UNISYM, v, UNISYM, eq)
 
 #define alg_contains_mem_eq(b, e, v) \
-  alg_contains_eq(b, e, v, mem_eq)
+  alg_contains_eq(b, e, v, mem_equal)
 
 
 #if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
@@ -63,5 +63,5 @@ declare_implementation_embedded_test(alg_contains)
   expect_true(r);
 }
 
-#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #endif // __VI_ALGORITHM__CONTAINS_H

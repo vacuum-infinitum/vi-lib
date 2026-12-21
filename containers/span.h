@@ -157,8 +157,8 @@ do {                                                           \
   __auto              __span = (span);                         \
   decay_type_of(data) __data = (data);                         \
   usize               __size = (size);                         \
-  static_assert(is_compatible_types(__span_entry_type(__span), \
-                                    type_of(*__data)),         \
+  static_assert(compatible_types(__span_entry_type(__span),    \
+                                 type_of(*__data)),            \
                 "type mismatch in span_assign()");             \
   __span_data(__span) = (__data);                              \
   __span_size(__span) = (__size);                              \

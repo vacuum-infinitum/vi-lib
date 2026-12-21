@@ -39,5 +39,5 @@ declare_implementation_embedded_test(alg_none_of)
   expect_false(r);
 }
 
-#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #endif // __VI_ALGORITHM__NONE_OF_H

@@ -19,18 +19,18 @@
   __return:; i1 == e1 && i2 == e2;           \
 })
 
-#define __alg_mem_equal(b1, e1, b2, e2)         \
-({                                              \
-  __label__ __return;                           \
-  __alg_assert_range(b1, e1);                   \
-  __alg_assert_range(b2, e2);                   \
-  isize __d1 = it_distance(b1, e1);             \
-  isize __d2 = it_distance(b2, e2);             \
-  bool  __r  = false;                           \
-  if (__d1 != __d2)                             \
-    goto __return;                              \
-  __r = (__d1 == 0) || mem_eq_n(b1, b2, __d1);  \
-  __return:; __r;                               \
+#define __alg_mem_equal(b1, e1, b2, e2)           \
+({                                                \
+  __label__ __return;                             \
+  __alg_assert_range(b1, e1);                     \
+  __alg_assert_range(b2, e2);                     \
+  isize __d1 = it_distance(b1, e1);               \
+  isize __d2 = it_distance(b2, e2);               \
+  bool  __r  = false;                             \
+  if (__d1 != __d2)                               \
+    goto __return;                                \
+  __r = (__d1 == 0) || mem_equal_n(b1, b2, __d1); \
+  __return:; __r;                                 \
 })
 
 #define __alg_once_equal_if(x_i1, b1, __e1, e1, \
@@ -115,5 +115,5 @@ declare_implementation_embedded_test(alg_equal)
   expect_false(r);
 }
 
-#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #endif // __VI_ALGORITHM__EQUAL_H

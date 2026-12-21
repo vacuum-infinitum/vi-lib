@@ -417,6 +417,6 @@ declare_implementation_embedded_test(compute_growth_pow2)
   expect_eq(rc, -EOVERFLOW);
 }
 
-#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #endif // USE_VI_LIB_IMPLEMENTATION
 #endif // __VI_MEMORY__GROWTH_H

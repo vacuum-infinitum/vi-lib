@@ -29,10 +29,11 @@
 #define PASTE(a, b)     __PASTE(a, b)
 
 #define __UNIQUE(name)  PASTE(PASTE(name, _), __COUNTER__)
-#define UNIQUE(name)    __UNIQUE(PASTE(unique_, name))
+#define UNIQUE(name)    __UNIQUE(PASTE(__vi_, name))
+#define UNIQUE_T(name)  __UNIQUE(PASTE(PASTE(__vi_, name), _t))
+#define UNIQUE_V(name)  __UNIQUE(PASTE(PASTE(__vi_, name), _v))
 
-#define UNISYM          UNIQUE(symbol)
-
-#define MANGLE(name)    __UNIQUE(name)
+#define UNISYM          UNIQUE_V(unique)
+#define UNITYPE         UNIQUE_T(unique)
 
 #endif // __VI_COMPILER__PREPROCESSOR_H

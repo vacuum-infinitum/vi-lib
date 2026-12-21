@@ -274,7 +274,7 @@ __list_extract_next(struct __list_node *head)
 ({                                                              \
   __auto __list  = (list);                                      \
   __auto __entry = (entry);                                     \
-  static_assert(is_compatible_types(type_of(*__entry),          \
+  static_assert(compatible_types(type_of(*__entry),             \
                                     __list_entry_type(__list)), \
                 "type mismatch in list_remove_m");              \
   __list_entry_unlink_m(__entry, member);                       \
@@ -284,7 +284,7 @@ __list_extract_next(struct __list_node *head)
 ({                                                                \
   __auto __list  = (list);                                        \
   __auto __entry = (entry);                                       \
-  static_assert(is_compatible_types(type_of(*__entry),            \
+  static_assert(compatible_types(type_of(*__entry),               \
                                     __list_entry_type(__list)),   \
                 "type mismatch in list_insert_m");                \
   __list_insert_m(dir, __list, __entry, member);                  \

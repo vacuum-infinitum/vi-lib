@@ -185,8 +185,8 @@ __array_insert(__array_info_t info, usize ins_pos,
   usize                   __ins_pos  = (ins_pos);               \
   decay_type_of(ins_data) __ins_data = (ins_data);              \
   usize                   __ins_size = (ins_size);              \
-  static_assert(is_compatible_types(__array_entry_type(__arr),  \
-                                    type_of(*__ins_data)),      \
+  static_assert(compatible_types(__array_entry_type(__arr),     \
+                                 type_of(*__ins_data)),         \
                 "type mismatch in array_insert()");             \
   __array_insert(__array_info(__arr), __ins_pos,                \
                  __ins_data, __ins_size);                       \
@@ -326,11 +326,11 @@ i32
 __array_insert(__array_info_t info, usize ins_pos,
                void const *ins_data, usize ins_size)
 {
-  __opaque_array_t *arr      = info.array;
-  type_of(memmove) *shift_op = memmove;
-  usize             new_size, new_capacity;
-  void             *dst_data;
-  i32               rc;
+  __opaque_array_t  *arr      = info.array;
+  type_of(mem_move) *shift_op = mem_move;
+  usize              new_size, new_capacity;
+  void              *dst_data;
+  i32                rc;
 
   assert(info.array);
   assert(info.entry_size);
@@ -350,7 +350,7 @@ __array_insert(__array_info_t info, usize ins_pos,
     if (!dst_data)
       return -errno;
 
-    shift_op = memcpy;
+    shift_op = mem_copy;
   } else {
     dst_data = array_data(arr);
   }
@@ -365,16 +365,16 @@ __array_insert(__array_info_t info, usize ins_pos,
   }
 
   /* copy new entries */
-  memcpy(&as_bytes(dst_data) [info.entry_size * (ins_pos)],
-         &as_bytes(ins_data) [info.entry_size * (0)],
-                              info.entry_size * (ins_size));
+  mem_copy(&as_bytes(dst_data) [info.entry_size * (ins_pos)],
+           &as_bytes(ins_data) [info.entry_size * (0)],
+                                info.entry_size * (ins_size));
 
   if (dst_data != array_data(arr)) {
     /* copy old entries in the front on reallocation */
     if (ins_pos > 0) {
-      memcpy(&as_bytes(dst_data)        [info.entry_size * (0)],
-             &as_bytes(array_data(arr)) [info.entry_size * (0)],
-                                         info.entry_size * (ins_pos));
+      mem_copy(&as_bytes(dst_data)        [info.entry_size * (0)],
+               &as_bytes(array_data(arr)) [info.entry_size * (0)],
+                                           info.entry_size * (ins_pos));
     }
 
     mem_free(array_data(arr));

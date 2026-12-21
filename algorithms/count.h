@@ -38,7 +38,7 @@
   __alg_once_count_eq(UNISYM, b, UNISYM, e, UNISYM, v, eq)
 
 #define alg_count_mem_eq(b, e, v) \
-  alg_count_eq(b, e, v, mem_eq)
+  alg_count_eq(b, e, v, mem_equal)
 
 
 #if USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
@@ -66,5 +66,5 @@ declare_implementation_embedded_test(alg_count)
   expect_eq(r, 3u);
 }
 
-#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #endif // __VI_ALGORITHM__COUNT_H
