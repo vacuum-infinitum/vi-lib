@@ -30,6 +30,7 @@ if [[ ${_rebuild} -eq 1 ]] || ! docker image inspect "${_image}" >/dev/null 2>&1
 fi
 
 exec docker run --rm \
+  --cap-add=SYS_PTRACE \
   -v "${_repo_dir}:/src:ro" \
   -w /src \
   "${_image}" \

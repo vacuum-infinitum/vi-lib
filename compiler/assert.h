@@ -9,7 +9,7 @@
 #include "size_of.h"
 #include <assert.h>
 
-#ifndef __OPTIMIZE__
+#ifdef __OPTIMIZE__
 # define __compile_time_assert(condition, message, prefix, suffix) \
   do { \
     __noreturn extern void prefix##suffix(void) \

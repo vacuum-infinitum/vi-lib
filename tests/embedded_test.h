@@ -52,6 +52,7 @@
 #include "../compiler/control_flow.h"
 #include "../compiler/align_of.h"
 #include "../compiler/types.h"
+#include "../compiler/assert.h"
 #include "../compiler/discard.h"
 
 #include <stdio.h>
@@ -74,7 +75,7 @@ struct __embedded_test {
   __aligned(align_of(struct __embedded_test)) \
   __section(STRFY(__embedded_tests_tag))      \
   __used __retain                             \
-  
+
 
 #define __embedded_test_fn_symbol(__module, __name, __id) \
   PASTE(PASTE(PASTE(__module, _embedded_test_fn_), __name), PASTE(_, __id))
@@ -104,17 +105,23 @@ struct __embedded_test {
 #define declare_embedded_test(__module, __name) \
   __declare_embedded_test(__module, __name, __COUNTER__)
 
-#if 1  /*>> failure reportes & abort hooks (implemented in `embedded_tests_processor.h`) */
+#if 1  /*>> failure reporters & abort hooks (implemented in `embedded_tests_processor.h`) */
 
+/* Records a non-fatal check failure for the currently running embedded test
+   (increments the failure counter and appends a formatted diagnostic entry
+   to the report buffer) without aborting execution of the test body. */
 void
 __embedded_test_fail(char const *file, u32 line,
                      char const *expr, char const *detail_fmt, ...)
   __format_printf(4, 5);
 
+/* Immediately aborts the currently running embedded test by unwinding via
+   `siglongjmp` back to the test runner, allowing subsequent tests to run. */
 __noreturn void
 __embedded_test_abort(void);
 
-#endif /*<< failure reportes & abort hooks (implemented in `embedded_tests_processor.h`) */
+#endif /*<< failure reporters & abort hooks (implemented in `embedded_tests_processor.h`) */
+
 #if 1  /*>> value formatting helpers for `expect_eq` / `assert_eq` */
 
 #define __et_fmt_buf_size 64
@@ -231,6 +238,9 @@ do {                                                                        \
 
 #define _et_check_mem_eq(__m1, __m2, __sz, m1, m2, fatal)      \
 do {                                                           \
+  static_assert(object_size_at(m1) == object_size_at(m2),      \
+                "object size mismatch in mem_eq(); "           \
+                "use expect_mem_eq_n() or assert_mem_eq_n()"); \
   __auto      __m1 = (m1);                                     \
   __auto      __m2 = (m2);                                     \
   usize const __sz = object_size_at(m1);                       \

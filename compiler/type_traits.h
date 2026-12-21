@@ -29,13 +29,16 @@
   is_compatible_types(type_of(x), type_of(y))
 
 
-/* True only when `T` is a constant-size array `T[N]` (excludes pointers and VLAs) */
+/* True only when `T` is a constant-size array `T[N]` (excludes pointers, VLAs, and `void`) */
 #define is_bounded_array_type(T) \
   constexpr_if( \
-    type_class(T) == type_class_pointer, \
-      is_constexpr(size_of(T)) && \
-        !is_compatible_types(T, type_of(&*lval_pointer_v(T))), \
-      false)
+    is_compatible_types(type_of(T) *, void const volatile *), \
+      false, \
+      constexpr_if( \
+        type_class(T) == type_class_pointer, \
+          is_constexpr(size_of(T)) && \
+            !is_compatible_types(T, type_of(&*lval_pointer_v(T))), \
+          false))
 
 #define is_bounded_array(x) \
   is_bounded_array_type(type_of(x))

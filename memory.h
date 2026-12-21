@@ -67,12 +67,11 @@
 #define setfree(px) \
   _setfree(UNISYM, &(px))
 
-
-#define _memzero_n(__x, __n, x, n)                         \
-({                                                         \
-  __auto __x = (x);                                        \
-  usize  __n = as_usize(n);                                \
-  (__n > 0) ? memset(__x, 0, size_of(*__x) * __n) : __x;   \
+#define _memzero_n(__x, __n, x, n)                       \
+({                                                       \
+  __auto __x = (x);                                      \
+  usize  __n = as_usize(n);                              \
+  (__n > 0) ? memset(__x, 0, size_of(*__x) * __n) : __x; \
 })
 
 #define _mem_eq_n(__m1, __m2, __n, m1, m2, n)                    \
@@ -83,10 +82,19 @@
   (__n == 0) || (0 == memcmp(__m1, __m2, size_of(*__m1) * __n)); \
 })
 
+/* no multiple evaluation of `m1` or `m2 because object_size_at is const evaluated */
+#define _mem_eq(m1, m2)                                   \
+({                                                        \
+  static_assert(object_size_at(m1) == object_size_at(m2), \
+                "object size mismatch in mem_eq(); "      \
+                "use mem_eq_n() instead");                \
+  (0 == memcmp((m1), (m2), object_size_at(m1)));          \
+})
+
 #define memzero(x)          memset((x), 0, object_size_at(x))
 #define memzero_n(x, n)     _memzero_n(UNISYM, UNISYM, x, n)
 
-#define mem_eq(m1, m2)      (0 == memcmp(m1, m2, object_size_at(m1)))
+#define mem_eq(m1, m2)      _mem_eq(m1, m2)
 #define mem_eq_n(m1, m2, n) _mem_eq_n(UNISYM, UNISYM, UNISYM, m1, m2, n)
 
 __nodiscard void *

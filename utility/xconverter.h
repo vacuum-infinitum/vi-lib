@@ -84,6 +84,10 @@ to_xstring(
   u8    const src[static const restrict src_size],
   char        dst[static       restrict src_size * 2])
 {
+  assert(src_size > 0);
+  assert(src != nullptr);
+  assert(dst != nullptr);
+
   u8   const *s_it   = src;
   u8   const *s_it_e = src + src_size;
   char       *d_it   = dst;
@@ -100,6 +104,10 @@ from_xstring(
   u8          dst[static       restrict dst_size],
   char  const src[static const restrict dst_size * 2])
 {
+  assert(dst_size > 0);
+  assert(dst != nullptr);
+  assert(src != nullptr);
+
   u8         *d_it   = dst;
   char const *s_it   = src;
   char const *s_it_e = src + (dst_size * 2);
@@ -128,21 +136,22 @@ declare_implementation_embedded_test(to_xdigit)
   expect_eq(to_xdigit1(0xa), 'a');
   expect_eq(to_xdigit1(0xf), 'f');
 
-  char buf[2] = {0};
+  char        buf[2] = {0};
+  usize const sz     = size_of(buf);
   to_xdigit2(0x00, buf);
-  expect_mem_eq(buf, "00");
+  expect_mem_eq_n(buf, "00", sz);
 
   to_xdigit2(0x0f, buf);
-  expect_mem_eq(buf, "0f");
+  expect_mem_eq_n(buf, "0f", sz);
 
   to_xdigit2(0xf0, buf);
-  expect_mem_eq(buf, "f0");
+  expect_mem_eq_n(buf, "f0", sz);
 
   to_xdigit2(0xab, buf);
-  expect_mem_eq(buf, "ab");
+  expect_mem_eq_n(buf, "ab", sz);
 
   to_xdigit2(0xff, buf);
-  expect_mem_eq(buf, "ff");
+  expect_mem_eq_n(buf, "ff", sz);
 }
 
 declare_implementation_embedded_test(from_xdigit)
@@ -169,12 +178,11 @@ declare_implementation_embedded_test(to_xstring)
   to_xstring(size_of(src), src, dst);
   expect_mem_eq(dst, "00017f80deadbeefff");
 
-  /* zero-length input leaves buffers untouched */
-  u8   byte = 0xAA;
-  char ch   = 'Z';
-  to_xstring(0, &byte, &ch);
-  expect_eq(byte, 0xAAu);
-  expect_eq(ch,   'Z');
+  /* 1-byte minimum valid input */
+  u8   const byte    = 0x5a;
+  char       pair[2] = {0};
+  to_xstring(1, &byte, pair);
+  expect_mem_eq_n(pair, "5a", size_of(pair));
 }
 
 declare_implementation_embedded_test(from_xstring)
@@ -201,12 +209,10 @@ declare_implementation_embedded_test(from_xstring)
   expect_false(from_xstring(size_of(bad), bad, "00 12233"));
   expect_false(from_xstring(size_of(bad), bad, "001122\0\0"));
 
-  /* zero-length input succeeds without touching buffers */
-  u8   byte = 0xAA;
-  char ch   = 'Z';
-  expect_true(from_xstring(0, &byte, &ch));
-  expect_eq(byte, 0xAAu);
-  expect_eq(ch,   'Z');
+  /* 1-byte minimum valid input */
+  u8 byte = 0;
+  expect_true(from_xstring(1, &byte, "a5"));
+  expect_eq(byte, 0xa5u);
 }
 
 declare_implementation_embedded_test(xstring_roundtrip)

@@ -49,9 +49,13 @@
 #define minmax(op, x, y) \
   _minmax(UNISYM, UNISYM, type_of(1 ? (x) : (y)), op, x, y)
 
+#ifndef min
 #define min(x, y) minmax(lt, x, y)
-#define max(x, y) minmax(gt, x, y)
+#endif
 
+#ifndef max
+#define max(x, y) minmax(gt, x, y)
+#endif
 
 #define _minmax_as(T, __x, __y, op, x, y) \
 ({                                        \

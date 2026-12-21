@@ -43,9 +43,25 @@ struct __embedded_test_ctx {
 
 static thread_local struct __embedded_test_ctx __et_ctx;
 
+
+/* Computes the test count via integer addresses (`uptr`) rather than direct
+   pointer subtraction (`__stop - __start`):
+    1. When zero tests are registered, the `__weak` section boundary symbols
+       resolve to `nullptr`, where `nullptr - nullptr` is undefined behavior.
+    2. Under `-flto -O3`, GCC and Clang treat `__start_*` and `__stop_*` as
+       two distinct `extern` objects; subtracting pointers to unrelated objects
+       violates C pointer provenance rules and can cause LTO to misoptimize
+       the count or loop bounds. */
 static always_inline usize
 __embedded_tests_count(void)
-{ return as_usize(__embedded_tests_stop - __embedded_tests_start); }
+{
+  uptr const start = as_uptr(__embedded_tests_start);
+  uptr const stop  = as_uptr(__embedded_tests_stop);
+  if (!start || !stop || start >= stop)
+    return 0;
+
+  return as_usize(stop - start) / size_of(struct __embedded_test);
+}
 
 static always_inline struct __embedded_test *
 __embedded_test_at(usize i)
@@ -173,6 +189,29 @@ __embedded_test_sig_handler(int sig)
     siglongjmp(__et_ctx.jmp_env, 1);
   }
   _Exit(128 + sig);
+}
+
+/* Hook invoked by the GCC/Clang UBSan runtime before printing its stack trace
+   and calling `abort()` (when `UBSAN_OPTIONS=abort_on_error=1` is active).
+    - Records an explicit `"UBSan"` entry in the failure report and returns
+      normally (without `siglongjmp`ing) so UBSan finishes printing its full
+      stack trace to `stderr` and raises `SIGABRT`, which `__embedded_test_sig_handler`
+      then catches for test isolation.
+    - Marked `__weak` so user code can provide its own strong definition of
+      `__ubsan_on_report()` without multiple-definition linker errors, and
+      `__used` so `-flto` retains the callback even though no C code calls it
+      directly. */
+__weak __used void
+__ubsan_on_report(void);
+
+__weak __used void
+__ubsan_on_report(void)
+{
+  if (__et_ctx.active) {
+    __embedded_test_fail(__et_ctx.test->source_file_path,
+                         __et_ctx.test->source_file_line,
+                         "UBSan", "undefined behavior detected");
+  }
 }
 
 /* Isolates `sigsetjmp` in its own non-inlined stack frame so `siglongjmp`

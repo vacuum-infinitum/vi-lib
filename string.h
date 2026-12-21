@@ -34,7 +34,7 @@ __strcat_fast(char *dst, ...);
 #define strcat_fast(dst, ...) \
   __strcat_fast((dst), __VA_ARGS__, nullptr)
 
-__nodiscard extern_inline i32
+__nodiscard i32
 vfmtlen(char const *fmt, va_list ap)
   __format_printf(1, 0);
 
@@ -152,9 +152,7 @@ __strcat_fast(char *dst, ...)
 
 i32
 vfmtlen(char const *fmt, va_list ap)
-{
-  return vsnprintf(nullptr, 0, fmt, ap);
-}
+{ return vsnprintf(nullptr, 0, fmt, ap); }
 
 i32
 fmtlen(char const *fmt, ...)

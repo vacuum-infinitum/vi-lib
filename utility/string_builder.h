@@ -55,7 +55,7 @@ sb_view(struct string_builder *sb);
 __nodiscard char *
 sb_finalize_n(struct string_builder *sb, usize *size);
 
-__nodiscard extern_inline char *
+__nodiscard char *
 sb_finalize(struct string_builder *sb);
 
 i32

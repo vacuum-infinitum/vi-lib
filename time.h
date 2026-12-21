@@ -59,17 +59,21 @@ clock_msleep(clockid_t id, u32 tvu_ms);
 i32
 clock_ssleep(clockid_t id, u32 tvu_s);
 
-extern_inline i32
-nsleep(u64 tvu_ns);
+static always_inline i32
+nsleep(u64 tvu_ns)
+{ return clock_nsleep(CLOCK_MONOTONIC, tvu_ns); }
 
-extern_inline i32
-usleep(u32 tvu_us);
+static always_inline i32
+usleep(u32 tvu_us)
+{ return clock_usleep(CLOCK_MONOTONIC, tvu_us); }
 
-extern_inline i32
-msleep(u32 tvu_ms);
+static always_inline i32
+msleep(u32 tvu_ms)
+{ return clock_msleep(CLOCK_MONOTONIC, tvu_ms); }
 
-extern_inline i32
-ssleep(u32 tvu_s);
+static always_inline i32
+ssleep(u32 tvu_s)
+{ return clock_ssleep(CLOCK_MONOTONIC, tvu_s); }
 
 #include "__implementation/config.h"
 #if USE_VI_LIB_IMPLEMENTATION
@@ -141,22 +145,6 @@ clock_ssleep(clockid_t id, u32 tvu_s)
 
   return 0;
 }
-
-i32
-nsleep(u64 tvu_ns)
-{ return clock_nsleep(CLOCK_MONOTONIC, tvu_ns); }
-
-i32
-usleep(u32 tvu_us)
-{ return clock_usleep(CLOCK_MONOTONIC, tvu_us); }
-
-i32
-msleep(u32 tvu_ms)
-{ return clock_msleep(CLOCK_MONOTONIC, tvu_ms); }
-
-i32
-ssleep(u32 tvu_s)
-{ return clock_ssleep(CLOCK_MONOTONIC, tvu_s); }
 
 #undef __clock_sleep
 

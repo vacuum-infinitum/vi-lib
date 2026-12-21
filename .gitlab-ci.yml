@@ -32,6 +32,6 @@ test:
     - apt-get update -qq
     - apt-get install -y -qq --no-install-recommends
         -o Dir::Cache::archives="${CI_PROJECT_DIR}/.apt-cache"
-        gcc clang libc6-dev
+        gcc clang libclang-rt-dev libc6-dev
   script:
     - ./__implementation/selftest/run.sh
