@@ -81,7 +81,7 @@ struct __list_node {
   struct __list_node *next;
 };
 
-#define __to_list_entry container_of
+#define __to_list_entry container_of_const
 
 
 static inline void
@@ -99,13 +99,13 @@ __list_node_link_self(struct __list_node *node)
 }
 
 static inline bool
-__list_node_is_orphan(struct __list_node *node)
+__list_node_is_orphan(struct __list_node const *node)
 {
   return !node->prev && !node->next;
 }
 
 static inline bool
-__list_node_is_self_linked(struct __list_node *node)
+__list_node_is_self_linked(struct __list_node const *node)
 {
   return node->prev == node
       && node->next == node;
@@ -147,10 +147,10 @@ __list_ctor(struct __list_node *head)
 }
 
 static inline usize
-__list_size(struct __list_node *head)
+__list_size(struct __list_node const *head)
 {
-  struct __list_node *node;
-  usize               size = 0;
+  struct __list_node const *node;
+  usize                     size = 0;
 
   assert(!__list_node_is_orphan(head));
 
@@ -161,7 +161,7 @@ __list_size(struct __list_node *head)
 }
 
 static inline bool
-__list_empty(struct __list_node *head)
+__list_empty(struct __list_node const *head)
 {
   assert(!__list_node_is_orphan(head));
   return __list_node_is_self_linked(head);
