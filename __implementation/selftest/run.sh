@@ -192,6 +192,8 @@ for _cc in "${_compilers[@]}"; do
     _rows+=("SKIP:${_cc}")
     _job_logs+=("")
     continue
+  else
+    printf "==> ==> ${_cc} %s\n" $("${_cc}" -dumpfullversion 2>/dev/null || "${_cc}" -dumpversion)
   fi
 
   for _std in "${_standards[@]}"; do
@@ -221,7 +223,7 @@ for _cc in "${_compilers[@]}"; do
       _job_labels+=("${_label}")
       _job_logs+=("${_log}")
       _active_jobs=$((_active_jobs + 1))
-      printf "    [pid %d] %s\n" "${_pid}" "${_label}"
+      printf "    [pid %4d] %s\n" "${_pid}" "${_label}"
     done
   done
 done
