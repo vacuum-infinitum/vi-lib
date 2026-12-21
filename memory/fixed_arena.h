@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: MIT
 //
 // Single-allocation arena helper that carves one heap block into multiple
-// typed, properly aligned sub-buffers in a single `malloc()` call.
+// typed, properly aligned sub-buffers in a single `mem_alloc()` / `mem_zalloc()` call.
 //
 // Example:
 //  u64 *ids   = nullptr;
 //  u8  *flags = nullptr;
 //
-//  void *arena = fixed_arena_malloc(
+//  void *arena = fixed_arena_alloc(
 //    fixed_arena_group(u64, { &ids,   16 }),
 //    fixed_arena_group(u8,  { &flags, 32 }));
 //  if (!arena)
@@ -18,7 +18,7 @@
 //  `flags` is aligned to `align_of(u8)`  with space for 32 elements
 //
 // Free the entire arena at once when done:
-//  free(arena);
+//  mem_free(arena);
 //
 // Notes:
 //  - sections with `size == 0` receive `nullptr` without terminating traversal.
@@ -28,6 +28,7 @@
 #define __VI_MEMORY__FIXED_ARENA_H
 
 #include "../compiler.h"
+#include "allocator.h"
 
 struct __fixed_arena_section {
   void  * const pptr;
@@ -67,29 +68,28 @@ __fixed_arena_alloc(usize *out_size, bool zero,
                     struct __fixed_arena_section_group const * const groups);
 
 
-#define fixed_arena_malloc_n(out_size, __groups...)   \
+#define fixed_arena_alloc_n(out_size, __groups...)    \
   __fixed_arena_alloc((out_size), false,              \
     (struct __fixed_arena_section_group const []) {   \
       __groups,                                       \
       __fixed_arena_section_group_sentinel(),         \
     })
 
-#define fixed_arena_calloc_n(out_size, __groups...)   \
+#define fixed_arena_zalloc_n(out_size, __groups...)   \
   __fixed_arena_alloc((out_size), true,               \
     (struct __fixed_arena_section_group const []) {   \
       __groups,                                       \
       __fixed_arena_section_group_sentinel(),         \
     })
 
-#define fixed_arena_malloc(__groups...) \
-  fixed_arena_malloc_n(nullptr, __groups)
+#define fixed_arena_alloc(__groups...) \
+  fixed_arena_alloc_n(nullptr, __groups)
 
-#define fixed_arena_calloc(__groups...) \
-  fixed_arena_calloc_n(nullptr, __groups)
+#define fixed_arena_zalloc(__groups...) \
+  fixed_arena_zalloc_n(nullptr, __groups)
 
 #include "../__implementation/config.h"
 #if USE_VI_LIB_IMPLEMENTATION
-#include <stdlib.h>
 #include <string.h>
 
 void *
@@ -129,11 +129,11 @@ __fixed_arena_alloc(usize *out_size, bool zero,
   if (size == 0)
     return nullptr;
 
-  /* Prefer `calloc()` over `malloc()` + `memset()` when zeroing: for large
-     allocations backed by anonymous `mmap()` pages, `calloc()` knows the kernel
-     already provides demand-zeroed pages and skips eager `memset()`, avoiding
-     upfront page faults and double-zeroing. */
-  data = zero ? calloc(1, size) : malloc(size);
+  /* Prefer `mem_zalloc()` (`calloc()`) over `mem_alloc()` + `memset()` when
+     zeroing: for large allocations backed by anonymous `mmap()` pages, `calloc()`
+     knows the kernel already provides demand-zeroed pages and skips eager
+     `memset()`, avoiding upfront page faults and double-zeroing. */
+  data = zero ? mem_zalloc(size) : mem_alloc(size);
   if (!data)
     return nullptr;
 
@@ -166,13 +166,13 @@ declare_implementation_embedded_test(fixed_arena)
   usize total = 0;
 
   /* 1. all-zero-size sections return `nullptr` without allocating */
-  arena = fixed_arena_malloc(
+  arena = fixed_arena_alloc(
     fixed_arena_group(u64, { &quads, 0 }),
     fixed_arena_group(u8,  { &bytes, 0 }));
   expect_eq(arena, nullptr);
 
   /* 2. multi-group alignment (unaligned `u8` group before `u64` and 64-byte aligned group) */
-  arena = fixed_arena_calloc_n(&total,
+  arena = fixed_arena_zalloc_n(&total,
     fixed_arena_group(u8,
       { &bytes, 3 }),
     fixed_arena_group(u64,
@@ -192,7 +192,7 @@ declare_implementation_embedded_test(fixed_arena)
   expect_true(is_aligned_ptr_to(u64, quads));
   expect_true(is_aligned_ptr(cache, 64));
 
-  /* verify `fixed_arena_calloc_n` zeroed all active sections */
+  /* verify `fixed_arena_zalloc_n` zeroed all active sections */
   for (usize i = 0; i < 3; ++i)
     expect_eq(bytes[i], 0u);
   for (usize i = 0; i < 4; ++i)
@@ -213,14 +213,14 @@ declare_implementation_embedded_test(fixed_arena)
   expect_eq(cache[0], 0x55u);
   expect_eq(cache[15], 0x55u);
 
-  free(arena);
+  mem_free(arena);
 
   /* 3. overflow check (`type_size * size` exceeds `SIZE_MAX`) */
-  arena = fixed_arena_malloc(
+  arena = fixed_arena_alloc(
     fixed_arena_group(u64, { &quads, (SIZE_MAX / size_of(u64)) + 1 }));
   expect_eq(arena, nullptr);
 }
 
-#endif // USE_VI_LIB_IMPLEMENTATION_TESTS
+#endif // USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #endif // USE_VI_LIB_IMPLEMENTATION
 #endif // __VI_MEMORY__FIXED_ARENA_H

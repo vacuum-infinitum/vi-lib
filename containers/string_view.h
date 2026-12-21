@@ -28,7 +28,7 @@
 //
 //  if (sv_has_prefix(&line, "key")) {
 //    char *cstr = sv_to_cstr(&line); // heap-allocated null-terminated copy
-//    free(cstr);
+//    mem_free(cstr);
 //  }
 
 #ifndef __VI_CONTAINERS__STRING_VIEW_H

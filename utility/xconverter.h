@@ -194,11 +194,11 @@ declare_implementation_embedded_test(from_xstring)
   expect_true(from_xstring(size_of(dst), dst, "00017f80deadbeefff"));
   expect_mem_eq(dst, expected);
 
-  memzero(dst);
+  mem_zero(dst);
   expect_true(from_xstring(size_of(dst), dst, "00017F80DEADBEEFFF"));
   expect_mem_eq(dst, expected);
 
-  memzero(dst);
+  mem_zero(dst);
   expect_true(from_xstring(size_of(dst), dst, "00017f80DeAdBeEfFf"));
   expect_mem_eq(dst, expected);
 

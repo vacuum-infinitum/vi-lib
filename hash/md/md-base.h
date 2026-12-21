@@ -121,7 +121,7 @@ md_ctx_fini(md_ctx *ctx, u8 digest[static MD_DIGEST_SIZE])
   ctx->transform(ctx->state, ctx->block);
 
   memcpy(digest, ctx->state, state_size);
-  memzero(ctx);
+  mem_zero(ctx);
 }
 
 
@@ -170,7 +170,7 @@ __test_md_verify(char const *mode, usize idx, md_digest_test const *test,
 
   if (likely(memcmp(actual, test->digest, MD_DIGEST_SIZE) == 0))
     return;
-  
+
   __test_md_hex(actual,       got_hex);
   __test_md_hex(test->digest, exp_hex);
 

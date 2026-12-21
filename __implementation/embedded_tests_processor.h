@@ -127,7 +127,7 @@ __embedded_test_format_loc(char const *file_path, u32 line,
 
   *out_abs_path = abs_path;
   *out_disp_str = strfmt("%s:%u", disp, line);
-  free(rel_path);
+  mem_free(rel_path);
 }
 
 void
@@ -168,8 +168,8 @@ __embedded_test_fail(char const *file, u32 line,
   discard(sb_append_char(__et_ctx.report, '\n'));
   va_end(ap);
 
-  free(abs_path);
-  free(disp_str);
+  mem_free(abs_path);
+  mem_free(disp_str);
 }
 
 void
@@ -237,7 +237,7 @@ __embedded_tests_processor(void)
 
   qsort(__embedded_tests_start, cnt, size_of(*__embedded_tests_start), __embedded_test_cmp);
 
-  struct __embedded_test_loc *locs = calloc_n_v(struct __embedded_test_loc, cnt);
+  struct __embedded_test_loc *locs = mem_zalloc_n_v(struct __embedded_test_loc, cnt);
   if (!locs)
     return;
 
@@ -296,7 +296,7 @@ __embedded_tests_processor(void)
   __et_ctx.report       = has_report ? &report_sb : nullptr;
 
   struct sigaction sa_new, sa_old_abrt, sa_old_segv;
-  memzero(&sa_new);
+  mem_zero(&sa_new);
   sa_new.sa_handler = __embedded_test_sig_handler;
   sigemptyset(&sa_new.sa_mask);
   sigaction(SIGABRT, &sa_new, &sa_old_abrt);
@@ -374,14 +374,14 @@ __embedded_tests_processor(void)
       }
     }
 
-    free(locs[i].abs_path);
-    free(locs[i].disp_str);
+    mem_free(locs[i].abs_path);
+    mem_free(locs[i].disp_str);
   }
 
   sigaction(SIGABRT, &sa_old_abrt, nullptr);
   sigaction(SIGSEGV, &sa_old_segv, nullptr);
-  free(locs);
-  free(cwd);
+  mem_free(locs);
+  mem_free(cwd);
 
   if (has_table) {
     fwrite_sb(stderr, &table_sb);

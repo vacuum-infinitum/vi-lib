@@ -5,7 +5,9 @@ header-only utility library for C17/C23 projects, inspired by [stb](https://gith
 ## requirements
 
 - **compiler:** GCC or Clang with `-std=gnu17` or `-std=gnu23`
-- **platform:** Linux / POSIX (`open_memstream`, `reallocarray`, `clock_nanosleep`)
+- **platform:** Linux / POSIX (`open_memstream`, `__fsetlocking`, `clock_nanosleep`)
+
+## structure
 
 ## structure
 
@@ -27,9 +29,12 @@ vi-lib/
 ├── compiler/                         # type_of, size_of, align_of, align_as, count_of, member_of, thread_local, etc.
 │   └── ...
 │
-├── memory.h                          # typed allocators, setfree, memzero, mem_eq, memdup, memswap
-├── memory/                           # fixed_arena.h (single-malloc aligned arena), growth_policy.h (exact/linear/1.5x/pow2)
-│   └── ...
+├── memory.h                          # umbrella header for memory management & raw byte operations
+├── memory/
+│   ├── allocator.h                   # typed allocators & object constructors (mem_alloc*, mem_zalloc*, mem_make*, mem_free*)
+│   ├── operations.h                  # raw memory helpers (mem_zero, mem_eq, mem_dup, mem_swap)
+│   ├── fixed_arena.h                 # single-allocation aligned sub-buffer arena (fixed_arena_alloc/zalloc)
+│   └── growth_policy.h               # capacity growth policies (exact, cacheline, page, 1.5x, pow2)
 │
 ├── containers.h                      # generic type-safe containers & views
 ├── containers/                       # array.h, list.h, optional.h, span.h, string_view.h
@@ -57,7 +62,6 @@ vi-lib/
 └── tests/                            # zero-dependency compile-time & ELF-section runtime test macros
     ├── static_test.h                 # declare_static_test(...) compile-time static_assert suites
     └── embedded_test.h               # declare_embedded_test(module, ...) + expect_* / assert_* macros
-
 ```
 
 ## usage
@@ -159,7 +163,7 @@ main(void)
     sb_dtor(&sb);
   }
 
-  free(arena);
+  mem_free(arena);
   return 0;
 }
 ```

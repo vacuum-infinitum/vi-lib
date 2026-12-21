@@ -19,7 +19,7 @@
 //
 //  typedef struct_opt(entry_opt, entry_t) entry_opt_t;
 //
-//  static void entry_dtor(entry_t *e) { free(e->name); }
+//  static void entry_dtor(entry_t *e) { mem_free(e->name); }
 //
 //  static entry_opt_t
 //  find_entry(bool found)
@@ -150,7 +150,7 @@ do {                                                           \
   static_assert(is_compatible_types(__opt_value_type(__opt1),  \
                                     __opt_value_type(__opt2)), \
                 "type mismatch in opt_swap()");                \
-  memswap(__opt1, __opt2, size_of(*__opt1));                   \
+  mem_swap(__opt1, __opt2, size_of(*__opt1));                  \
 } while (0)
 
 #define _opt_reset_custom(__opt, __value_dtor, opt, value_dtor) \
@@ -160,7 +160,7 @@ do {                                                            \
   if (__opt_engaged(__opt)) {                                   \
     if (__value_dtor)                                           \
       __value_dtor(&__opt_value(__opt));                        \
-    memzero(&__opt_value(__opt));                               \
+    mem_zero(&__opt_value(__opt));                              \
     __opt_engaged(__opt) = false;                               \
   }                                                             \
 } while (0)

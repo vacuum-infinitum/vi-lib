@@ -24,7 +24,7 @@
 //  typedef struct_list   (task_list,   struct task)              task_list_t;
 //  typedef struct_list_m (urgent_list, struct task, urgent_link) urgent_list_t;
 //
-//  static void task_dtor(struct task *t) { free(t->label); }
+//  static void task_dtor(struct task *t) { mem_free(t->label); }
 //
 //  task_list_t   tasks   = list_init(&tasks);
 //  urgent_list_t urgents;
@@ -53,7 +53,7 @@
 //    if (it->id == 2) {
 //      list_remove(&tasks, it);
 //      task_dtor(it);
-//      free(it);
+//      mem_free(it);
 //    }
 //  }
 //
@@ -294,7 +294,7 @@ __list_extract_next(struct __list_node *head)
 #define _list_emplace_m(__list, __entry, dir, list, member, init_list...) \
 ({                                                                        \
   __auto __list  = (list);                                                \
-  __auto __entry = make_alloc_v(__list_entry_type(__list), init_list);    \
+  __auto __entry = mem_make_v(__list_entry_type(__list), init_list);      \
   if (__entry != nullptr)                                                 \
     __list_insert_m(dir, __list, __entry, member);                        \
   __entry;                                                                \
@@ -321,7 +321,7 @@ __list_extract_next(struct __list_node *head)
   _list_while_extract_m(UNISYM, dir, __entry, __list, member) { \
     if (__entry_dtor)                                           \
       __entry_dtor(__entry);                                    \
-    free(__entry);                                              \
+    mem_free(__entry);                                          \
   }                                                             \
 })
 

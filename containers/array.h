@@ -6,7 +6,7 @@
 // Features:
 //  - Supports anonymous `array(T)` for local variables and named `struct_array(Tag, T)`
 //    for function parameters, return types, and struct fields.
-//  - Power-of-2 capacity growth via overflow-checked `reallocarray()`, avoiding double
+//  - Power-of-2 capacity growth via overflow-checked `mem_alloc_n()`, avoiding double
 //    copies on reallocation by splitting front/inserted/tail regions directly.
 //  - Compile-time type compatibility checks on insertion (`array_insert`, `array_push_*`,
 //    `array_emplace_*`) and bounds-checked element/iterator access (`array_at`, `array_it_*`).
@@ -20,7 +20,7 @@
 //
 //  typedef struct_array(entry_array, struct entry) entry_array_t;
 //
-//  static void entry_dtor(struct entry *e) { free(e->name); }
+//  static void entry_dtor(struct entry *e) { mem_free(e->name); }
 //
 //  entry_array_t entries;
 //  array_ctor(&entries);
@@ -284,11 +284,11 @@ __array_ctor(__array_info_t info, usize capacity)
   assert(info.array);
   assert(info.entry_size);
 
-  memzero(arr);
+  mem_zero(arr);
   if (!capacity)
     return 0;
 
-  array_data(arr) = reallocarray(nullptr, capacity, info.entry_size);
+  array_data(arr) = mem_alloc_n(capacity, info.entry_size);
   if (!array_data(arr))
     return -errno;
 
@@ -318,8 +318,8 @@ __array_dtor(__array_info_t info, opaque_dtor_fn entry_dtor)
   assert(info.entry_size);
 
   __array_clear(info, entry_dtor);
-  setfree(array_data(info.array));
-  memzero(info.array);
+  mem_free(array_data(info.array));
+  mem_zero(info.array);
 }
 
 i32
@@ -346,7 +346,7 @@ __array_insert(__array_info_t info, usize ins_pos,
     return rc;
 
   if (rc > 0) {
-    dst_data = reallocarray(nullptr, new_capacity, info.entry_size);
+    dst_data = mem_alloc_n(new_capacity, info.entry_size);
     if (!dst_data)
       return -errno;
 
@@ -377,7 +377,7 @@ __array_insert(__array_info_t info, usize ins_pos,
                                          info.entry_size * (ins_pos));
     }
 
-    free(array_data(arr));
+    mem_free(array_data(arr));
     array_data(arr)     = dst_data;
     array_capacity(arr) = new_capacity;
   }

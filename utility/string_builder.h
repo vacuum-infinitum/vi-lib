@@ -95,8 +95,8 @@ sb_dtor(struct string_builder *sb)
   if (sb->stream)
     fclose(sb->stream);
 
-  setfree(sb->data);
-  memzero(sb);
+  mem_free(sb->data);
+  mem_zero(sb);
 }
 
 i32
@@ -192,7 +192,7 @@ sb_finalize_n(struct string_builder *sb, usize *size)
   if (size)
     *size = sb->size;
 
-  memzero(sb);
+  mem_zero(sb);
   return data;
 }
 
@@ -272,7 +272,7 @@ declare_implementation_embedded_test(string_builder)
   expect_eq(sv_size(&sv), n);
   expect_true(sv_is_equal(&sv, "Hello World!"));
 
-  free(s);
+  mem_free(s);
   sb_dtor(&sb);
 }
 
