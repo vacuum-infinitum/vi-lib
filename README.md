@@ -11,51 +11,53 @@ header-only utility library for C17/C23 projects, inspired by [stb](https://gith
 
 ```text
 vi-lib/
-├── vi-lib.h                    # umbrella header pulling in all modules
-├── __implementation_config.h   # feature toggles (implementation & test macros)
+├── vi-lib.h                          # umbrella header pulling in all modules
+├── __implementation/
+│   ├── config.h                      # feature toggles (implementation & test macros)
+│   ├── embedded_test.h               # declare_implementation_embedded_test(...) wrapper
+│   ├── embedded_tests_processor.h    # __constructor(102) ELF-section test runner
+│   ├── static_test.h                 # declare_implementation_static_test(...) wrapper
+│   └── selftest/                     # self-test matrix runner & Docker toolchain wrapper
+│       ├── dockerfile                # debian:sid-slim image with GCC, Clang, compiler-rt & libc6-dev
+│       ├── harness.c                 # bare translation unit instantiating static & embedded test suites
+│       ├── run.sh                    # builds & runs the parallel compiler/standard/mode test matrix
+│       └── docker_run.sh             # builds the Docker image on demand and executes run.sh inside it
 │
-├── compiler.h                  # attributes, diagnostics, reflection, traits, bit/align/minmax helpers
-├── compiler/                   # type_of, size_of, align_of, align_as, count_of, member_of, thread_local, etc.
+├── compiler.h                        # attributes, diagnostics, reflection, traits, bit/align/minmax helpers
+├── compiler/                         # type_of, size_of, align_of, align_as, count_of, member_of, thread_local, etc.
 │   └── ...
 │
-├── memory.h                    # typed allocators, setfree, memzero, mem_eq, memdup, memswap
-├── memory/                     # fixed_arena.h (single-malloc aligned arena), growth_policy.h (exact/linear/1.5x/pow2)
+├── memory.h                          # typed allocators, setfree, memzero, mem_eq, memdup, memswap
+├── memory/                           # fixed_arena.h (single-malloc aligned arena), growth_policy.h (exact/linear/1.5x/pow2)
 │   └── ...
 │
-├── containers.h                # generic type-safe containers & views
-├── containers/                 # array.h, list.h, optional.h, span.h, string_view.h
+├── containers.h                      # generic type-safe containers & views
+├── containers/                       # array.h, list.h, optional.h, span.h, string_view.h
 │   └── ...
 │
-├── algorithms.h                # iterator-range search & predicate macros
-├── algorithms/                 # for_each, count, equal, find*, rfind*, all_of, any_of, none_of, contains*
+├── algorithms.h                      # iterator-range search & predicate macros
+├── algorithms/                       # for_each, count, equal, find*, rfind*, all_of, any_of, none_of, contains*
 │   └── ...
 │
-├── string.h                    # strfmt/vstrfmt, strcat_fast, strstrnul, bounded integer parsing, range trim
-├── time.h                      # clock_nanosleep wrappers (nsleep, usleep, msleep, ssleep)
-├── print.h                     # formatted stdout/stderr helpers (pr_out, pr_err, pr_outln, pr_errln)
+├── string.h                          # strfmt/vstrfmt, strcat_fast, strstrnul, bounded integer parsing, range trim
+├── time.h                            # clock_nanosleep wrappers (nsleep, usleep, msleep, ssleep)
+├── print.h                           # formatted stdout/stderr helpers (pr_out, pr_err, pr_outln, pr_errln)
 │
-├── utility.h                   # higher-level helpers
-├── utility/                    # string_builder.h (open_memstream-backed), xconverter.h (hex encoding/decoding)
+├── utility.h                         # higher-level helpers
+├── utility/                          # string_builder.h (open_memstream-backed), xconverter.h (hex encoding/decoding)
 │   └── ...
 │
-├── hash.h                      # cryptographic digests
+├── hash.h                            # cryptographic digests
 ├── hash/
-│   └── md/                     # md4.h, md5.h
+│   └── md/                           # md4.h, md5.h
 │
 ├── misc/
-│   └── argp.h                  # sentinel and option-group macros for GNU <argp.h>
+│   └── argp.h                        # sentinel and option-group macros for GNU <argp.h>
 │
-└── tests/                      # zero-dependency compile-time & ELF-section runtime test macros
-    ├── __self/                 # self-test matrix runner & Docker toolchain wrapper
-    │   ├── dockerfile          # debian:sid-slim image with GCC, Clang, and libc6-dev
-    │   ├── harness.c           # bare translation unit instantiating static & implementation test suites
-    │   ├── run.sh              # builds & runs the compiler/standard/mode test matrix locally
-    │   └── run_container.sh    # builds the Docker image on demand and executes run.sh inside it
-    │
-    ├── static_test.h           # declare_static_test(...) compile-time static_assert suites
-    ├── implementation_test.h   # declare_implementation_test(...) internal library unit tests
-    ├── embedded_test.h         # declare_embedded_test(module, ...) + expect_* / assert_* macros
-    └── embedded_tests_processor.h
+└── tests/                            # zero-dependency compile-time & ELF-section runtime test macros
+    ├── static_test.h                 # declare_static_test(...) compile-time static_assert suites
+    └── embedded_test.h               # declare_embedded_test(module, ...) + expect_* / assert_* macros
+
 ```
 
 ## usage
@@ -167,9 +169,9 @@ main(void)
 define any of these before including `<vi-lib/vi-lib.h>` in your implementation file:
 
 ```c
-#define VI_LIB_IMPLEMENTATION       // instantiate non-inline function definitions for all modules
-#define VI_LIB_STATIC_TESTS         // enable compile-time static_assert suites (declare_static_test)
-#define VI_LIB_IMPLEMENTATION_TESTS // register internal runtime unit tests (ignored when NDEBUG is set)
+#define VI_LIB_IMPLEMENTATION                // instantiate non-inline function definitions for all modules
+#define VI_LIB_IMPLEMENTATION_STATIC_TESTS   // enable internal compile-time static_assert suites
+#define VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS // register internal ELF-section runtime unit tests
 ```
 
 ## custom embedded tests
