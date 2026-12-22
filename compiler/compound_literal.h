@@ -1,8 +1,8 @@
 // Copyright (c) 2026 vacuum-infinitum
 // SPDX-License-Identifier: MIT
 
-#ifndef __VI_COMPILER__VALUES_H
-#define __VI_COMPILER__VALUES_H
+#ifndef __VI_COMPILER__COMPOUND_LITERAL_H
+#define __VI_COMPILER__COMPOUND_LITERAL_H
 
 #include "type_of.h"
 #include "assert.h"
@@ -29,4 +29,4 @@
 #define make_at(px, init_list...) \
   _make_at(UNISYM, px, init_list)
 
-#endif // __VI_COMPILER__VALUES_H
+#endif // __VI_COMPILER__COMPOUND_LITERAL_H

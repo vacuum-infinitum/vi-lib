@@ -6,14 +6,13 @@
 
 #include "expressions.h"
 #include "type_of.h"
-#include "type_generics.h" /* _GenericVoidPtrOr */
 
 typedef struct { int _; }
   ***** __ignored__t;
 
 /* forms a valid pointer to T, properly handles function
    and array types (e.g. `void (void)`, `int [42]`, etc.) */
-#define as_pointer_type(T) \
+#define add_pointer_type(T) \
   type_of(T) *
 
 /* evaluates to a zeroed expression of type `T`. */
@@ -22,10 +21,10 @@ typedef struct { int _; }
 
 /* evaluates to a typed null pointer (`T *`) */
 #define null_v(T) \
-  zero_v(as_pointer_type(T))
+  zero_v(add_pointer_type(T))
 
 #define lval_pointer_v(T) \
-  ((as_pointer_type(T))(void *)1)
+  ((add_pointer_type(T))(void *)1)
 
 #define lval_ignored_v(T) \
   ((__ignored__t)1)
@@ -37,6 +36,7 @@ typedef struct { int _; }
    triggering `-Wnull-dereference` in runtime expressions. */
 #define lval_v(T) \
   (*lval_pointer_v(T))
+
 
 #define nonnull_lval_pointer_v(T) \
   _Generic(null_v(T) \

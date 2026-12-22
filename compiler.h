@@ -27,7 +27,7 @@
 #include "compiler/discard.h"
 
 /* compound-literal object constructors */
-#include "compiler/values.h"
+#include "compiler/compound_literal.h"
 
 /* compile-time type classification, _Generic groups, traits & limits */
 #include "compiler/type_generics.h"
@@ -37,8 +37,7 @@
 #include "compiler/type_traits.h"
 #include "compiler/type_limits.h"
 
-/* element/object size, array-count & struct-member introspection */
-#include "compiler/element.h"
+/* object size, array-count & struct-member introspection */
 #include "compiler/object.h"
 #include "compiler/count_of.h"
 #include "compiler/member_of.h"

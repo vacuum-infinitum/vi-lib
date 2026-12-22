@@ -81,7 +81,7 @@ struct __list_node {
   struct __list_node *next;
 };
 
-#define __to_list_entry container_of_const
+#define __to_list_entry container_of
 
 
 static inline void

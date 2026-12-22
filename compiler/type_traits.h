@@ -13,36 +13,11 @@
 #include "type_compatibility.h"
 #include "type_class.h"
 
-/* produces an unevaluated lvalue of pointer/array type `T` if `T` already decays
-   to `type_class_pointer` (`U *` or `U[N]`), or `type_of(T) *` otherwise. */
-#define promote_to_lval_pointer_v(T) \
-  constexpr_if( \
-    type_classified_as(T, type_class_pointer) \
-    , lval_v(T) \
-    , lval_pointer_v(T) \
-  )
+/* returns true only if `px` is a constant-size array `T px[N];` (excludes pointers & VLAs)
+   fails at compile-time on non-pointers */
+#define is_bounded_array(px) \
+  (!compatible(px, &*(px)) && is_constexpr(size_of(px)))
 
-#define promote_to_lval_pointer_of(x) \
-  promote_to_lval_pointer_v(type_of(x))
-
-#define __is_bounded_array_type(T) \
-  (!compatible_types(T, type_of(&*promote_to_lval_pointer_v(T))))
-
-/* True only when `T` is a constant-size array `T[N]` (excludes pointers, VLAs, and `void`) */
-#define is_bounded_array_type(T) \
-  constexpr_if( \
-    compatible_types(T, void) \
-    , false \
-    , constexpr_if( \
-        type_classified_as(T, type_class_pointer) \
-        , is_constexpr(size_of(T)) \
-          && __is_bounded_array_type(T) \
-        , false \
-      ) \
-  )
-
-#define is_bounded_array(x) \
-  is_bounded_array_type(type_of(x))
 
 #define __is_type_in_generic_group(group, T) \
   in_generic_typegroup(group, lval_v(T))

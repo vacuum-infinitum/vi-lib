@@ -8,16 +8,15 @@
 #include "assert.h"
 #include "type_traits.h"
 
-#define __enforce_bounded_array(x) \
-  constexpr_assert( \
-    is_bounded_array(x), \
-    "bounded array (T[N]) expected")
+#define __enforce_bounded_array(px) \
+  constexpr_assert(is_bounded_array(px), \
+                   "bounded array (T[N]) expected")
 
 #if (__STDC_VERSION__ > 202311L)
-# define count_of(x) _Countof(x)
+# define count_of(px) _Countof(px)
 #else
-# define count_of(x) \
-  ((size_of(x) / size_of(*(x))) + __enforce_bounded_array(x))
+# define count_of(px) \
+  ((size_of(px) / (size_of(*(px)))) + __enforce_bounded_array(px))
 #endif
 
 #include "../__implementation/config.h"
@@ -26,17 +25,17 @@
 
 declare_implementation_static_test(count_of)
 {
-  typedef unsigned short                 _tco_primitive_t;
-  typedef struct { _tco_primitive_t x;
-                   _tco_primitive_t y; } _tco_composite_t;
+  typedef unsigned short                     _test_primitive_t;
+  typedef struct { _test_primitive_t x, y; } _test_composite_t;
 
-  __unused _tco_primitive_t        v_a[42]       = {0};
-  __unused _tco_primitive_t const  vc_a[42]      = {0};
-  __unused _tco_primitive_t        v_a_a[16][42] = {0};
+  __unused _test_primitive_t       *vp            = {0};
+  __unused _test_primitive_t        v_a[42]       = {0};
+  __unused _test_primitive_t const  vc_a[42]      = {0};
+  __unused _test_primitive_t        v_a_a[16][42] = {0};
 
-  __unused _tco_composite_t        s_a[42]       = {0};
-  __unused _tco_composite_t const  sc_a[42]      = {0};
-  __unused _tco_composite_t        s_a_a[16][42] = {0};
+  __unused _test_composite_t        s_a[42]       = {0};
+  __unused _test_composite_t const  sc_a[42]      = {0};
+  __unused _test_composite_t        s_a_a[16][42] = {0};
 
   static_assert(count_of(v_a)     == 42, "");
   static_assert(count_of(vc_a)    == 42, "");

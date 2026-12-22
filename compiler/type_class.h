@@ -14,9 +14,9 @@
 #define __classify_type_of(x) \
   __builtin_classify_type(x)
 
-/* Return values of `__builtin_classify_type`
-    based on ./gcc/typeclass.h from https://gcc.gnu.org/git/gcc.git
-    Commented out values are not returned for standard/GNU C types. */
+/* return values of `__builtin_classify_type`
+   based on ./gcc/typeclass.h from https://gcc.gnu.org/git/gcc.git
+   commented out values are not returned for standard/GNU C types. */
 typedef enum {
   type_class_none      = -1,
   type_class_void      =  0,
@@ -48,7 +48,7 @@ typedef enum {
      GCC   classifies `_Bool` / `bool` as `integer` (1) */
   type_class_boolean   = __classify_type_of(zero_v(bool)),
 
-  /* */
+  /* ??? */
   type_class_nullptr   = __classify_type_of(nullptr),
 } type_class_t;
 

@@ -30,11 +30,28 @@ __nodiscard i32
 sb_append_char(struct string_builder *sb, char c);
 
 __nodiscard i32
-__sb_append_data(struct string_builder * restrict sb,
-                 void const * restrict data, usize size, usize count);
+sb_append_bytes(struct string_builder * restrict sb,
+                void const * restrict data, usize size);
 
-#define sb_append_data(sb, data, count) \
-  __sb_append_data((sb), (data), element_size_of(data), count)
+#define _sb_append_range(__b, __e, sb, begin, end)                    \
+({                                                                    \
+  __auto __b = (begin);                                               \
+  __auto __e = (end);                                                 \
+  static_assert(compatible(__b, __e),                                 \
+                "iterator type mismatch in sb_append_range()");       \
+  assert(__b <= __e);                                                 \
+  sb_append_bytes((sb), __b, as_usize(__e - __b) * size_of(*__b));    \
+})
+
+#define _sb_append_sv(__sv, sb, sv)                    \
+({                                                     \
+  __auto __sv = (sv);                                  \
+  sb_append_bytes((sb), sv_data(__sv), sv_size(__sv)); \
+})
+
+#define sb_append_array(sb, array)      sb_append_bytes((sb), (array), object_size_at(array))
+#define sb_append_range(sb, begin, end) _sb_append_range(UNISYM, UNISYM, sb, begin, end)
+#define sb_append_sv(sb, sv)            _sb_append_sv(UNISYM, sb, sv)
 
 __nodiscard i32
 sb_vappend(struct string_builder * restrict sb,
@@ -126,11 +143,17 @@ sb_append_char(struct string_builder *sb, char c)
 }
 
 i32
-__sb_append_data(struct string_builder * restrict sb,
-                 void const * restrict data, usize size, usize count)
+sb_append_bytes(struct string_builder * restrict sb,
+                void const * restrict data, usize size)
 {
+  assert(sb);
   assert(sb->stream);
-  fwrite(data, size, count, sb->stream);
+  assert(data != nullptr || size == 0);
+
+  if (unlikely(size == 0))
+    return 0;
+
+  fwrite(data, 1, size, sb->stream);
   return __sb_append_result(sb);
 }
 
@@ -235,35 +258,51 @@ declare_implementation_embedded_test(string_builder)
   expect_eq(sb.data,   nullptr);
   expect_eq(sb.size,   0u);
 
+  /* 1. `sb_append_char` & lazy `open_memstream` flush on `sb_view` */
   r = sb_append_char(&sb, 'H');
   expect_eq(r,       0);
   expect_eq(sb.data, nullptr);
   expect_eq(sb.size, 0u);
 
   sv = sb_view(&sb);
-  assert_ne(sb.data, nullptr);
+  assert_ne(sb.data,      nullptr);
   expect_eq(sb.size,      1u);
   expect_eq(sb.data[0],   'H');
   assert_ne(sv_data(&sv), nullptr);
   expect_eq(sv_size(&sv), 1u);
   expect_eq(sv_first(&sv), 'H');
 
-  r = sb_append(&sb, "ello World");
-  expect_eq(r,       0);
-  assert_ne(sb.data, nullptr);
-  expect_eq(sb.size, sv_size(&sv));
-
+  /* 2. `sb_append` (formatted) */
+  r = sb_append(&sb, "ello");
+  expect_eq(r, 0);
   sv = sb_view(&sb);
-  expect_true(sv_is_equal(&sv, "Hello World"));
+  expect_true(sv_is_equal(&sv, "Hello"));
 
-  r = sb_append_data(&sb, char2s('!'), 1);
-  expect_eq(r,       0);
-  assert_ne(sb.data, nullptr);
-  expect_eq(sb.size, sv_size(&sv));
+  /* 3. `sb_append_sv` */
+  struct string_view space_sv = make_sv(" ");
+  r = sb_append_sv(&sb, &space_sv);
+  expect_eq(r, 0);
 
+  /* 4. `sb_append_array` (bounded char array without trailing '\0') */
+  char const word[3] __nonstring = { 'W', 'o', 'r' };
+  r = sb_append_array(&sb, word);
+  expect_eq(r, 0);
+
+  /* 5. `sb_append_range` */
+  char const tail[] = "ld!!";
+  r = sb_append_range(&sb, tail, tail + 2);
+  expect_eq(r, 0);
+
+  /* 6. `sb_append_bytes` (including zero-byte no-op) */
+  r = sb_append_bytes(&sb, nullptr, 0);
+  expect_eq(r, 0);
+  r = sb_append_bytes(&sb, "!", 1);
+  expect_eq(r, 0);
+
+  /* 7. `sb_finalize_n` transfers ownership of null-terminated buffer */
   s = sb_finalize_n(&sb, &n);
   assert_ne(s,         nullptr);
-  expect_ne(n,         0u);
+  expect_eq(n,         12u);
   expect_eq(sb.stream, nullptr);
   expect_eq(sb.data,   nullptr);
   expect_eq(sb.size,   0u);
