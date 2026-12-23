@@ -5,7 +5,7 @@ header-only utility library for C17/C23 projects, inspired by [stb](https://gith
 ## requirements
 
 - **compiler:** GCC or Clang with `-std=gnu17` or `-std=gnu23`
-- **platform:** Linux / POSIX (`open_memstream`, `__fsetlocking`, `clock_nanosleep`)
+- **platform:** Linux / POSIX (`open_memstream`, `__fsetlocking`; `clock_nanosleep` (optional, falls back to C11/C17 `timespec_get` & `thrd_sleep`))
 
 ## structure
 
@@ -30,7 +30,7 @@ vi-lib/
 ├── memory.h                          # umbrella header for memory management & raw byte operations
 ├── memory/
 │   ├── allocator.h                   # overridable typed allocators & constructors (mem_alloc*, mem_zalloc*, mem_make*, mem_free*)
-│   ├── operations.h                  # safe memory primitives (mem_copy/move/set/compare/find/zero/equal/dup/swap)
+│   ├── operations.h                  # safe memory primitives (mem_copy/move/set/compare/find/rfind/zero/equal/dup/swap)
 │   ├── fixed_arena.h                 # single-allocation aligned sub-buffer arena (fixed_arena_alloc/zalloc)
 │   └── growth_policy.h               # capacity growth policies (exact, cacheline, page, 1.5x, pow2)
 │
@@ -43,7 +43,13 @@ vi-lib/
 │   └── ...
 │
 ├── string.h                          # strfmt/vstrfmt, strcat_fast, cv-preserving strstrnul, bounded integer parsing, range trim
-├── time.h                            # clock_nanosleep wrappers (nsleep, usleep, msleep, ssleep)
+│
+├── time.h                            # umbrella header for time conversions, clock queries & sleep helpers
+├── time/
+│   ├── types.h                       # time_spec_t, time_unit_*_t, resolution conversions & normalized time_spec arithmetic
+│   ├── clock.h                       # clock_now/elapsed & monotonic/realtime timestamp helpers
+│   └── sleep.h                       # clock_sleep* & time_sleep* wrappers (POSIX clock_nanosleep, or fallback to C17/C23 thrd_sleep)
+│
 ├── print.h                           # formatted stdout/stderr helpers (pr_out, pr_err, pr_outln, pr_errln)
 │
 ├── utility.h                         # higher-level helpers

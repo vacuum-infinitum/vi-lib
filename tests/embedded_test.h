@@ -209,62 +209,62 @@ __et_fmt_nullptr(char buf[static __et_fmt_buf_size], nullptr_t val)
 #endif /*<< value formatting helpers */
 #if 1  /*>> single-evaluation `_et_check_*` helpers */
 
-#define _et_check_bool(__cond, cond, expected, fatal)          \
-do {                                                           \
-  bool const __cond = !!(cond);                                \
-  if (unlikely(__cond != (expected))) {                        \
-    __embedded_test_fail(SRC_LOC_FILE_PATH, SRC_LOC_FILE_LINE, \
-                         #cond, "expected %s, got %s",         \
-                         bool2s(expected), bool2s(__cond));    \
-    if (fatal)                                                 \
-      __embedded_test_abort();                                 \
-  }                                                            \
+#define _et_check_bool(__cond, cond_str, cond, expected, fatal) \
+do {                                                            \
+  bool const __cond = !!(cond);                                 \
+  if (unlikely(__cond != (expected))) {                         \
+    __embedded_test_fail(SRC_LOC_FILE_PATH, SRC_LOC_FILE_LINE,  \
+                         cond_str, "expected %s, got %s",       \
+                         bool2s(expected), bool2s(__cond));     \
+    if (fatal)                                                  \
+      __embedded_test_abort();                                  \
+  }                                                             \
 } while (0)
 
-#define _et_check_cmp(__a, __b, __ba, __bb, a, b, op, op_str, fatal)        \
-do {                                                                        \
-  __auto __a = (a);                                                         \
-  __auto __b = (b);                                                         \
-  if (unlikely(!((__a) op (__b)))) {                                        \
-    char __ba[__et_fmt_buf_size];                                           \
-    char __bb[__et_fmt_buf_size];                                           \
-    __embedded_test_fail(SRC_LOC_FILE_PATH, SRC_LOC_FILE_LINE,              \
-                         #a " " op_str " " #b, "left = %s, right = %s",     \
-                         __et_fmt_val(__ba, __a), __et_fmt_val(__bb, __b)); \
-    if (fatal)                                                              \
-      __embedded_test_abort();                                              \
-  }                                                                         \
+#define _et_check_cmp(__a, __b, __ba, __bb, a_str, b_str, a, b, op, op_str, fatal) \
+do {                                                                               \
+  __auto __a = (a);                                                                \
+  __auto __b = (b);                                                                \
+  if (unlikely(!((__a) op (__b)))) {                                               \
+    char __ba[__et_fmt_buf_size];                                                  \
+    char __bb[__et_fmt_buf_size];                                                  \
+    __embedded_test_fail(SRC_LOC_FILE_PATH, SRC_LOC_FILE_LINE,                     \
+                         a_str " " op_str " " b_str, "left = %s, right = %s",      \
+                         __et_fmt_val(__ba, __a), __et_fmt_val(__bb, __b));        \
+    if (fatal)                                                                     \
+      __embedded_test_abort();                                                     \
+  }                                                                                \
 } while (0)
 
-#define _et_check_mem_eq(__m1, __m2, __sz, m1, m2, fatal)      \
-do {                                                           \
-  static_assert(object_size_at(m1) == object_size_at(m2),      \
-                "object size mismatch in mem_eq(); "           \
-                "use expect_mem_eq_n() or assert_mem_eq_n()"); \
-  __auto      __m1 = (m1);                                     \
-  __auto      __m2 = (m2);                                     \
-  usize const __sz = object_size_at(m1);                       \
-  if (unlikely(__sz > 0 && memcmp(__m1, __m2, __sz) != 0)) {   \
-    __embedded_test_fail(SRC_LOC_FILE_PATH, SRC_LOC_FILE_LINE, \
-                         "mem_eq(" #m1 ", " #m2 ")",           \
-                         "memory mismatch (%zu bytes)", __sz); \
-    if (fatal)                                                 \
-      __embedded_test_abort();                                 \
-  }                                                            \
+#define _et_check_mem_eq(__m1, __m2, __sz, m1_str, m2_str, m1, m2, fatal) \
+do {                                                                      \
+  static_assert(object_size_at(m1) == object_size_at(m2),                 \
+                "object size mismatch in mem_eq(); "                      \
+                "use expect_mem_eq_n() or assert_mem_eq_n()");            \
+  __auto      __m1 = (m1);                                                \
+  __auto      __m2 = (m2);                                                \
+  usize const __sz = object_size_at(m1);                                  \
+  if (unlikely(__sz > 0 && memcmp(__m1, __m2, __sz) != 0)) {              \
+    __embedded_test_fail(SRC_LOC_FILE_PATH, SRC_LOC_FILE_LINE,            \
+                         "mem_eq(" m1_str ", " m2_str ")",                \
+                         "memory mismatch (%zu bytes)", __sz);            \
+    if (fatal)                                                            \
+      __embedded_test_abort();                                            \
+  }                                                                       \
 } while (0)
 
-#define _et_check_mem_eq_n(__m1, __m2, __n, m1, m2, n, fatal)               \
-do {                                                                        \
-  __auto      __m1 = (m1);                                                  \
-  __auto      __m2 = (m2);                                                  \
-  usize const __n  = as_usize(n);                                           \
-  if (unlikely(__n > 0 && memcmp(__m1, __m2, size_of(*__m1) * __n) != 0)) { \
-    __embedded_test_fail(SRC_LOC_FILE_PATH, SRC_LOC_FILE_LINE,              \
-                         "mem_eq_n(" #m1 ", " #m2 ", " #n ")",              \
-                         "memory mismatch (%zu elements)", __n);            \
-    if (fatal)                                                              \
-      __embedded_test_abort();                                              \
-  }                                                                         \
+#define _et_check_mem_eq_n(__m1, __m2, __n, m1_str, m2_str, n_str, m1, m2, n, fatal) \
+do {                                                                                 \
+  __auto      __m1 = (m1);                                                           \
+  __auto      __m2 = (m2);                                                           \
+  usize const __n  = as_usize(n);                                                    \
+  if (unlikely(__n > 0 && memcmp(__m1, __m2, size_of(*__m1) * __n) != 0)) {          \
+    __embedded_test_fail(SRC_LOC_FILE_PATH, SRC_LOC_FILE_LINE,                       \
+                         "mem_eq_n(" m1_str ", " m2_str ", " n_str ")",              \
+                         "memory mismatch (%zu elements)", __n);                     \
+    if (fatal)                                                                       \
+      __embedded_test_abort();                                                       \
+  }                                                                                  \
 } while (0)
 
 #endif /*<< single-evaluation `_et_check_*` helpers */
@@ -280,18 +280,27 @@ do {                                                \
   __embedded_test_abort();                          \
 } while (0)
 
-#define expect_true(cond)          _et_check_bool(UNISYM, cond, true,  false)
-#define assert_true(cond)          _et_check_bool(UNISYM, cond, true,  true)
-#define expect_false(cond)         _et_check_bool(UNISYM, cond, false, false)
-#define assert_false(cond)         _et_check_bool(UNISYM, cond, false, true)
-#define expect_eq(a, b)            _et_check_cmp(UNISYM, UNISYM, UNISYM, UNISYM, a, b, ==, "==", false)
-#define assert_eq(a, b)            _et_check_cmp(UNISYM, UNISYM, UNISYM, UNISYM, a, b, ==, "==", true)
-#define expect_ne(a, b)            _et_check_cmp(UNISYM, UNISYM, UNISYM, UNISYM, a, b, !=, "!=", false)
-#define assert_ne(a, b)            _et_check_cmp(UNISYM, UNISYM, UNISYM, UNISYM, a, b, !=, "!=", true)
-#define expect_mem_eq(m1, m2)      _et_check_mem_eq(UNISYM, UNISYM, UNISYM, m1, m2, false)
-#define assert_mem_eq(m1, m2)      _et_check_mem_eq(UNISYM, UNISYM, UNISYM, m1, m2, true)
-#define expect_mem_eq_n(m1, m2, n) _et_check_mem_eq_n(UNISYM, UNISYM, UNISYM, m1, m2, n, false)
-#define assert_mem_eq_n(m1, m2, n) _et_check_mem_eq_n(UNISYM, UNISYM, UNISYM, m1, m2, n, true)
+#define expect_true(cond)          _et_check_bool(UNISYM, #cond, cond, true,  false)
+#define assert_true(cond)          _et_check_bool(UNISYM, #cond, cond, true,  true)
+#define expect_false(cond)         _et_check_bool(UNISYM, #cond, cond, false, false)
+#define assert_false(cond)         _et_check_bool(UNISYM, #cond, cond, false, true)
+#define expect_eq(a, b)            _et_check_cmp(UNISYM, UNISYM, UNISYM, UNISYM, #a, #b, a, b, ==, "==", false)
+#define assert_eq(a, b)            _et_check_cmp(UNISYM, UNISYM, UNISYM, UNISYM, #a, #b, a, b, ==, "==", true)
+#define expect_ne(a, b)            _et_check_cmp(UNISYM, UNISYM, UNISYM, UNISYM, #a, #b, a, b, !=, "!=", false)
+#define assert_ne(a, b)            _et_check_cmp(UNISYM, UNISYM, UNISYM, UNISYM, #a, #b, a, b, !=, "!=", true)
+#define expect_lt(a, b)            _et_check_cmp(UNISYM, UNISYM, UNISYM, UNISYM, #a, #b, a, b, <,  "<",  false)
+#define assert_lt(a, b)            _et_check_cmp(UNISYM, UNISYM, UNISYM, UNISYM, #a, #b, a, b, <,  "<",  true)
+#define expect_le(a, b)            _et_check_cmp(UNISYM, UNISYM, UNISYM, UNISYM, #a, #b, a, b, <=, "<=", false)
+#define assert_le(a, b)            _et_check_cmp(UNISYM, UNISYM, UNISYM, UNISYM, #a, #b, a, b, <=, "<=", true)
+#define expect_gt(a, b)            _et_check_cmp(UNISYM, UNISYM, UNISYM, UNISYM, #a, #b, a, b, >,  ">",  false)
+#define assert_gt(a, b)            _et_check_cmp(UNISYM, UNISYM, UNISYM, UNISYM, #a, #b, a, b, >,  ">",  true)
+#define expect_ge(a, b)            _et_check_cmp(UNISYM, UNISYM, UNISYM, UNISYM, #a, #b, a, b, >=, ">=", false)
+#define assert_ge(a, b)            _et_check_cmp(UNISYM, UNISYM, UNISYM, UNISYM, #a, #b, a, b, >=, ">=", true)
+#define expect_mem_eq(m1, m2)      _et_check_mem_eq(UNISYM, UNISYM, UNISYM, #m1, #m2, m1, m2, false)
+#define assert_mem_eq(m1, m2)      _et_check_mem_eq(UNISYM, UNISYM, UNISYM, #m1, #m2, m1, m2, true)
+#define expect_mem_eq_n(m1, m2, n) _et_check_mem_eq_n(UNISYM, UNISYM, UNISYM, #m1, #m2, #n, m1, m2, n, false)
+#define assert_mem_eq_n(m1, m2, n) _et_check_mem_eq_n(UNISYM, UNISYM, UNISYM, #m1, #m2, #n, m1, m2, n, true)
+
 
 #endif /*>> public `expect_*` and `assert_*` assertion macros */
 #endif // __VI_TESTS__EMBEDDED_TEST_H
