@@ -10,6 +10,8 @@
 #include "expressions.h"
 #include "assert.h"
 
+/* TODO: simplify macro expansions */
+
 #define __is_signed_positive_constexpr(x) \
   (is_constexpr(x) && \
     (_Generic((x) + 0, \

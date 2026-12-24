@@ -4,21 +4,18 @@
 // Portable type-deduction and qualifier-stripping primitives bridging C17 and C23.
 //
 // Features:
-//  - `type_of(x)` mapped to C23 `typeof` or GNU `__typeof__`, accepting
-//    both type names and expressions while preserving cvr and `_Atomic` qualifiers.
-//  - `type_of_unqual(x)`  map to C23 `typeof_unqual` or `__typeof_unqual__` 
-//    (GCC 14+ / Clang 19+) to strip top-level qualifiers without
-//    decaying arrays; older C17 compilers fall back to comma-expression lvalue
-//    conversion (`__typeof__((void)0, (x))`), which also decays arrays/functions.
-//  - `__auto` maps to C23 `auto` when `__STDC_VERSION__ >= 202311L` and GNU
-//    `__auto_type` on C17/C2x; note that C23 `auto` decays arrays and drops top-level
-//    qualifiers on rvalues, whereas `__auto_type` retains array/qualifier semantics
-//    in some edge cases.
+//  - `type_of(x)` maps to C23 `typeof` or GNU `__typeof__`, accepting both
+//    type names and expressions while preserving cvr and `_Atomic` qualifiers.
+//  - `type_of_unqual(x)` maps to C23 `typeof_unqual` or GNU `__typeof_unqual__`
+//    (GCC 14+ / Clang 19+) to strip top-level cvr and `_Atomic` qualifiers
+//    without decaying arrays; older C17 compilers fall back to comma-expression
+//    lvalue conversion (`__typeof__((void)0, (x))`), which also decays
+//    arrays/functions and leaves `void` qualifiers intact.
+//  - `auto_type` maps unconditionally to GNU `__auto_type` across C17 and C23.
+
 
 #ifndef __VI_COMPILER__TYPE_OF_H
 #define __VI_COMPILER__TYPE_OF_H
-
-#include "preprocessor.h"
 
 #if (__STDC_VERSION__ < 202311L)
 # define type_of(x)          __typeof__(x)
@@ -33,5 +30,14 @@
 # define type_of_unqual(x)   typeof_unqual(x)
 # define __auto              auto
 #endif
+
+/* `auto_type` maps unconditionally to GNU `__auto_type` rather than C23 `auto`:
+   - C23 `auto` is a storage-class specifier (like `static`/`register`), which
+     forbids east-const qualifiers (`auto const x = ...;`), whereas `__auto_type`
+     is a true type specifier (`auto_type const x = ...;`).
+   - C23 `auto` rejects bit-field initializers and anonymous struct/union types
+     defined inside compound-literal initializers, while `__auto_type` supports
+     both across all `-std=gnu17` and `-std=gnu23` modes in GCC and Clang. */
+#define auto_type __auto_type
 
 #endif // __VI_COMPILER__TYPE_OF_H

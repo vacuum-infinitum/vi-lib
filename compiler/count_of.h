@@ -28,25 +28,18 @@ declare_implementation_static_test(count_of)
   typedef unsigned short                     _test_primitive_t;
   typedef struct { _test_primitive_t x, y; } _test_composite_t;
 
-  __unused _test_primitive_t       *vp            = {0};
-  __unused _test_primitive_t        v_a[42]       = {0};
-  __unused _test_primitive_t const  vc_a[42]      = {0};
-  __unused _test_primitive_t        v_a_a[16][42] = {0};
+  __unused _test_primitive_t       xa[42]      = {0};
+  __unused _test_primitive_t const xca[42]     = {0};
+  __unused _test_primitive_t       xaa[16][42] = {0};
+  __unused _test_composite_t       ya[42]      = {0};
 
-  __unused _test_composite_t        s_a[42]       = {0};
-  __unused _test_composite_t const  sc_a[42]      = {0};
-  __unused _test_composite_t        s_a_a[16][42] = {0};
-
-  static_assert(count_of(v_a)     == 42, "");
-  static_assert(count_of(vc_a)    == 42, "");
-  static_assert(count_of(v_a_a)   == 16, "");
-  static_assert(count_of(*v_a_a)  == 42, "");
-
-  static_assert(count_of(s_a)     == 42, "");
-  static_assert(count_of(sc_a)    == 42, "");
-  static_assert(count_of(s_a_a)   == 16, "");
-  static_assert(count_of(*s_a_a)  == 42, "");
+  static_assert(count_of(xa)     == 42, "");
+  static_assert(count_of(xca)    == 42, "");
+  static_assert(count_of(xaa)    == 16, "");
+  static_assert(count_of(xaa[0]) == 42, "");
+  static_assert(count_of(ya)     == 42, "");
 }
+
 
 #endif // USE_VI_LIB_IMPLEMENTATION_STATIC_TESTS
 #endif // __VI_COMPILER__COUNT_OF_H

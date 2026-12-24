@@ -4,6 +4,7 @@
 #ifndef __VI_COMPILER__TYPES_H
 #define __VI_COMPILER__TYPES_H
 
+#include "preprocessor.h"
 #include "type_of.h"
 
 #include <stdarg.h>
@@ -23,7 +24,9 @@
      type class across all compilers and standards. */
 #if (__STDC_VERSION__ < 202311L)
 # include <stdbool.h>
-# if COMPILER_CLANG || (COMPILER_GCC && ((COMPILER_GCC < 130000) || (COMPILER_GCC >= 160000)))
+# if COMPILER_CLANG || (COMPILER_GCC && ((COMPILER_GCC < 130000) || (COMPILER_GCC >= 160000))) \
+     || (defined(__clang__) /* this is a clangd workaround, for the case when COMPILER_CLANG & COMPILER_GCC
+                               are not resolved via preprocessor.h but passed via command-line */)
 typedef type_of((void *)0) nullptr_t;
 # endif
 # ifndef nullptr
