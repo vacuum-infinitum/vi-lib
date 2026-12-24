@@ -33,8 +33,8 @@ mem_set(void *dst, i32 val, usize size)
 
 #define _mem_zero_n(__x, __n, x, n)     \
 ({                                      \
-  __auto __x = (x);                     \
-  usize  __n = as_usize(n);             \
+  auto_type __x = (x);                  \
+  usize     __n = as_usize(n);          \
   mem_set(__x, 0, size_of(*__x) * __n); \
 })
 
@@ -62,9 +62,9 @@ mem_compare(void const *m1, void const *m2, usize size)
 
 #define _mem_equal_n(__m1, __m2, __n, m1, m2, n)        \
 ({                                                      \
-  __auto __m1 = (m1);                                   \
-  __auto __m2 = (m2);                                   \
-  usize  __n  = as_usize(n);                            \
+  auto_type __m1 = (m1);                                \
+  auto_type __m2 = (m2);                                \
+  usize     __n  = as_usize(n);                         \
   (0 == mem_compare(__m1, __m2, size_of(*__m1) * __n)); \
 })
 
@@ -74,14 +74,14 @@ mem_compare(void const *m1, void const *m2, usize size)
 #define mem_equal_n(m1, m2, n) \
   _mem_equal_n(UNISYM, UNISYM, UNISYM, m1, m2, n)
 
-__nodiscard static always_inline void *
+__nodiscard static always_inline void const *
 __mem_find(void const *ptr, i32 val, usize size)
 {
   assert(ptr != nullptr || size == 0);
   return likely(size > 0) ? (memchr)(ptr, val, size) : nullptr;
 }
 
-__nodiscard void *
+__nodiscard void const *
 __mem_rfind(void const *ptr, i32 val, usize size);
 
 #define mem_find(ptr, val, size) \
@@ -100,7 +100,7 @@ mem_swap(void *m1, void *m2, usize size);
 #if USE_VI_LIB_IMPLEMENTATION
 #include "allocator.h"
 
-void *
+void const *
 __mem_rfind(void const *ptr, i32 val, usize size)
 {
   u8 const *p = ptr;
@@ -278,22 +278,22 @@ declare_implementation_embedded_test(mem_find)
   u8       m_buf[4] = { 0x10, 0x20, 0x30, 0x40 };
   u8 const c_buf[4] = { 0x10, 0x20, 0x30, 0x40 };
 
-  __unused __auto vx = mem_find(nullptr, 0x20, 0);
-  __unused __auto mx = mem_find(m_buf,   0x20, 0);
-  __unused __auto cx = mem_find(c_buf,   0x20, 0);
+  __unused auto_type vx = mem_find(nullptr, 0x20, 0);
+  __unused auto_type mx = mem_find(m_buf,   0x20, 0);
+  __unused auto_type cx = mem_find(c_buf,   0x20, 0);
 
   /* zero-length call with `nullptr` is a safe no-op */
   expect_eq(mem_find(nullptr, 0x20, 0), nullptr);
   expect_eq(mem_find(m_buf,   0x20, 0), nullptr);
 
   /* buffer of `mutables` finds last occurrence and returns `void *` */
-  void *m_hit = mem_find(m_buf, 0x30, size_of(m_buf));
+  auto_type m_hit = mem_find(m_buf, 0x30, size_of(m_buf));
   static_assert(compatible_types(type_of(m_hit), void *), "");
   expect_eq(m_hit, &m_buf[2]);
   expect_eq(mem_find(m_buf, 0xff, size_of(m_buf)), nullptr);
 
   /* buffer of `constants` preserves constness and returns `void const *` */
-  __auto c_hit = mem_find(c_buf, 0x20, size_of(c_buf));
+  auto_type c_hit = mem_find(c_buf, 0x20, size_of(c_buf));
   static_assert(compatible_types(type_of(c_hit), void const *), "");
   expect_eq(c_hit, &c_buf[1]);
   expect_eq(mem_find(c_buf, 0xff, size_of(c_buf)), nullptr);
@@ -309,13 +309,13 @@ declare_implementation_embedded_test(mem_rfind)
   expect_eq(mem_rfind(m_buf, 0x20, 0), nullptr);
 
   /* buffer of `mutables` finds last occurrence and returns `void *` */
-  void *m_hit = mem_rfind(m_buf, 0x20, size_of(m_buf));
+  auto_type m_hit = mem_rfind(m_buf, 0x20, size_of(m_buf));
   static_assert(compatible_types(type_of(m_hit), void *), "");
   expect_eq(m_hit, &m_buf[3]);
   expect_eq(mem_rfind(m_buf, 0xff, size_of(m_buf)), nullptr);
 
   /* buffer of `constants` preserves constness and returns `void const *` */
-  __auto c_hit = mem_rfind(c_buf, 0x20, size_of(c_buf));
+  auto_type c_hit = mem_rfind(c_buf, 0x20, size_of(c_buf));
   static_assert(compatible_types(type_of(c_hit), void const *), "");
   expect_eq(c_hit, &c_buf[3]);
   expect_eq(mem_rfind(c_buf, 0xff, size_of(c_buf)), nullptr);
