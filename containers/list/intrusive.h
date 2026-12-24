@@ -66,13 +66,13 @@
 //  list_while_extract_next_m(it, &urgents, urgent_link)
 //    noop();
 //
-//  list_dtor_custom(&tasks, task_dtor);
+//  list_dtor_with(&tasks, task_dtor);
 
-#ifndef __VI_CONTAINERS__LIST_H
-#define __VI_CONTAINERS__LIST_H
+#ifndef __VI_CONTAINERS__LIST__INTRUSIVE_H
+#define __VI_CONTAINERS__LIST__INTRUSIVE_H
 
-#include "../compiler.h"
-#include "../memory.h"
+#include "../../compiler.h"
+#include "../../memory/allocator.h" /* mem_make_v */
 
 #if 1  /*>> implementation internals */
 
@@ -312,8 +312,8 @@ __list_extract_next(struct __list_node *head)
 #define _list_while_extract_m(__node, dir, entry, list, member) \
   while (((entry) = _list_extract_m(UNISYM, __node, dir, list, member)))
 
-#define _list_clear_custom_m(__list, __entry, __entry_dtor,     \
-                             dir, list, entry_dtor, member)     \
+#define _list_clear_with_m(__list, __entry, __entry_dtor,       \
+                           dir, list, entry_dtor, member)       \
 ({                                                              \
   __auto                     __list       = (list);             \
   __list_entry_type(__list) *__entry      = nullptr;            \
@@ -370,14 +370,14 @@ __list_extract_next(struct __list_node *head)
 #define list_while_extract_m(dir, entry, list, member) \
   _list_while_extract_m(UNISYM, dir, entry, list, member)
 
-#define list_clear_custom_m(dir, list, entry_dtor, member) \
-  _list_clear_custom_m(UNISYM, UNISYM, UNISYM, dir, list, entry_dtor, member)
+#define list_clear_with_m(dir, list, entry_dtor, member) \
+  _list_clear_with_m(UNISYM, UNISYM, UNISYM, dir, list, entry_dtor, member)
 
 #define list_clear_m(dir, list, member) \
-  list_clear_custom_m(dir, list, nullptr, member)
+  list_clear_with_m(dir, list, nullptr, member)
 
-#define list_dtor_custom_m(list, entry_dtor, member) \
-  list_clear_custom_m(prev, list, entry_dtor, member)
+#define list_dtor_with_m(list, entry_dtor, member) \
+  list_clear_with_m(prev, list, entry_dtor, member)
 
 #define list_dtor_m(list, member) \
   list_clear_m(prev, list, member)
@@ -435,11 +435,11 @@ __list_extract_next(struct __list_node *head)
 #define list_while_extract_next(entry, list)      list_while_extract    (next, entry, list)
 #define list_while_extract_prev(entry, list)      list_while_extract    (prev, entry, list)
 
-#define list_clear_custom(dir, list, entry_dtor)  list_clear_custom_m   (dir, list, entry_dtor, __list_member_name)
+#define list_clear_with(dir, list, entry_dtor)    list_clear_with_m     (dir, list, entry_dtor, __list_member_name)
 #define list_clear(dir, list)                     list_clear_m          (dir, list,             __list_member_name)
 
-#define list_dtor_custom(list, entry_dtor)        list_dtor_custom_m    (list, entry_dtor, __list_member_name)
+#define list_dtor_with(list, entry_dtor)          list_dtor_with_m      (list, entry_dtor, __list_member_name)
 #define list_dtor(list)                           list_dtor_m           (list,             __list_member_name)
 
 #endif /*<< default-member public `list_*(...)` */
-#endif // __VI_CONTAINERS__LIST_H
+#endif // __VI_CONTAINERS__LIST__INTRUSIVE_H

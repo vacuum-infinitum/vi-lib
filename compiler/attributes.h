@@ -130,6 +130,10 @@
 #define __aligned_largest               __attribute__((__aligned__))
 #endif
 
+#ifndef __may_alias
+#define __may_alias                     __attribute__((__may_alias__))
+#endif
+
 #ifndef __nonstring
 # if __has_attribute(__nonstring__)
 #  define __nonstring                   __attribute__((__nonstring__))

@@ -9,7 +9,7 @@
 //  - Safe checked access (`opt_try_get`, `opt_get_or`, `opt_get_or_emplace`) alongside
 //    fail-fast unchecked access (`opt_get`, which asserts in debug and aborts in release).
 //  - In-place assignment/construction (`opt_assign`, `opt_emplace`), type-checked
-//    swapping (`opt_swap`), and optional custom destruction (`opt_reset_custom`).
+//    swapping (`opt_swap`), and optional custom destruction (`opt_reset_with`).
 //
 // Example:
 //  typedef struct entry {
@@ -41,17 +41,17 @@
 //  entry_t fallback = opt_get_or_emplace(&empty, .code = 0, .name = "none");
 //  pr_outln("fallback: %d - %s", fallback.code, fallback.name);
 //
-//  // 3. Re-populate in place and destroy cleanly via custom destructor
-//  opt_reset_custom(&res, entry_dtor);
+//  // 3. Re-populate in place and destroy cleanly with destructor
+//  opt_reset_with(&res, entry_dtor);
 //  opt_emplace(&res, .code = 7, .name = strfmt("lucky"));
-//  opt_reset_custom(&res, entry_dtor);
+//  opt_reset_with(&res, entry_dtor);
 
 
 #ifndef __VI_CONTAINERS__OPTIONAL_H
 #define __VI_CONTAINERS__OPTIONAL_H
 
 #include "../compiler.h"
-#include "../memory.h"
+#include "../memory/operations.h" /* mem_zero/swap */
 
 #include <stdlib.h> /* abort */
 
@@ -153,16 +153,16 @@ do {                                                        \
   mem_swap(__opt1, __opt2, size_of(*__opt1));               \
 } while (0)
 
-#define _opt_reset_custom(__opt, __value_dtor, opt, value_dtor) \
-do {                                                            \
-  __auto                  __opt        = (opt);                 \
-  __opt_value_dtor(__opt) __value_dtor = (value_dtor);          \
-  if (__opt_engaged(__opt)) {                                   \
-    if (__value_dtor)                                           \
-      __value_dtor(&__opt_value(__opt));                        \
-    mem_zero(&__opt_value(__opt));                              \
-    __opt_engaged(__opt) = false;                               \
-  }                                                             \
+#define _opt_reset_with(__opt, __value_dtor, opt, value_dtor) \
+do {                                                          \
+  __auto                  __opt        = (opt);               \
+  __opt_value_dtor(__opt) __value_dtor = (value_dtor);        \
+  if (__opt_engaged(__opt)) {                                 \
+    if (__value_dtor)                                         \
+      __value_dtor(&__opt_value(__opt));                      \
+    mem_zero(&__opt_value(__opt));                            \
+    __opt_engaged(__opt) = false;                             \
+  }                                                           \
 } while (0)
 
 #endif /*<< single-evaluation internals `_*(...)` */
@@ -188,8 +188,8 @@ do {                                                            \
 #define opt_emplace(opt, init_list...)        _opt_emplace(UNISYM, opt, init_list)
 #define opt_swap(opt1, opt2)                  _opt_swap(UNISYM, UNISYM, opt1, opt2)
 
-#define opt_reset_custom(opt, value_dtor)     _opt_reset_custom(UNISYM, UNISYM, opt, value_dtor)
-#define opt_reset(opt)                        opt_reset_custom(opt, nullptr)
+#define opt_reset_with(opt, value_dtor)       _opt_reset_with(UNISYM, UNISYM, opt, value_dtor)
+#define opt_reset(opt)                        opt_reset_with(opt, nullptr)
 
 #endif /*<< public `opt_*(...)` */
 #endif // __VI_CONTAINERS__OPTIONAL_H

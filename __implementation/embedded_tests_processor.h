@@ -8,7 +8,6 @@
 #if USE_VI_LIB_IMPLEMENTATION
 #include "embedded_test.h"
 #include "../string.h"
-#include "../utility/string_builder.h"
 
 #include <setjmp.h>
 #include <signal.h>
@@ -32,7 +31,7 @@ struct __embedded_test_ctx {
   struct __embedded_test const *test;
   usize                         test_index;
   usize                         failures;
-  struct string_builder        *report;
+  fluid_str_t                  *report;
   char                   const *cwd;
   usize                         cwd_len;
   bool                          use_links;
@@ -72,14 +71,14 @@ __embedded_test_cmp(void const *arg1, void const *arg2)
 {
   struct __embedded_test const *t1 = arg1;
   struct __embedded_test const *t2 = arg2;
-  return strcmp(t1->module, t2->module);
+  return str_compare(t1->module, t2->module);
 }
 
 static char *
 __embedded_test_rel_path(char const *abs_path, char const *cwd, usize cwd_len)
 {
   if (!cwd || cwd_len == 0 || abs_path[0] != '/')
-    return strdup(abs_path);
+    return str_dup(abs_path);
 
   /* find longest common prefix ending at a '/' boundary */
   usize common = 0;
@@ -100,11 +99,11 @@ __embedded_test_rel_path(char const *abs_path, char const *cwd, usize cwd_len)
   }
 
   char const *sfx     = (abs_path[common] == '/') ? (abs_path + common + 1) : (abs_path + common);
-  usize       sfx_len = strlen(sfx);
+  usize       sfx_len = str_length(sfx);
   usize       out_len = (up_cnt * 3) + sfx_len;
 
-  char *rel = malloc(out_len + 1);
-  if (!rel)
+  char *rel;
+  if (!mem_alloc_n_at(&rel, out_len + 1))
     return nullptr;
 
   char *p = rel;
@@ -126,7 +125,7 @@ __embedded_test_format_loc(char const *file_path, u32 line,
   char const *disp     = rel_path ? rel_path : base;
 
   *out_abs_path = abs_path;
-  *out_disp_str = strfmt("%s:%u", disp, line);
+  *out_disp_str = str_format("%s:%u", disp, line);
   mem_free(rel_path);
 }
 
@@ -146,26 +145,26 @@ __embedded_test_fail(char const *file, u32 line,
 
   char const *loc = disp_str ? disp_str : file;
   if (__et_ctx.use_links && abs_path) {
-    discard(sb_append(__et_ctx.report,
-                      "  [%zu] %s::%s (\033]8;;file://%s#%u\033\\%s\033]8;;\033\\):\n",
-                      __et_ctx.test_index,
-                      __et_ctx.test->module, __et_ctx.test->function_name,
-                      abs_path, line, loc));
+    fluid_str_append_format(__et_ctx.report,
+      "  [%zu] %s::%s (\033]8;;file://%s#%u\033\\%s\033]8;;\033\\):\n",
+      __et_ctx.test_index, __et_ctx.test->module, __et_ctx.test->function_name,
+      abs_path, line, loc);
   } else {
-    discard(sb_append(__et_ctx.report,
-                      "  [%zu] %s::%s (%s):\n",
-                      __et_ctx.test_index,
-                      __et_ctx.test->module, __et_ctx.test->function_name,
-                      loc));
+    fluid_str_append_format(__et_ctx.report,
+      "  [%zu] %s::%s (%s):\n",
+      __et_ctx.test_index, __et_ctx.test->module, __et_ctx.test->function_name,
+      loc);
   }
 
-  discard(sb_append(__et_ctx.report, "      check : %s\n", expr));
+  fluid_str_append_format(__et_ctx.report,
+    "      check : %s\n",
+    expr);
 
   va_list ap;
   va_start(ap, detail_fmt);
-  discard(sb_append(__et_ctx.report, "      info  : "));
-  discard(sb_vappend(__et_ctx.report, detail_fmt, ap));
-  discard(sb_append_char(__et_ctx.report, '\n'));
+  fluid_str_append_format  (__et_ctx.report, "      info  : ");
+  fluid_str_append_vformat (__et_ctx.report, detail_fmt, ap);
+  fluid_str_append_char    (__et_ctx.report, '\n');
   va_end(ap);
 
   mem_free(abs_path);
@@ -242,7 +241,7 @@ __embedded_tests_processor(void)
     return;
 
   char *cwd     = getcwd(nullptr, 0);
-  usize cwd_len = cwd ? strlen(cwd) : 0;
+  usize cwd_len = str_length(cwd);
   while (cwd_len > 0 && cwd[cwd_len - 1] == '/')
     --cwd_len;
 
@@ -285,15 +284,13 @@ __embedded_tests_processor(void)
     }
   }
 
-  fn_w  = max(fn_w,  as_i32(static_strlen("Test Function")));
-  loc_w = max(loc_w, as_i32(static_strlen("Source Location")));
+  fn_w  = max(fn_w,  as_i32(bounded_str_length("Test Function")));
+  loc_w = max(loc_w, as_i32(bounded_str_length("Source Location")));
   i32 const mod_pad = stat_w + n_w + fn_w + loc_w - mod_w + 8;
 
-  struct string_builder table_sb;
-  struct string_builder report_sb;
-  bool const has_table  = (sb_ctor(&table_sb)  == 0);
-  bool const has_report = (sb_ctor(&report_sb) == 0);
-  __et_ctx.report       = has_report ? &report_sb : nullptr;
+  fluid_str_t table  = {0};
+  fluid_str_t report = {0};
+  __et_ctx.report    = &report;
 
   struct sigaction sa_new, sa_old_abrt, sa_old_segv;
   mem_zero(&sa_new);
@@ -303,13 +300,12 @@ __embedded_tests_processor(void)
   sigaction(SIGSEGV, &sa_new, &sa_old_segv);
 
   fprintf(stderr, "embedded tests...\n");
-  if (has_table) {
-    discard(sb_append(&table_sb, "| %*s | %*s | %*s | %*s |\n",
-                      -stat_w, "STAT",
-                       n_w,    "N",
-                      -fn_w,   "Test Function",
-                      -loc_w,  "Source Location"));
-  }
+  fluid_str_append_format(&table,
+    "| %*s | %*s | %*s | %*s |\n",
+    -stat_w, "STAT",
+        n_w, "N",
+      -fn_w, "Test Function",
+     -loc_w, "Source Location");
 
   usize       pass_cnt = 0;
   usize       fail_cnt = 0;
@@ -318,12 +314,14 @@ __embedded_tests_processor(void)
     struct __embedded_test *test     = __embedded_test_at(i);
     char             const *disp_str = locs[i].disp_str ? locs[i].disp_str : "";
 
-    if (has_table && (!last_mod || strcmp(last_mod, test->module))) {
+    if (!last_mod || !str_equal(last_mod, test->module)) {
       i32 const dashes = mod_pad - as_i32(strlen(test->module)) + mod_w;
-      discard(sb_append(&table_sb, "| %s ", test->module));
+      fluid_str_append_format(&table, "| %s ", test->module);
+
       for (i32 d = 0; d < dashes; ++d)
-        discard(sb_append_char(&table_sb, '-'));
-      discard(sb_append(&table_sb, " |\n"));
+        fluid_str_append_char(&table, '-');
+
+      fluid_str_append_format(&table, " |\n");
       last_mod = test->module;
     }
 
@@ -338,11 +336,11 @@ __embedded_tests_processor(void)
       int const sig = (int)(__et_ctx.caught_sig);
       ++__et_ctx.failures;
       if (__et_ctx.report) {
-        discard(sb_append(__et_ctx.report,
-                          "  [%zu] %s::%s (%s):\n"
-                          "      crash : terminated by signal %d (%s)\n",
-                          i + 1, test->module, test->function_name, disp_str,
-                          sig, strsignal(sig)));
+        fluid_str_append_format(__et_ctx.report,
+          "  [%zu] %s::%s (%s):\n"
+          "      crash : terminated by signal %d (%s)\n",
+          i + 1, test->module, test->function_name, disp_str,
+          sig, strsignal(sig));
       }
     }
 
@@ -352,26 +350,24 @@ __embedded_tests_processor(void)
     else
       ++fail_cnt;
 
-    if (has_table) {
-      char const *stat_color = passed ? c_pass : c_fail;
-      char const *stat_str   = passed ? "PASS" : "FAIL";
+    char const *stat_color = passed ? c_pass : c_fail;
+    char const *stat_str   = passed ? "PASS" : "FAIL";
 
-      if (use_links && locs[i].abs_path) {
-        discard(sb_append(&table_sb,
-                          "| %s%*s%s | %*zu | %*s | \033]8;;file://%s#%u\033\\%*s\033]8;;\033\\ |\n",
-                          stat_color, -stat_w, stat_str, c_reset,
-                          n_w,              i + 1,
-                          -fn_w,            test->function_name,
-                          locs[i].abs_path, test->source_file_line,
-                          -loc_w,           disp_str));
-      } else {
-        discard(sb_append(&table_sb,
-                          "| %s%*s%s | %*zu | %*s | %*s |\n",
-                          stat_color, -stat_w, stat_str, c_reset,
-                          n_w,    i + 1,
-                          -fn_w,  test->function_name,
-                          -loc_w, disp_str));
-      }
+    if (use_links && locs[i].abs_path) {
+      fluid_str_append_format(&table,
+        "| %s%*s%s | %*zu | %*s | \033]8;;file://%s#%u\033\\%*s\033]8;;\033\\ |\n",
+        stat_color, -stat_w, stat_str, c_reset,
+        n_w,              i + 1,
+        -fn_w,            test->function_name,
+        locs[i].abs_path, test->source_file_line,
+        -loc_w,           disp_str);
+    } else {
+      fluid_str_append_format(&table,
+        "| %s%*s%s | %*zu | %*s | %*s |\n",
+        stat_color, -stat_w, stat_str, c_reset,
+        n_w,    i + 1,
+        -fn_w,  test->function_name,
+        -loc_w, disp_str);
     }
 
     mem_free(locs[i].abs_path);
@@ -383,19 +379,14 @@ __embedded_tests_processor(void)
   mem_free(locs);
   mem_free(cwd);
 
-  if (has_table) {
-    fwrite_sb(stderr, &table_sb);
-    sb_dtor(&table_sb);
-  }
+  fwrite_fluid_str(stderr, &table);
+  fluid_str_dtor(&table);
 
-  if (has_report) {
-    struct string_view report_sv = sb_view(&report_sb);
-    if (!sv_empty(&report_sv)) {
-      fprintf(stderr, "\nfailures:\n");
-      fwrite_sb(stderr, &report_sb);
-    }
-    sb_dtor(&report_sb);
+  if (!fluid_str_empty(&report)) {
+    fprintf(stderr, "\nfailures:\n");
+    fwrite_fluid_str(stderr, &report);
   }
+  fluid_str_dtor(&report);
 
   fprintf(stderr, "...embedded tests (%zu passed, %zu failed)\n", pass_cnt, fail_cnt);
 

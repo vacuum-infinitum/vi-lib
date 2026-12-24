@@ -22,9 +22,9 @@
 #include "compiler/types.h"
 #include "compiler/source_location.h"
 
-/* assertions & utility statements */
-#include "compiler/assert.h"
+/* utility statements & assertions */
 #include "compiler/discard.h"
+#include "compiler/assert.h"
 
 /* compound-literal object constructors */
 #include "compiler/compound_literal.h"

@@ -1,8 +1,8 @@
 // Copyright (c) 2026 vacuum-infinitum
 // SPDX-License-Identifier: MIT
 
-#ifndef __VI_MEMORY__GROWTH_H
-#define __VI_MEMORY__GROWTH_H
+#ifndef __VI_MEMORY__GROWTH_POLICY_H
+#define __VI_MEMORY__GROWTH_POLICY_H
 
 #include "../compiler.h"
 
@@ -419,4 +419,4 @@ declare_implementation_embedded_test(compute_growth_pow2)
 
 #endif // USE_VI_LIB_IMPLEMENTATION_EMBEDDED_TESTS
 #endif // USE_VI_LIB_IMPLEMENTATION
-#endif // __VI_MEMORY__GROWTH_H
+#endif // __VI_MEMORY__GROWTH_POLICY_H

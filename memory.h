@@ -6,6 +6,7 @@
 
 #include "memory/allocator.h"
 #include "memory/operations.h"
+#include "memory/view.h"
 #include "memory/fixed_arena.h"
 #include "memory/growth_policy.h"
 

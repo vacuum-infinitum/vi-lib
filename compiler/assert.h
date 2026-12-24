@@ -6,6 +6,7 @@
 
 #include "preprocessor.h"
 #include "attributes.h"
+#include "discard.h"
 #include "size_of.h"
 #include <assert.h>
 
@@ -31,5 +32,12 @@
 
 #define constexpr_assert(condition, message) \
   ((int)(0 * sizeof(char[(condition) ? 1 : -1])))
+
+
+#ifdef NDEBUG
+# define assert_discard(expr) discard(expr)
+#else
+# define assert_discard(expr) assert(expr)
+#endif
 
 #endif // __VI_COMPILER__ASSERT_H

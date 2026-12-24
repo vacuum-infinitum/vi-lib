@@ -47,9 +47,9 @@ do {                                   \
 
 typedef struct {
   i32 a;
-} __test_alg_obj;
+} __test_alg_obj __unused;
 
-static bool
+__unused static bool
 __test_alg_obj_eq(__test_alg_obj const *lhs, __test_alg_obj const *rhs)
 {
   return lhs->a == rhs->a;

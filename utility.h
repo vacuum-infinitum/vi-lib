@@ -5,6 +5,6 @@
 #define __VI_UTILITY_H
 
 #include "utility/xconverter.h"
-#include "utility/string_builder.h"
+#include "utility/optional.h"
 
 #endif // __VI_UTILITY_H
